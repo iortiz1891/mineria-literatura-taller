@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+.ipynb_checkpoints/
+.Rhistory
+salidas/
+salidas_r/
+datos/persona_*
+datos/consenso*
+.env
+*.key

@@ -1,0 +1,39 @@
+# Minería de literatura para síntesis de evidencia
+
+Curso-taller · IIES, UNAM · 8 de diciembre de 2026
+Una aproximación desde la ciencia de datos y la IA.
+
+**Caso de estudio:** ¿qué se sabe sobre la adaptación al cambio climático de la agricultura y los sistemas alimentarios en México?
+
+## Cómo usarlo
+1. Haz clic en **Abrir en Colab** en el cuaderno que toque (necesitas una cuenta de Google).
+2. Ejecuta las celdas en orden. Los datos se bajan solos desde este repositorio.
+3. El código tiene notas en español que explican qué hace cada parte.
+4. Para conservar tus cambios: *Archivo → Guardar una copia en Drive*.
+
+## Cuadernos
+| # | Tema | R (recomendada) | Python |
+|---|---|---|---|
+| 1 | Construir el corpus | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/r/1_construir.ipynb) | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/python/1_construir.ipynb) |
+| 1b | Cadenas de búsqueda con litsearchr | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/r/1b_cadenas_litsearchr.ipynb) | — |
+| 2 | Depurar y documentar | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/r/2_depurar.ipynb) | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/python/2_depurar.ipynb) |
+| 3 | Cribado | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/r/3_cribar.ipynb) | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/python/3_cribar.ipynb) |
+| 4 | Bibliometría | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/r/4_bibliometria.ipynb) | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/python/4_bibliometria.ipynb) |
+| 5 | Redes (para después del taller) | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/r/5_redes.ipynb) | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/python/5_redes.ipynb) |
+| 6 | Modelos de temas (para después del taller) | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/r/6_temas.ipynb) | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/python/6_temas.ipynb) |
+| 7 | Mapa de evidencia | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/r/7_mapa.ipynb) | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/python/7_mapa.ipynb) |
+
+La [guía de participantes](guia_participante.md) tiene el programa, los criterios y las lecturas.
+
+## Contenido
+| Carpeta | Qué hay |
+|---|---|
+| `cuadernos/` | cuadernos para Colab o Jupyter |
+| `fuentes/` | el mismo código en texto (.R y .py) |
+| `datos/` | corpus y archivos de práctica |
+| `scripts/` | cómo se descargó el corpus y cómo se generan los cuadernos |
+
+## Sobre los datos
+- Registros descargados de [OpenAlex](https://openalex.org) el 2 de diciembre de 2026. Los resúmenes pertenecen a sus autores o editoriales.
+- Se omitieron las direcciones de correo que aparecían dentro de algunos resúmenes.
+- `etiquetas_modelo_demo.csv` son decisiones de un modelo de lenguaje (Claude), **sin validación humana**; `ranking_demo.csv` se deriva de ellas. Son solo para practicar.
