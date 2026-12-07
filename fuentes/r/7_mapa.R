@@ -57,12 +57,12 @@ cat(nrow(inc), "registros incluidos de forma PROVISIONAL (falta revisión humana
 #
 # **Qué deberías ver.** Una tabla de 5 × 5, el mapa de calor y el archivo `mapa_evidencia.csv`. Más oscuro significa más registros. En el dibujo, la primera fila de la tabla (maíz) queda **abajo**.
 #
-# En el resultado guardado, la celda más alta es riego / agua × manejo y tecnología (16). Varias celdas de café y ganadería tienen 1 o 2.
+# En el resultado guardado, la celda más alta es riego / agua × política y gobernanza (12). Varias celdas de café y ganadería tienen 1 o 2.
 #
 # **Antes de interpretar, conoce las trampas del método**
 #
-# - La celda de 16 está inflada: "irrigat" y "riego" están en las **dos** definiciones. Cualquier texto con esas palabras cae ahí automáticamente.
-# - El patrón busca pedazos de palabra. `nativ` también coincide con "alternative". `agua` también coincide con "aguacate".
+# - Cada término debe estar en una sola dimensión. Si "riego" definiera a la vez un sistema y una respuesta, esa celda se llenaría sola.
+# - El patrón busca pedazos de palabra. `agua` también coincide con "aguacate", e `institu` con "Instituto". En `\\bnativ`, `\\b` marca el inicio de una palabra, para no contar "alternative".
 # - Que un resumen mencione dos cosas no prueba que se hayan estudiado juntas.
 #
 # **Prueba tú:** agrega un sinónimo a una categoría, separado por `|` y sin espacios alrededor. Por ejemplo, `|aquacultur` en pesca. Compara la tabla antes y después.
@@ -71,8 +71,8 @@ cat(nrow(inc), "registros incluidos de forma PROVISIONAL (falta revisión humana
 # La barra | significa "o". Puedes agregar términos o categorías.
 # Primero van los sistemas productivos y después las respuestas.
 sistemas <- c("maíz / milpa" = "ma[ií]ze?\\b|\\bcorn\\b|milpa", "café" = "coffee|caf[eé]|cafetal", "ganadería" = "livestock|cattle|dairy|ganader", "pesca" = "fisher|pesca|pesquer", "riego / agua" = "irrigat|riego|water|agua")
-respuestas <- c("conocimiento local" = "local knowledge|traditional|indigenous|conocimiento|ind[ií]gena", "variedades / diversidad" = "variet|landrace|divers|nativ|criollo",
-                "manejo y tecnología" = "technolog|tecnolog|management|manejo|irrigat|riego", "política y gobernanza" = "polic|pol[ií]tica|governance|gobernanza|institu", "migración / medios de vida" = "migra|livelihood|medios de vida|income|ingreso")
+respuestas <- c("conocimiento local" = "local knowledge|traditional|indigenous|conocimiento|ind[ií]gena", "variedades / diversidad" = "variet|landrace|divers|\\bnativ|criollo",
+                "manejo y tecnología" = "technolog|tecnolog|management|manejo", "política y gobernanza" = "polic|pol[ií]tica|governance|gobernanza|institu", "migración / medios de vida" = "migra|livelihood|medios de vida|income|ingreso")
 # Cada celda cuenta los documentos cuyo título o resumen menciona el sistema y la respuesta.
 # Un documento puede contar en varias celdas. Que se mencionen no prueba que se estudien juntos.
 texto <- tolower(paste(inc$titulo, inc$resumen))

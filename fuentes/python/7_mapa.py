@@ -55,11 +55,11 @@ print(len(inc), "registros incluidos de forma PROVISIONAL (modelo + clasificador
 #
 # **Qué vamos a hacer.** Buscar en título y resumen, contar y dibujar. Más oscuro = más registros.
 #
-# **Qué deberías ver.** Una cuadrícula de 5 por 5. En la salida guardada, la casilla mayor es `riego / agua` con `manejo y tecnología` (16). Las menores tienen 1.
+# **Qué deberías ver.** Una cuadrícula de 5 por 5. En la salida guardada, la casilla mayor es `riego / agua` con `política y gobernanza` (12). Las menores tienen 1.
 #
-# **Antes de interpretar esa casilla mayor:** las palabras `irrigat` y `riego` están en los dos patrones. Cualquier registro que hable de riego cuenta automáticamente en ambos. La cifra está inflada por la forma de codificar.
+# **Cuida los patrones:** cada término debe estar en una sola dimensión. Si `riego` definiera a la vez un sistema y una respuesta, esa casilla se llenaría sola.
 #
-# Los patrones también encuentran pedazos de palabras. `nativ` aparece dentro de `alternative`, y `agua` dentro de `Aguascalientes`. Verifica a mano una muestra de cada casilla.
+# Los patrones también encuentran pedazos de palabras: `agua` aparece dentro de `Aguascalientes`, e `institu` dentro de `Instituto`. En `\bnativ`, `\b` marca el inicio de una palabra, para no contar `alternative`. Verifica a mano una muestra de cada casilla.
 #
 # **Prueba tú.** Añade un término a una categoría, separado con `|` y sin espacios alrededor. Por ejemplo, `|rust` (roya) en `café`. ¿Cambian los conteos? No añadas ni quites categorías sin ajustar también los `range(5)`.
 # %%
@@ -67,8 +67,8 @@ print(len(inc), "registros incluidos de forma PROVISIONAL (modelo + clasificador
 # Puedes editar los términos. Si cambias el número de categorías, cambia también los range(5) de abajo.
 SISTEMAS = {"maíz / milpa": r"ma[ií]ze?\b|\bcorn\b|milpa", "café": r"coffee|caf[eé]|cafetal", "ganadería": r"livestock|cattle|dairy|ganader",
             "pesca": r"fisher|pesca|pesquer", "riego / agua": r"irrigat|riego|water|agua"}
-RESPUESTAS = {"conocimiento local": r"local knowledge|traditional|indigenous|conocimiento|ind[ií]gena", "variedades / diversidad": r"variet|landrace|divers|nativ|criollo",
-              "manejo y tecnología": r"technolog|tecnolog|management|manejo|irrigat|riego", "política y gobernanza": r"polic|pol[ií]tica|governance|gobernanza|institu",
+RESPUESTAS = {"conocimiento local": r"local knowledge|traditional|indigenous|conocimiento|ind[ií]gena", "variedades / diversidad": r"variet|landrace|divers|\bnativ|criollo",
+              "manejo y tecnología": r"technolog|tecnolog|management|manejo", "política y gobernanza": r"polic|pol[ií]tica|governance|gobernanza|institu",
               "migración / medios de vida": r"migra|livelihood|medios de vida|income|ingreso"}
 # Junta título y resumen en minúsculas y cuenta los registros que mencionan a la vez cada sistema y
 # cada respuesta. Un mismo registro puede contar en varias casillas.
