@@ -16,6 +16,7 @@ Una aproximación desde la ciencia de datos y la IA.
 |---|---|---|---|
 | 1 | Construir el corpus | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/r/1_construir.ipynb) | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/python/1_construir.ipynb) |
 | 1b | Cadenas de búsqueda con litsearchr | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/r/1b_cadenas_litsearchr.ipynb) | — |
+| 1c | ¿Qué deja fuera la búsqueda? Comparar cadenas | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/r/1c_comparar_cadenas.ipynb) | — |
 | 2 | Depurar y documentar | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/r/2_depurar.ipynb) | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/python/2_depurar.ipynb) |
 | 3 | Cribado | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/r/3_cribar.ipynb) | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/python/3_cribar.ipynb) |
 | 4 | Bibliometría | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/r/4_bibliometria.ipynb) | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/python/4_bibliometria.ipynb) |
@@ -35,5 +36,6 @@ La [guía de participantes](guia_participante.md) tiene el programa, los criteri
 
 ## Sobre los datos
 - Registros descargados de [OpenAlex](https://openalex.org) el 2 de diciembre de 2026. Los resúmenes pertenecen a sus autores o editoriales.
+- Los dos archivos `*_cadena_ampliada.csv` (cuaderno 1c) se consultaron el 7 de diciembre de 2026 y no forman parte del corpus.
 - Se omitieron las direcciones de correo que aparecían dentro de algunos resúmenes.
 - `etiquetas_modelo_demo.csv` son decisiones de un modelo de lenguaje (Claude), **sin validación humana**; `ranking_demo.csv` se deriva de ellas. Son solo para practicar.
