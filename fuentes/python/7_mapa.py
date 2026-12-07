@@ -1,8 +1,25 @@
 # %% [md]
 # # 7. Mapa de evidencia
-# Cruza dos dimensiones de tu pregunta y cuenta. Se hace **al final**: necesita decisiones de inclusión y una codificación.
 #
-# **Presentación:** bloque 5, láminas 106–109. Ejercicio: lámina 109.
+# **Para qué sirve.** Un **mapa de evidencia** cruza dos dimensiones de tu pregunta y cuenta cuántos estudios hay en cada combinación. Muestra dónde se concentran las publicaciones y dónde hay pocas. No dice si algo funciona.
+#
+# Aquí las dimensiones son el **sistema productivo** (maíz, café, ganadería...) y el tipo de **respuesta** de adaptación (conocimiento local, política...).
+#
+# **Dónde estás en la revisión:** búsqueda → depuración → cribado → **mapa y síntesis**. Se hace **al final**, porque necesita saber qué estudios se incluyen y **codificarlos**, es decir, asignarles categorías.
+#
+# **Qué necesitas.** Internet para bajar los datos.
+#
+# **Qué tendrás al final.** Una cuadrícula coloreada, guardada como imagen y como tabla en `salidas`.
+#
+# **Cómo ejecutar en Colab.** Botón de reproducir, o **Shift+Enter**, **en orden de arriba abajo**.
+# %% [md]
+# ## Paso 0. Qué registros entran
+#
+# **Qué vamos a hacer.** Leer el corpus y quedarnos con los registros cuya probabilidad en `ranking_demo.csv` llega al `UMBRAL` de 0.5.
+#
+# **Advertencia.** La inclusión es **provisional**. Se deriva de etiquetas de un modelo de lenguaje, **sin validación humana**, más un clasificador. En una revisión real, aquí van los estudios que tu equipo incluyó.
+#
+# **Qué deberías ver.** `65 registros incluidos de forma PROVISIONAL`.
 # %%
 # Herramientas para tablas y gráficas.
 import warnings; warnings.filterwarnings("ignore", category=RuntimeWarning)
@@ -28,8 +45,23 @@ UMBRAL = 0.5
 inc = corpus[corpus.id.isin(rank[rank.prob >= UMBRAL].id)].copy()
 print(len(inc), "registros incluidos de forma PROVISIONAL (modelo + clasificador; falta revisión humana)")
 # %% [md]
-# ## Mapa de evidencia: sistema productivo × respuesta
-# Codificación por palabras: rápida y burda. Verifica a mano una muestra de cada celda.
+# ## Sistema productivo × respuesta
+#
+# La codificación se hace buscando palabras. Es rápida y burda.
+#
+# Cada categoría tiene un **patrón de texto** (en programación, «expresión regular»). La barra vertical significa «o»: el patrón `coffee|cafetal` encuentra textos con una palabra o la otra.
+#
+# Ejemplo inventado: «Maize farmers adopt irrigation» cuenta para el sistema `maíz / milpa` y para `riego / agua`. En respuestas, cuenta para `manejo y tecnología`. Así que un registro puede sumar en **varias casillas**, y la suma de la cuadrícula no es el número de estudios.
+#
+# **Qué vamos a hacer.** Buscar en título y resumen, contar y dibujar. Más oscuro = más registros.
+#
+# **Qué deberías ver.** Una cuadrícula de 5 por 5. En la salida guardada, la casilla mayor es `riego / agua` con `manejo y tecnología` (16). Las menores tienen 1.
+#
+# **Antes de interpretar esa casilla mayor:** las palabras `irrigat` y `riego` están en los dos patrones. Cualquier registro que hable de riego cuenta automáticamente en ambos. La cifra está inflada por la forma de codificar.
+#
+# Los patrones también encuentran pedazos de palabras. `nativ` aparece dentro de `alternative`, y `agua` dentro de `Aguascalientes`. Verifica a mano una muestra de cada casilla.
+#
+# **Prueba tú.** Añade un término a una categoría, separado con `|` y sin espacios alrededor. Por ejemplo, `|rust` (roya) en `café`. ¿Cambian los conteos? No añadas ni quites categorías sin ajustar también los `range(5)`.
 # %%
 # Cada categoría se busca con un patrón de texto ("expresión regular"): la barra | significa "o".
 # Puedes editar los términos. Si cambias el número de categorías, cambia también los range(5) de abajo.
@@ -49,9 +81,33 @@ for i in range(5):
 plt.tight_layout(); plt.savefig(f"{SAL}/mapa_evidencia.png", dpi=150); plt.show()
 mapa.to_csv(f"{SAL}/mapa_evidencia.csv")
 # %% [md]
-# Una celda vacía puede ser un vacío de evidencia, de la búsqueda, de la base o de tu codificación.
+# ## Cómo leer una celda vacía o casi vacía
+#
+# Puede ser un vacío de evidencia, de la búsqueda, de la base o de tu codificación. El mapa solo no te dice cuál.
 # %% [md]
 # ## Entregable
-# Elige una celda casi vacía. Antes de llamarla vacío: ¿la búsqueda la cubre? ¿la base la indexa? ¿la codificación la ve? ¿nadie la ha estudiado?
+#
+# Elige una celda casi vacía. Antes de llamarla vacío, responde:
+#
+# - ¿La búsqueda la cubre?
+# - ¿La base la indexa?
+# - ¿La codificación la ve?
+# - ¿De verdad nadie la ha estudiado?
 #
 # **Mi frase sobre el mapa, sin sobreinterpretar:**
+#
+# Un ejemplo de forma cuidadosa: «Entre los registros incluidos de forma provisional, encontramos pocas menciones de...».
+# %% [md]
+# ## En resumen
+#
+# 1. Un mapa de evidencia cuenta estudios por combinación; no evalúa efectos ni calidad.
+# 2. La codificación por palabras es un borrador: se verifica leyendo.
+# 3. Las categorías que comparten términos inflan casillas.
+# 4. Un vacío en el mapa es una pregunta por investigar, no una conclusión.
+#
+# **Errores comunes y cómo resolverlos**
+#
+# - `NameError`: ejecuta primero el paso 0.
+# - `IndexError` o rótulos que no cuadran: cambiaste el número de categorías sin cambiar los `range(5)`.
+# - `SyntaxError`: falta una comilla, una coma o una llave en `SISTEMAS` o `RESPUESTAS`.
+# - Una categoría cuenta demasiado: quedó una barra `|` al inicio, al final o doble. Eso hace que coincida con cualquier texto.

@@ -1,10 +1,29 @@
 # %% [md]
 # # 5. Redes bibliométricas
-# **Presentación:** bloque 4, láminas 86–93.
-# 
-# Tres preguntas distintas, tres redes distintas: ¿quién publica con quién? ¿qué documentos comparten base? ¿qué obras se citan juntas?
 #
-# Se usa el corpus depurado **completo (sin cribar)**: describe lo que devolvió la búsqueda, incluido su ruido.
+# **Para qué sirve.** Una **red** representa relaciones: los **nodos** son puntos y los **enlaces** son líneas que los unen. Aquí haces tres preguntas distintas, y cada una tiene su red:
+#
+# | Pregunta | Red | Nodo | Enlace |
+# |---|---|---|---|
+# | ¿Quién publica con quién? | coautoría | un nombre de autoría | firman un mismo trabajo |
+# | ¿Qué documentos comparten base? | acoplamiento bibliográfico | un documento del corpus | citan obras en común |
+# | ¿Qué obras se citan juntas? | co-citación | una obra citada | aparecen en las mismas listas de referencias |
+#
+# **Dónde estás en la revisión:** es parte del **mapa del campo**. Este cuaderno es para después del taller.
+#
+# **Importante.** Se usa el corpus depurado **completo (sin cribar)**. Describe lo que devolvió la búsqueda, incluido su ruido (registros que no responden a la pregunta).
+#
+# **Qué necesitas.** Internet. Ayuda haber hecho el cuaderno 4.
+#
+# **Qué tendrás al final.** Tres dibujos, archivos `.graphml` y tablas comparativas en la carpeta `salidas`.
+#
+# **Cómo ejecutar en Colab.** Botón de reproducir, o **Shift+Enter**, **en orden de arriba abajo**.
+# %% [md]
+# ## Paso 0. Datos
+#
+# **Qué vamos a hacer.** Leer el corpus y una tabla con autor, año y título de obras muy citadas. Para cada registro guardamos el conjunto de obras que cita.
+#
+# **Qué deberías ver.** `399 registros · 274 con lista de referencias`. Los registros sin lista no pueden aparecer en las redes 2 y 3 como documentos que citan.
 # %%
 # Herramientas para tablas, redes y gráficas. En una red, los nodos son puntos y los enlaces, líneas.
 import os, itertools, collections
@@ -30,7 +49,18 @@ def lista(s): return sorted({x.strip() for x in str(s).split(";") if x.strip()})
 refs = {i: set(lista(r)) for i, r in zip(corpus.id, corpus.referencias)}
 print(len(corpus), "registros ·", sum(bool(r) for r in refs.values()), "con lista de referencias")
 # %% [md]
-# ## Herramientas comunes: comunidades, modularidad y estabilidad
+# ## Herramientas comunes
+#
+# Antes de dibujar definimos tres funciones: agrupar, resumir y dibujar. Esta celda **no muestra nada**; solo las deja listas.
+#
+# Los términos que verás en los resúmenes:
+#
+# - **Comunidad:** grupo de nodos más conectados entre sí que con el resto. Se busca con el método Louvain.
+# - **Densidad:** de todos los enlaces posibles, qué proporción existe. Con 4 nodos hay 6 enlaces posibles; si existen 3, la densidad es 0.5.
+# - **Componente mayor:** el pedazo conectado más grande de la red.
+# - **Modularidad:** qué tan separados están los grupos. Más alta, más separados.
+# - **Semilla:** número que fija el azar para poder repetir un resultado.
+# - **ARI** (índice de Rand ajustado): parecido entre dos formas de agrupar. 1 significa idénticas; cerca de 0, parecido como al azar. Aquí compara la semilla 1 con otras 20.
 # %%
 # comunidades agrupa nodos muy conectados entre sí (método Louvain), de mayor a menor.
 def comunidades(G, semilla=1):
@@ -64,8 +94,23 @@ def dibujar(G, com, etiquetas, archivo, tam, n_etiquetas=25):
 resultados = []
 # %% [md]
 # ## Red 1 · Coautoría
-# Nodo = nombre de autoría con al menos 2 registros; enlace = firman juntos.
-# **Cuidado:** se une por nombre. Homónimos se funden y variantes del mismo nombre se separan. No es una medida de calidad de nadie.
+#
+# Nodo = nombre de autoría con al menos 2 registros. Enlace = firman juntos. Ejemplo inventado: si Ana y Luis firman 3 artículos, hay un enlace de peso 3 entre ellos.
+#
+# **Cuidado:** se une **por nombre**. Homónimos (personas distintas con el mismo nombre) se funden, y variantes del mismo nombre se separan. No es una medida de calidad de nadie.
+#
+# **Qué deberías ver.**
+#
+# - Una línea con el resumen: 91 nodos, 178 enlaces, 20 comunidades, modularidad 0.9.
+# - De 1288 nombres, 109 tienen 2 o más registros. En la red solo entran los que comparten firma con otro de esos 109.
+# - El grupo mayor tiene 12 nombres.
+# - Un dibujo con muchos grupos pequeños. Hay 10 colores, así que se repiten.
+#
+# **Para pensar.** La modularidad es muy alta. ¿Es porque hay escuelas de pensamiento, o porque la red está rota en pedazos pequeños?
+#
+# **Prueba tú.** Cambia `k >= 2` por `k >= 3`. ¿Cuántos nombres quedan? Regresa a 2.
+#
+# Cada vez que repites la celda de una red, se añade otra fila a la tabla comparativa del final. Después de hacer pruebas, vuelve a ejecutar desde «Herramientas comunes» hacia abajo.
 # %%
 # Une a dos nombres cada vez que firman un mismo registro. El peso del enlace es cuántas veces.
 # Solo aparecen nombres con 2+ registros que además comparten firma con otro de ellos.
@@ -83,7 +128,25 @@ print("Tamaños de los 8 grupos mayores:", [len(c) for c in com_a[:8]])
 dibujar(A, com_a, {n: n for n in A}, "red_coautoria", {n: n_doc[n] * 40 for n in A}, 20)
 # %% [md]
 # ## Red 2 · Acoplamiento bibliográfico (Kessler, 1963)
-# Nodo = documento del corpus; enlace = comparten referencias. Se normaliza con el coseno de Salton, compartidas / √(na·nb), para que las listas largas no dominen.
+#
+# Dos documentos están **acoplados** cuando citan obras en común. Nodo = documento del corpus; enlace = comparten referencias.
+#
+# Una lista de 200 referencias comparte cosas con casi cualquiera. Para compensar se **normaliza** con el coseno de Salton: compartidas / √(na · nb), donde na y nb son los tamaños de cada lista.
+#
+# Ejemplo inventado: A cita 20 obras, B cita 45 y comparten 6. El peso es 6 / √(20 × 45) = 6 / 30 = 0.2.
+#
+# **Qué vamos a hacer.** Considerar documentos con al menos 5 referencias y unir los que compartan al menos 3.
+#
+# **Qué deberías ver.**
+#
+# - 244 documentos cumplen el mínimo, y 136 de ellos quedan sin ningún enlace.
+# - La red tiene 108 nodos, 307 enlaces y 13 comunidades.
+# - Para los 6 grupos mayores, 3 títulos de los documentos más conectados.
+# - Un dibujo. Cada rótulo es la última palabra del nombre del primer autor y el año; con dos apellidos, puede salir el segundo.
+#
+# **Lee los títulos** de cada grupo antes de ponerle nombre. Los grupos mayores incluyen, por ejemplo, trabajos sobre pequeños productores, maíces nativos o migración.
+#
+# **Para pensar.** ¿Qué pasa con los 136 documentos sin enlace? ¿No son importantes, o la red no puede verlos?
 # %%
 # MIN_REFS: referencias mínimas para entrar. MIN_COMPARTIDAS: referencias en común para unir dos
 # documentos. Puedes cambiarlos; si son muy altos la red queda vacía y habrá un error.
@@ -107,7 +170,18 @@ for k, c in enumerate(com_b[:6]):
 dibujar(B, com_b, {n: f"{str(fila.autores[n]).split(';')[0].split()[-1] if fila.autores[n] else n} {fila.anio[n]}" for n in B}, "red_acoplamiento", {n: 20 + grado[n] * 25 for n in B}, 18)
 # %% [md]
 # ## Red 3 · Co-citación (Small, 1973)
-# Nodo = obra **citada** al menos 5 veces; enlace = aparecen juntas en 3 o más listas de referencias.
+#
+# Ahora los nodos no son tus documentos, sino las obras que ellos **citan**. Nodo = obra citada al menos 5 veces. Enlace = dos obras aparecen juntas en 3 o más listas de referencias.
+#
+# No la confundas con la anterior: el acoplamiento une documentos **que citan**; la co-citación une obras **que son citadas**.
+#
+# **Qué deberías ver.**
+#
+# - 81 obras citadas al menos 5 veces. En la red quedan 62 nodos, 137 enlaces y 7 comunidades.
+# - Por grupo, las obras más citadas: veces, autor, año y título. En algunos grupos predominan, por los títulos, el café o el maíz.
+# - Un dibujo de la red.
+#
+# **Prueba tú.** Sube `MIN_JUNTAS` a 4 y ejecuta. Regresa a 3 y vuelve a ejecutar desde «Herramientas comunes», para que la tabla comparativa no quede con filas repetidas.
 # %%
 # MIN_CITAS: veces que debe ser citada una obra. MIN_JUNTAS: listas en las que deben coincidir dos obras.
 # El archivo de títulos se preparó para obras con 5+ citas: si bajas MIN_CITAS, algunas saldrán solo con su ID.
@@ -132,14 +206,33 @@ for k, c in enumerate(com_k):
         print(f"    {veces[n]:>3}  {corto(n):<22} {ficha.titulo.get(n, '')[:85]}")
 dibujar(K, com_k, {n: corto(n) for n in K}, "red_cocitacion", {n: veces[n] * 45 for n in K}, 25)
 # %% [md]
-# ## Comparar y decidir
+# ## Comparar las tres redes
+#
+# **Qué deberías ver.** Una tabla con una fila por red. También se guarda en `salidas/redes_resumen.csv`.
+#
+# Cómo leerla:
+#
+# - `ari_mediano` y `ari_minimo` dicen cuánto cambian los grupos al cambiar la semilla.
+# - En la salida guardada, coautoría tiene ARI 1.0; acoplamiento, mediana 0.74; co-citación, mediana 0.95 y mínimo 0.7.
+#
+# Una comunidad que cambia con la semilla no debe presentarse como un hecho firme.
 # %%
 # Tabla comparativa de las tres redes; también se guarda en salidas.
 tabla = pd.DataFrame(resultados); display(tabla); tabla.to_csv(f"{SAL}/redes_resumen.csv", index=False)
 # %% [md]
-# **ARI** compara la partición de la semilla 1 con otras 20 (1 = idénticas).
-#
 # ## Sensibilidad al umbral
+#
+# Un **umbral** es un corte que tú decides, como «al menos 3 listas». Aquí se reconstruye la red de co-citación con 2, 3 y 4.
+#
+# **Qué deberías ver.**
+#
+# | min_juntas | nodos | enlaces | comunidades | modularidad |
+# |---|---|---|---|---|
+# | 2 | 78 | 419 | 4 | 0.39 |
+# | 3 | 62 | 137 | 7 | 0.54 |
+# | 4 | 43 | 56 | 6 | 0.63 |
+#
+# **Para pensar.** El número de comunidades depende del corte. ¿Cuál reportarías y por qué? Di siempre qué umbral usaste.
 # %%
 # Reconstruye la red de co-citación con distintos mínimos (2, 3 y 4) para ver cuánto cambia.
 # Puedes probar otros valores.
@@ -154,4 +247,20 @@ umbrales = pd.DataFrame(filas, columns=["min_juntas", "nodos", "enlaces", "comun
 umbrales.to_csv(f"{SAL}/redes_umbrales.csv", index=False)
 # %% [md]
 # ## Entregable
-# Elige **una** red. Escribe: qué es un nodo, qué es un enlace, los umbrales, y nombra dos comunidades después de leer sus títulos.
+#
+# Elige **una** red. Escribe: qué es un nodo, qué es un enlace, los umbrales que usaste, y el nombre de dos comunidades **después de leer sus títulos**.
+# %% [md]
+# ## En resumen
+#
+# 1. Cada red responde una pregunta distinta. Define nodo y enlace antes de interpretar.
+# 2. Los umbrales y la semilla cambian el resultado; repórtalos.
+# 3. Los nombres de las comunidades son tu interpretación y requieren leer documentos.
+# 4. Las redes se hicieron sin cribar y con los datos que trae la base.
+#
+# **Errores comunes y cómo resolverlos**
+#
+# - `NameError`: ejecuta desde el paso 0. Las redes usan las funciones definidas arriba.
+# - La tabla comparativa tiene filas repetidas: ejecutaste una red más de una vez. Vuelve a ejecutar desde «Herramientas comunes».
+# - Error al resumir una red: los umbrales son tan altos que la red quedó vacía. Bájalos.
+# - Obras que aparecen solo con un código: bajaste `MIN_CITAS` y el archivo de títulos se preparó para 5 citas o más.
+# - Quieres abrir el `.graphml`: descárgalo desde el panel de archivos y ábrelo en Gephi, un programa aparte.

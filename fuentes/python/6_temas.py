@@ -1,13 +1,33 @@
 # %% [md]
 # # 6. Modelos de temas: NMF y BERTopic
-# **Presentación:** bloque 5, láminas 96–104.
-# 
-# BERTopic (Grootendorst, 2022) encadena cuatro piezas: representación de cada texto con un modelo de lenguaje, reducción de dimensiones (UMAP), agrupamiento por densidad (HDBSCAN) y descripción de cada grupo con TF-IDF por clase.
 #
-# **Requisitos:** en Colab, `!pip install bertopic==0.17.3 sentence-transformers==5.1.2 umap-learn==0.5.12 hdbscan==0.8.42` (instalación en Colab no probada). La primera vez se descarga el modelo de representación (varios cientos de MB). Solo en Python.
+# **Para qué sirve.** Un **modelo de temas** agrupa textos que se parecen, sin que tú definas antes las categorías. Con cientos de resúmenes, ayuda a ver de qué se habla. No lee por ti: propone grupos que debes revisar.
+#
+# **Dónde estás en la revisión:** es parte del **mapa del campo**. Este cuaderno es para después del taller y solo existe en Python.
+#
+# **Dos caminos:**
+#
+# - **Parte A:** TF-IDF + NMF. Cuenta palabras. Es ligera.
+# - **Parte B:** BERTopic (Grootendorst, 2022). Usa un modelo de lenguaje para representar cada texto. Pide instalar paquetes y descargar un modelo.
+#
+# **Qué necesitas.** Internet. Para la parte B, además, un paso de instalación que **tienes que hacer tú** (está explicado justo antes de la parte B).
+#
+# **Qué tendrás al final.** Una lista de temas, una comparación entre métodos, pruebas de estabilidad y un mapa de documentos.
+#
+# **Cómo ejecutar en Colab.** Botón de reproducir, o **Shift+Enter**, **en orden de arriba abajo**. Ejecuta la parte A aunque te interese solo la B, porque en A se bajan los datos.
 # %% [md]
 # ## A. Punto de partida: TF-IDF + NMF
-# Sin descargas grandes. Se usa el subconjunto **provisionalmente** incluido.
+#
+# - **TF-IDF** convierte cada texto en números. Una palabra pesa más si es frecuente en ese texto y rara en los demás. Si casi todos dicen `farmers`, distingue poco; si pocos dicen `coffee`, distingue mucho.
+# - **NMF** busca grupos de palabras que suelen ir juntas. A cada grupo le llamamos **tema**.
+#
+# Ejemplo inventado: si varios resúmenes juntan `coffee`, `rust`, `shade` y otros juntan `drought`, `yields`, `rainfed`, el método puede proponer dos temas. El método no sabe cómo se llaman: el nombre lo pones tú.
+#
+# **Qué vamos a hacer.** Cargar herramientas y datos, y quedarnos con el subconjunto incluido de forma **provisional**.
+#
+# **Advertencia.** Esa inclusión se deriva de etiquetas de un modelo de lenguaje, **sin validación humana**, más un clasificador.
+#
+# **Qué deberías ver.** `65 registros incluidos de forma PROVISIONAL`.
 # %%
 # Herramientas. TF-IDF convierte textos en números según qué tan característica es cada palabra.
 # NMF busca grupos de palabras que suelen aparecer juntas ("temas").
@@ -35,7 +55,15 @@ UMBRAL = 0.5
 inc = corpus[corpus.id.isin(rank[rank.prob >= UMBRAL].id)].copy()
 print(len(inc), "registros incluidos de forma PROVISIONAL (modelo + clasificador; falta revisión humana)")
 # %% [md]
-# ### Cinco temas con matriz de palabras
+# ### Cinco temas a partir de palabras
+#
+# **Qué vamos a hacer.** Quitar **palabras vacías** (las que no ayudan a distinguir, como `the`, `de` o `Mexico`, que está en la propia búsqueda) y pedir 5 temas.
+#
+# **Qué deberías ver.** Cinco renglones: número del tema, cuántos documentos pesan más en él y 8 palabras. En la salida guardada, un tema junta `knowledge, traditional, indigenous, milpa` y otro `maize, yields, rainfed`.
+#
+# **Mira el tema 3:** `producción, productores, agrícola...`. Todas son palabras en español. Con textos en dos idiomas, un «tema» puede ser solo el **idioma**. Revisa antes de interpretar.
+#
+# **Prueba tú.** Cambia `NMF(5, ...)` por 3 o por 8. El número de temas lo eliges tú, no sale de los datos.
 # %%
 # vacias: palabras que se ignoran por muy comunes (artículos y términos de la propia búsqueda).
 # Puedes agregar más, separadas por espacios.
@@ -47,10 +75,40 @@ X = V.fit_transform(inc.titulo + " " + inc.resumen)
 m = NMF(5, random_state=1, init="nndsvda", max_iter=600); W = m.fit_transform(X); t = np.array(V.get_feature_names_out())
 for i, h in enumerate(m.components_): print(i, (W.argmax(1) == i).sum(), ", ".join(t[h.argsort()[::-1][:8]]))
 # %% [md]
-# Con textos en dos idiomas, un «tema» puede ser solo el **idioma**. Revisa antes de interpretar. Alternativa multilingüe: embeddings + BERTopic (Grootendorst, 2022).
+# ## Requisitos para la parte B: instala antes de seguir
+#
+# **Haz esto antes de ejecutar cualquier celda de la parte B.** El comando de instalación **no está en una celda de código**. Tienes que ponerlo tú:
+#
+# 1. En Colab, crea una celda de código nueva aquí mismo (botón **+ Código**).
+# 2. Copia y pega esta línea completa en esa celda, incluido el signo `!`:
+#
+# ```
+# !pip install bertopic==0.17.3 sentence-transformers==5.1.2 umap-learn==0.5.12 hdbscan==0.8.42
+# ```
+#
+# 3. Ejecútala y espera a que termine.
+# 4. Si Colab te pide reiniciar la sesión, acéptalo y vuelve a ejecutar el cuaderno desde el principio.
+#
+# Nota: la instalación en Colab con estas versiones **no se ha probado**. En tu computadora, usa la misma línea sin el `!`, en la terminal.
+#
+# La primera vez también se descarga el modelo que representa los textos (varios cientos de MB). Usa una red estable.
 # %% [md]
 # ## B. Representaciones semánticas: BERTopic
-# Desde aquí se trabaja con el corpus depurado completo.
+#
+# **Semántico** quiere decir «relacionado con el significado». BERTopic encadena cuatro piezas:
+#
+# 1. representa cada texto con un modelo de lenguaje;
+# 2. reduce la cantidad de números (UMAP);
+# 3. agrupa los textos que quedan muy juntos (HDBSCAN);
+# 4. describe cada grupo con sus palabras características (TF-IDF por grupo).
+#
+# Desde aquí se trabaja con el corpus depurado **completo** (399 registros), no con los 65 de la parte A. Por eso no compares los temas de A y B como si fueran de los mismos documentos.
+#
+# **Qué vamos a hacer.** Cargar los paquetes y volver a leer el corpus.
+#
+# **Qué deberías ver.** `399 registros · 68 con idioma declarado español · sin resumen: 52`.
+#
+# Si aparece `ModuleNotFoundError`, no se ha instalado: regresa a los requisitos.
 # %%
 # Carga las herramientas de BERTopic. Si aparece "ModuleNotFoundError", falta instalar los paquetes
 # (ver Requisitos arriba).
@@ -74,7 +132,12 @@ es = (corpus.idioma == "es").values; dos = corpus.idioma.isin(["en", "es"]).valu
 print(len(textos), "registros ·", int(es.sum()), "con idioma declarado español · sin resumen:", int((corpus.resumen == "").sum()))
 # %% [md]
 # ## 1. Representar: un vector por documento
-# El modelo es multilingüe. **Límite:** solo lee el principio de textos largos (128 fragmentos por omisión).
+#
+# Un **vector** es una lista de números. El modelo convierte cada texto en uno, llamado **embedding**. Textos de significado parecido quedan cercanos. Por ejemplo, se esperaría que un resumen en español sobre sequía en el maíz quede cerca de uno en inglés sobre el mismo asunto.
+#
+# El modelo es multilingüe. **Límite:** solo lee el principio de textos largos (128 fragmentos de texto por omisión). Lo que viene después no cuenta.
+#
+# **Qué deberías ver.** `(399, 384) · longitud máxima: 128`: 399 documentos, cada uno con 384 números. Puede tardar unos minutos.
 # %%
 # Un modelo de lenguaje convierte cada texto en un vector (lista de números, en inglés "embedding");
 # textos de significado parecido quedan cercanos. Puede tardar unos minutos.
@@ -84,6 +147,20 @@ E = codificador.encode(textos, normalize_embeddings=True, show_progress_bar=Fals
 print(E.shape, "· longitud máxima:", codificador.max_seq_length)
 # %% [md]
 # ## 2. Reducir, agrupar y describir
+#
+# **Qué vamos a hacer.** Entrenar BERTopic y armar una tabla de temas. Tres ajustes que puedes cambiar después:
+#
+# - `semilla`: fija el azar;
+# - `min_grupo`: documentos mínimos para formar un tema;
+# - `vecinos`: cuántos textos cercanos se consideran al reducir.
+#
+# El tema **-1** significa «sin tema».
+#
+# **Qué deberías ver.** En la salida guardada: 5 temas y 67 documentos sin tema. El tema 0 es muy grande (196 documentos). El tema 3 es de café.
+#
+# **Mira con cuidado los temas 2 y 4.** Incluyen términos como `utah`, `powell`, `ocean` o `marine`. Pueden ser documentos ajenos a la pregunta: el corpus no está cribado.
+#
+# Tus números pueden no coincidir exactamente si cambian las versiones o la computadora.
 # %%
 # Palabras que no se usarán para describir los temas.
 vacias = list(ENGLISH_STOP_WORDS) + "de la el en y los las del que un una por con para se su al es como más sus este esta entre sobre lo no son ha han fue ser climate change adaptation mexico méxico mexican cambio climático adaptación study results".split()
@@ -111,6 +188,12 @@ pd.set_option("display.max_colwidth", 120); display(T)
 T.to_csv(f"{SAL}/temas_bertopic.csv", index=False)
 # %% [md]
 # ## 3. Leer documentos, no solo palabras
+#
+# **Por qué.** Unas cuantas palabras pueden sugerir un nombre equivocado.
+#
+# **Qué deberías ver.** Para cada tema, los 3 títulos más cercanos al centro del grupo.
+#
+# **Para pensar.** En el tema 4 aparece «Biodiversidad de los Équidos Iberoamericanos». ¿Cumple los criterios del caso? ¿Qué te dice sobre la búsqueda y el cribado?
 # %%
 # Para los primeros 6 temas, muestra los 3 títulos más representativos (cercanos al centro del tema).
 for k in T.tema[:6]:
@@ -119,7 +202,20 @@ for k in T.tema[:6]:
     print(f"\nTema {k}")
     for i in cerca: print("   ", corpus.titulo[i][:110])
 # %% [md]
-# ## 4. ¿Separa por idioma? Comparación con TF-IDF + NMF
+# ## 4. ¿Separa por idioma?
+#
+# **Qué vamos a hacer.** Hacer temas con TF-IDF + NMF sobre los mismos 399 textos y comparar con BERTopic.
+#
+# La **información mutua** con el idioma indica cuánto te dice el tema sobre el idioma del texto. 0: nada. 1: todo. También se muestra la mayor proporción de español dentro de un tema.
+#
+# **Qué deberías ver.**
+#
+# | Método | Información mutua | Máxima proporción de español |
+# |---|---|---|
+# | TF-IDF + NMF | 0.31 | 1.00 |
+# | BERTopic multilingüe | 0.03 | 0.31 |
+#
+# En el corpus (inglés y español), 0.17 está en español. Aquí, TF-IDF + NMF tiene al menos un tema formado solo por textos en español; BERTopic mezcla más los idiomas. Eso no demuestra que sus temas sean mejores en todo.
 # %%
 # Hace temas con TF-IDF + NMF, en igual número, para compararlos con BERTopic.
 V = TfidfVectorizer(stop_words=vacias, min_df=3, max_df=.6, token_pattern=r"(?u)\b[a-záéíóúñ]{3,}\b")
@@ -137,6 +233,18 @@ display(comp); comp.to_csv(f"{SAL}/temas_idioma.csv", index=False)
 print("Proporción de español en el corpus:", round(float(es[dos].mean()), 2))
 # %% [md]
 # ## 5. ¿Resisten a la semilla y a los parámetros?
+#
+# **Por qué.** Si los temas cambian mucho al cambiar el azar, no son un hallazgo firme.
+#
+# **Qué vamos a hacer.** Repetir con 10 semillas y con otros tamaños mínimos. Cada resultado se compara con el inicial usando **ARI**: 1 significa agrupaciones iguales; cerca de 0, parecido como al azar. `ARI_sin_ruido` omite los documentos sin tema.
+#
+# **Qué deberías ver.** Tarda varios minutos. En la salida guardada:
+#
+# - con las semillas 1, 8, 9 y 10 salen 5 temas, parecidos al original (ARI de 0.78 a 0.82);
+# - con las semillas 2 a 7 salen **solo 2 temas** y ARI de 0.09;
+# - con `min_grupo` 5 u 8 también salen 2 temas.
+#
+# **Conclusión importante:** el resultado de 5 temas es **frágil**. En 6 de 10 semillas desaparece. No lo reportes sin decir esto.
 # %%
 # Repite con 10 semillas y con otros tamaños mínimos, y compara con el resultado inicial (ARI: 1 = iguales).
 # Tarda varios minutos. ARI_sin_ruido omite los documentos sin tema. Puedes cambiar los valores.
@@ -153,7 +261,12 @@ estab = pd.DataFrame(filas, columns=["cambia", "valor", "temas", "sin_tema", "AR
 display(estab); estab.to_csv(f"{SAL}/temas_estabilidad.csv", index=False)
 # %% [md]
 # ## 6. Los documentos sin tema
-# `-1` no es basura: son textos que no caen en una región densa. Se pueden reasignar, pero hay que decirlo.
+#
+# `-1` no es basura: son textos que no caen en una zona con muchos textos juntos. Se pueden reasignar al tema más cercano, pero hay que decirlo.
+#
+# **Qué deberías ver.** En la salida guardada: de 67 sin tema a 0. Es solo una prueba: la variable `temas` no cambia.
+#
+# **Para pensar.** Que se puedan reasignar todos no quiere decir que encajen bien. Lee algunos antes de decidir.
 # %%
 # Prueba reasignar los documentos sin tema al más cercano. Solo muestra el conteo; "temas" no cambia.
 if (temas == -1).any():
@@ -161,7 +274,12 @@ if (temas == -1).any():
     print("Sin tema antes:", int((temas == -1).sum()), "· después de reasignar por cercanía:", int((nuevos == -1).sum()))
 # %% [md]
 # ## 7. Dibujar los documentos
-# La proyección en dos dimensiones sirve para mirar; las distancias entre grupos no se interpretan.
+#
+# **Qué vamos a hacer.** Poner cada documento como un punto en dos dimensiones. Gris: sin tema. Color y número: tema.
+#
+# Esta **proyección** aplasta muchos números en solo dos. Sirve para mirar; las distancias entre grupos **no se interpretan**.
+#
+# **Qué deberías ver.** El dibujo. Se guardan `temas_mapa.png` y `temas_documentos.csv` en `salidas`.
 # %%
 # Dibuja un punto por documento: gris = sin tema, color y número = tema. Guarda la imagen y una tabla.
 P = UMAP(n_neighbors=15, n_components=2, min_dist=0.1, metric="cosine", random_state=42).fit_transform(E)
@@ -174,4 +292,20 @@ plt.axis("off"); plt.tight_layout(); plt.savefig(f"{SAL}/temas_mapa.png", dpi=15
 pd.DataFrame({"id": corpus.id, "tema": temas, "x": P[:, 0].round(3), "y": P[:, 1].round(3)}).to_csv(f"{SAL}/temas_documentos.csv", index=False)
 # %% [md]
 # ## Entregable
-# Nombra tres temas **después** de leer sus documentos y escribe: modelo, semilla, tamaño mínimo de grupo, documentos sin tema y qué temas cambiaron con otra semilla.
+#
+# Nombra tres temas **después** de leer sus documentos. Escribe: modelo, semilla, tamaño mínimo de grupo, número de documentos sin tema y qué temas cambiaron con otra semilla.
+# %% [md]
+# ## En resumen
+#
+# 1. Un modelo de temas propone grupos; los nombres y su validez dependen de que leas documentos.
+# 2. En textos de varios idiomas, revisa si los temas solo separan por idioma.
+# 3. Prueba otras semillas y parámetros. Aquí el número de temas cambia mucho.
+# 4. Reporta modelo, ajustes y documentos sin tema.
+#
+# **Errores comunes y cómo resolverlos**
+#
+# - `ModuleNotFoundError`: falta la instalación. Pega la línea `!pip install ...` en una celda nueva y ejecútala.
+# - `FileNotFoundError` al empezar la parte B: no ejecutaste la parte A, que baja los datos.
+# - `NameError` después de reiniciar la sesión: se borró la memoria. Ejecuta de nuevo desde el principio.
+# - Falla la descarga del modelo: revisa la conexión y vuelve a ejecutar esa celda.
+# - Tus temas no coinciden con los descritos: puede deberse a versiones, ajustes o equipo. Describe lo que **tú** obtuviste.

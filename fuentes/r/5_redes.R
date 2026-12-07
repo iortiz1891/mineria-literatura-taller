@@ -1,9 +1,34 @@
 # %% [md]
 # # 5. Redes bibliométricas
-# **Presentación:** bloque 4, láminas 86–93.
-# 
-# ¿Quién publica con quién? ¿Qué documentos comparten base? ¿Qué obras se citan juntas?
-# Se usa el corpus depurado completo (sin cribar). Las comunidades pueden diferir de las de Python.
+#
+# **Para qué sirve.** Una **red** dibuja relaciones. Tiene **nodos** (puntos) y **enlaces** (líneas). Según qué pongas en cada uno, respondes preguntas distintas:
+#
+# | Red | Nodo | Enlace | Pregunta |
+# |---|---|---|---|
+# | Coautoría | una persona | firmaron juntas | ¿quién publica con quién? |
+# | Acoplamiento bibliográfico | un documento del corpus | citan obras en común | ¿qué documentos comparten base? |
+# | Co-citación | una obra citada | se citan juntas | ¿qué obras forman la base del tema? |
+#
+# **Dónde estamos en la revisión:** describir y relacionar, después del cuaderno 4. Es material para después del taller.
+#
+# **Qué necesitas:** Colab con entorno R. No hay que subir archivos.
+#
+# **Qué tendrás al final:** tres redes en imagen y un archivo para abrir una de ellas en Gephi.
+#
+# **Cómo ejecutar:** botón de play o **Shift+Enter**, en orden.
+#
+# Se usa el corpus depurado completo, **sin cribar**. Las comunidades pueden diferir de las del cuaderno de Python.
+# %% [md]
+# **Qué vamos a hacer.** Abrir los datos y definir herramientas que se usarán tres veces: una resume una red, otra la dibuja y otra forma pares.
+#
+# Términos que verás en los resultados:
+#
+# - **Componente mayor:** el grupo conectado más grande. Dentro de él se puede llegar de cualquier nodo a otro siguiendo líneas.
+# - **Comunidad:** grupo de nodos más unidos entre sí que con el resto (método de **Louvain**).
+# - **Modularidad:** qué tan separadas quedan las comunidades. Más alta, más separadas.
+# - **ARI** (índice de Rand ajustado): compara dos formas de agrupar. 1 = iguales; cerca de 0 = parecido como al azar. Aquí se repite el agrupamiento con 20 semillas distintas y se reporta el ARI mediano. La **semilla** fija el azar.
+#
+# **Qué deberías ver.** Nada, salvo avisos normales sobre objetos `masked` al cargar `igraph`.
 # %%
 # igraph es el paquete para trabajar con redes. Se instala solo si falta.
 if (!requireNamespace("igraph", quietly = TRUE)) install.packages("igraph")
@@ -48,7 +73,19 @@ dibujar <- function(G, com, etiquetas, tam, archivo, n = 20) {
 # enlaces() forma todos los pares posibles dentro de cada lista.
 enlaces <- function(listas) do.call(rbind, lapply(listas, function(l) if (length(l) > 1) t(combn(l, 2))))
 # %% [md]
-# ## Coautoría (unión por nombre: cuidado con homónimos y variantes)
+# ## Coautoría
+#
+# **Ejemplo.** Un artículo firmado por Ana, Beto y Carla crea tres enlaces: Ana-Beto, Ana-Carla y Beto-Carla. Si Ana y Beto firman otro, su enlace pesa 2.
+#
+# **Qué vamos a hacer.** Incluir solo nombres con 2 documentos o más que tengan al menos una coautoría entre ellos.
+#
+# **Cuidado:** la unión es por nombre. Hay riesgo con homónimos (dos personas, un nombre) y con variantes (una persona, dos nombres).
+#
+# **Qué deberías ver.** 91 nodos, 178 enlaces, componente mayor de 12, 20 comunidades, modularidad 0.9 y ARI mediano 1. Y el dibujo, con etiqueta en algunos nodos.
+#
+# **Qué significa.** El componente mayor es pequeño comparado con los 91 nodos: hay muchos grupos que no publican entre sí, al menos en este corpus.
+#
+# **Prueba tú:** cambia `>= 2` por `>= 3`. La red se hará más pequeña.
 # %%
 # Coautoría: dos personas se unen si firman juntas. Solo entran nombres con 2 documentos o más
 # (puedes cambiar ese 2). El peso del enlace es el número de documentos que comparten.
@@ -59,7 +96,19 @@ A <- graph_from_data_frame(e, directed = FALSE)
 com_a <- resumir(A, "coautoría")
 dibujar(A, com_a, V(A)$name, as.numeric(n_doc[V(A)$name]) * 4, "red_coautoria")
 # %% [md]
-# ## Acoplamiento bibliográfico (Kessler, 1963), coseno de Salton
+# ## Acoplamiento bibliográfico (Kessler, 1963)
+#
+# Dos documentos están **acoplados** si citan las mismas obras.
+#
+# **Ejemplo.** El documento 1 cita X, Y, Z, W. El documento 2 cita X, Y, Z, V. Comparten 3 referencias, así que aquí quedan unidos.
+#
+# No basta contar: compartir 3 de 4 referencias es más que compartir 3 de 200. El **coseno de Salton** ajusta: compartidas ÷ raíz de (referencias del 1 × referencias del 2). En el ejemplo, 3 ÷ raíz de (4 × 4) = 0.75.
+#
+# **Qué vamos a hacer.** Usar documentos con 5 referencias o más y unir los pares con 3 o más en común.
+#
+# **Qué deberías ver.** 108 nodos, 307 enlaces, componente mayor de 95, 14 comunidades, modularidad 0.6 y ARI mediano 0.82. Luego, 3 títulos de cada uno de los 6 grupos más grandes y el dibujo. En los títulos se asoman temas como pequeños productores, migración o pesca de pequeña escala.
+#
+# **Piensa:** lee los títulos de un grupo. ¿Qué nombre le pondrías? ¿Hay alguno que no encaje?
 # %%
 # Acoplamiento bibliográfico: dos documentos se unen si citan las mismas obras.
 # Entran documentos con 5 referencias o más.
@@ -80,6 +129,18 @@ ap <- sapply(strsplit(corpus$autores[m], ";"), function(x) if (length(x)) tail(s
 dibujar(B, com_b, paste(ap, corpus$anio[m]), strength(B) * 8, "red_acoplamiento")
 # %% [md]
 # ## Co-citación (Small, 1973)
+#
+# Ahora los nodos son las **obras citadas**, que pueden no estar en tu corpus.
+#
+# **Ejemplo.** Tres artículos distintos citan a la vez las obras X e Y. Entonces X e Y se co-citan 3 veces.
+#
+# **Qué vamos a hacer.** Usar obras citadas 5 veces o más, y pares citados juntos al menos 3 veces.
+#
+# **Qué deberías ver.** 62 nodos, 137 enlaces, componente mayor de 56, 8 comunidades, modularidad 0.54 y ARI mediano 0.75. Después, hasta 5 obras por comunidad con las veces que se citan. Una comunidad reúne obras sobre café; otra, varias sobre maíz.
+#
+# Se guarda `red_cocitacion.graphml`, que puedes abrir en Gephi (un programa para explorar redes).
+#
+# **Prueba tú:** sube `>= 5` a `>= 7`. No lo bajes: la tabla de títulos del curso solo cubre obras citadas 5 veces o más, y verías datos faltantes (`NA`).
 # %%
 # Co-citación: dos obras se unen si un mismo documento las cita juntas.
 # Entran obras citadas 5 veces o más, y pares citados juntos al menos 3 veces. Puedes cambiar ambos.
@@ -98,5 +159,22 @@ dibujar(K, com_k, corto, as.numeric(veces[V(K)$name]) * 4, "red_cocitacion", 25)
 # El archivo .graphml se puede abrir en programas de redes como Gephi.
 write_graph(K, file.path(SAL, "red_cocitacion.graphml"), "graphml")
 # %% [md]
-# ## Entregable
-# Elige una red: define nodo, enlace y umbrales, y nombra dos comunidades después de leer sus títulos.
+# ## Tu entregable
+#
+# Elige una red. Define qué es un nodo, qué es un enlace y qué umbrales se usaron. Nombra dos comunidades **después** de leer sus títulos.
+# %% [md]
+# ## En resumen
+#
+# 1. Una red solo se entiende si dices qué es el nodo, qué es el enlace y qué umbral usaste.
+# 2. Acoplamiento une documentos por lo que citan; co-citación une obras por quién las cita juntas.
+# 3. Un ARI menor que 1 indica que las comunidades cambian con la semilla.
+# 4. Una comunidad es una pista para leer, no una conclusión.
+#
+# **Errores comunes y cómo arreglarlos**
+#
+# | Lo que pasa | Qué hacer |
+# |---|---|
+# | `could not find function "resumir"` o `"dibujar"` | Ejecuta la primera celda. |
+# | El dibujo es ilegible | Baja `n` en `dibujar()` o abre el PNG de la carpeta `salidas_r`. |
+# | Error al subir mucho un umbral | La red quedó sin enlaces. Regresa al valor original. |
+# | Tus números difieren | Revisa que no hayas cambiado umbrales y ejecuta todo desde arriba. |

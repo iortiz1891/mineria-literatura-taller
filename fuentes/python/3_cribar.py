@@ -1,11 +1,37 @@
 # %% [md]
 # # 3. Cribar con ayuda de la máquina
+#
+# **Para qué sirve.** **Cribar** es decidir qué registros entran en la revisión, leyendo primero título y resumen. Aquí lo harás tú, medirás qué tanto coincides con otra persona y verás cómo puede ayudar (y fallar) una máquina.
+#
 # La máquina propone; el equipo responde por las decisiones.
 #
-# **Incluir** si cumple las tres: (P) agricultura, pesca o sistemas alimentarios; (C) *adaptación* al cambio o variabilidad climática; (Cx) datos o análisis sobre México.
-# **Excluir** si es solo mitigación, solo impactos, o no trata de México. Ante la duda en título y resumen, **incluir**.
-# 
-# **Presentación:** bloque 3, láminas 49–76. 3a: lámina 54 (20 min) · 3c: lámina 62 (8 min) · 3b: lámina 76 (6 min).
+# **Dónde estás en la revisión:** pregunta → búsqueda → depuración → **cribado** → mapa y síntesis.
+#
+# **Criterios de este caso.** **Incluir** si cumple las tres:
+#
+# - (P) agricultura, pesca o sistemas alimentarios;
+# - (C) *adaptación* al cambio o variabilidad climática;
+# - (Cx) datos o análisis sobre México.
+#
+# **Excluir** si es solo mitigación (reducir emisiones), solo impactos (qué daña el clima, sin respuesta), o no trata de México. Ante la duda en título y resumen, **incluir**.
+#
+# Dos ejemplos inventados: «Variedades de maíz que usan productores de Tlaxcala ante la sequía» se incluye. «Emisiones de metano del ganado en Sonora» se excluye, porque es mitigación.
+#
+# **Qué necesitas.** Internet y, para la parte 3a, otra persona que haga de pareja.
+#
+# **Qué tendrás al final.** Tus decisiones, una medida de acuerdo, una lista priorizada y una ficha sobre el uso de IA.
+#
+# **Las partes:** 3a, cribado humano en pareja; 3b, errores de un modelo de lenguaje; 3c, aprendizaje activo; y dos opcionales.
+#
+# **Cómo ejecutar en Colab.** Botón de reproducir, o **Shift+Enter**, **en orden de arriba abajo**. Las partes dependen de las anteriores.
+# %% [md]
+# ## Paso 0. Cargar herramientas y datos
+#
+# **Qué vamos a hacer.** Cargar bibliotecas, bajar datos y leer dos tablas: `corpus` (399 registros depurados) y `modelo` (decisiones de un modelo de lenguaje sobre 120 de ellos).
+#
+# **Qué deberías ver.** Ningún mensaje.
+#
+# Los nombres raros que se importan (TF-IDF y regresión logística) se explican en la parte 3c.
 # %%
 # Oculta avisos numéricos y carga las herramientas. TF-IDF convierte cada texto en números: pesa más
 # las palabras frecuentes en ese texto y raras en los demás. La regresión logística es un clasificador
@@ -33,10 +59,21 @@ os.makedirs(SAL, exist_ok=True)
 corpus = pd.read_csv(f"{DATOS}/corpus_limpio.csv").fillna({"resumen": ""})
 modelo = pd.read_csv(f"{DATOS}/etiquetas_modelo_demo.csv")
 # %% [md]
-# ## 3a. Cribado doble humano · lámina 54
-# 1. Cada persona de la pareja copia `muestra_cribado.csv` y decide (1 = incluir, 0 = excluir) los **mismos 20 primeros** registros, sin hablar.
-# 2. Guarden `datos/persona_A.csv` y `datos/persona_B.csv`.
-# 3. Midan el acuerdo y discutan cada desacuerdo.
+# ## 3a. Cribado doble humano
+#
+# **Por qué dos personas.** Una sola se cansa, interpreta a su manera y se equivoca. Si dos deciden por separado, los desacuerdos muestran dónde los criterios no son claros.
+#
+# **Pasos:**
+#
+# 1. Cada integrante de la pareja crea su hoja con los **mismos 20 primeros** registros.
+# 2. Decide cada uno **sin hablar**: en la columna `decision` escribe 1 (incluir) o 0 (excluir).
+# 3. Junten los dos archivos, midan el acuerdo y discutan cada desacuerdo.
+# %% [md]
+# **Qué vamos a hacer.** Crear tu hoja. Cambia `PERSONA` a `"B"` si eres la segunda persona. Si la hoja ya existe, no se sobrescribe.
+#
+# **Qué deberías ver.** Un mensaje con el nombre del archivo, por ejemplo `datos/persona_A.csv`.
+#
+# **En Colab**, abre el panel de archivos (icono de carpeta), descarga tu archivo, llénalo y guárdalo como **CSV separado por comas**. Súbelo a la carpeta `datos` con el mismo nombre. Si cada quien usa su computadora, una persona debe enviar su archivo a la otra para que ambos estén en la misma carpeta `datos`.
 # %%
 # Crea tu hoja con 20 registros; si ya existe, no la sobrescribe. Puedes cambiar el 20.
 # En Colab: descarga el archivo, llénalo, guárdalo como CSV y súbelo a datos con el mismo nombre.
@@ -45,6 +82,31 @@ destino = f"{DATOS}/persona_{PERSONA}.csv"
 if not os.path.exists(destino):
     pd.read_csv(f"{DATOS}/muestra_cribado.csv").head(20).to_csv(destino, index=False, encoding="utf-8-sig")
 print("Llena la columna decision (1/0) en", destino, "y vuelve a ejecutar lo de abajo.")
+# %% [md]
+# ## Medir el acuerdo: kappa
+#
+# Contar en cuántos casos coinciden no basta: dos personas que deciden al azar también coinciden a veces. **Kappa** (Cohen, 1960) descuenta ese acuerdo esperado por azar. 1 es acuerdo total y 0 es lo que se esperaría por azar.
+#
+# Ejemplo inventado con 8 registros (es el mismo que usa el código):
+#
+# | Registro | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+# |---|---|---|---|---|---|---|---|---|
+# | Persona A | 1 | 1 | 0 | 0 | 0 | 1 | 0 | 0 |
+# | Persona B | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 1 |
+#
+# - Coinciden en 6 de 8: acuerdo observado = 0.75.
+# - Cada una incluyó 3 de 8. Por azar coincidirían en (3/8 × 3/8) + (5/8 × 5/8) = 0.53.
+# - kappa = (0.75 − 0.53) / (1 − 0.53) = **0.47**.
+#
+# Así, un 75 % de coincidencia es bastante menos impresionante de lo que parece.
+#
+# **Qué vamos a hacer.** Si ya están los dos archivos, mostrar la tabla cruzada, kappa y los desacuerdos, y crear un borrador de consenso.
+#
+# **Qué deberías ver.** Mientras falte un archivo, solo un aviso y `kappa = 0.47` del ejemplo inventado.
+#
+# **Después.** Discutan cada desacuerdo. Llenen las celdas vacías de la columna `decision` en `salidas/consenso_borrador.csv` y guárdenlo como `datos/consenso.csv`. El **consenso** es la decisión acordada entre las dos personas.
+#
+# **Para pensar.** Cuando no coincidieron, ¿falló una persona o el criterio estaba mal escrito?
 # %%
 # tabla cruza las decisiones de dos personas (cuántas veces coinciden y cuántas no).
 # kappa mide el acuerdo descontando el que se esperaría por azar: 1 = total, 0 = como al azar.
@@ -73,8 +135,28 @@ if A is not None and B is not None:
 else:
     print("Aún no están persona_A.csv y persona_B.csv; ejemplo inventado: kappa =", round(kappa([1,1,0,0,0,1,0,0], [1,0,0,0,0,1,0,1]), 2))
 # %% [md]
-# ## 3b. ¿Qué tanto se equivoca un modelo de lenguaje? · lámina 76
-# `etiquetas_modelo_demo.csv` contiene decisiones de un modelo de lenguaje (Claude) sobre 120 registros. **No son la verdad**: nadie las ha validado. Su referencia es el consenso de ustedes.
+# ## 3b. ¿Qué tanto se equivoca un modelo de lenguaje?
+#
+# Un **modelo de lenguaje** es un programa de inteligencia artificial que procesa y genera texto. `etiquetas_modelo_demo.csv` contiene las decisiones de uno (Claude) sobre 120 registros. El archivo indica que usó el título y solo el inicio del resumen (unos 400 caracteres).
+#
+# **Advertencia: estas etiquetas no son la verdad. Ninguna persona las ha validado.** La referencia para evaluarlas es el consenso de tu pareja.
+#
+# Para comparar usamos estas medidas. Ejemplo inventado: de 10 registros, 4 son relevantes. El modelo marca 5 para incluir, y 3 de ellos sí eran relevantes.
+#
+# | Medida | Pregunta que responde | En el ejemplo |
+# |---|---|---|
+# | Sensibilidad (en inglés, *recall*) | De los relevantes, ¿cuántos detectó? | 3 de 4 = 0.75 |
+# | Especificidad | De los no relevantes, ¿cuántos excluyó? | 4 de 6 = 0.67 |
+# | Precisión | De los que marcó para incluir, ¿cuántos sí lo eran? | 3 de 5 = 0.60 |
+# | Relevantes perdidos | ¿Cuántos relevantes dejó fuera? | 1 |
+#
+# En el cribado suele preocupar más la sensibilidad: un estudio excluido por error ya no se vuelve a leer.
+#
+# **Qué vamos a hacer.** Calcular esas medidas contra tu consenso, si existe, y listar lo que el modelo perdió.
+#
+# **Qué deberías ver.** Sin `datos/consenso.csv`, un recordatorio para guardarlo. Siempre aparece: el modelo incluyó 37 de 120 y marcó 31 como dudosos.
+#
+# Con solo 20 registros, un cambio de una decisión mueve mucho las cifras. No concluyas demasiado.
 # %%
 # Compara una decisión de referencia (ref) con una predicción (pred).
 # Sensibilidad: de los relevantes, cuántos se detectan. Especificidad: de los no relevantes, cuántos
@@ -96,8 +178,28 @@ else:
     print("Guarda el consenso de tu pareja en datos/consenso.csv (columnas id, decision).")
 print("Incluidos por el modelo:", modelo.decision_modelo.sum(), "de", len(modelo), "| marcados como dudosos:", modelo.dudoso.sum())
 # %% [md]
-# ## 3c. Aprendizaje activo (simulación) · láminas 58–62
-# El algoritmo ordena lo no leído según lo ya decidido; se revisa primero lo más probable. Aquí la «verdad» son las etiquetas del modelo, **solo para ver la mecánica**. Si tienes consenso para los 120, úsalo.
+# ## 3c. Aprendizaje activo (simulación)
+#
+# En lugar de leer en cualquier orden, el programa puede aprender de lo que ya decidiste y poner primero lo que parece más probable de incluir. Se llama **aprendizaje activo**. Tiene tres piezas:
+#
+# 1. **Pasar texto a números con TF-IDF.** Una palabra pesa más si es frecuente en un texto y rara en los demás. Ejemplo: si casi todos los resúmenes dicen `Mexico`, esa palabra casi no distingue. Si pocos dicen `coffee`, esa sí ayuda a reconocerlos.
+# 2. **Un clasificador** (regresión logística): aprende de ejemplos ya decididos y da a cada texto una probabilidad de incluir, de 0 a 1.
+# 3. **Un ciclo:** lees el más probable, anotas la decisión, el clasificador se vuelve a entrenar y propone el siguiente.
+#
+# **Importante.** Aquí la «verdad» son las etiquetas del modelo de lenguaje, que nadie validó. Sirven **solo para ver la mecánica**. No demuestran que el método funcione así en tu revisión. Si tuvieras consenso de los 120, convendría usarlo; el código de esta parte no lo hace solo.
+#
+# **Qué vamos a hacer.** Convertir los 120 textos en números y simular 20 veces dos estrategias: aprendizaje activo y orden al azar. Cada simulación empieza con 3 incluidos y 3 excluidos conocidos.
+#
+# **Qué deberías ver.** Tarda un poco. Luego, una gráfica:
+#
+# - eje horizontal: cuántos registros llevas revisados;
+# - eje vertical: qué parte de los relevantes ya encontraste;
+# - línea: promedio; sombra: del peor al mejor caso;
+# - línea punteada: 95 %.
+#
+# Debajo, en la salida guardada: para llegar a 95 %, el aprendizaje activo necesitó una mediana (el valor de en medio) de 100 registros y el orden al azar, 116.
+#
+# **Para pensar.** En este conjunto pequeño, ¿cuánta lectura se ahorra? ¿Te parece suficiente para justificar el método?
 # %%
 # Prepara los 120 registros: X son los textos en números (palabras sueltas y en pares) e
 # y las decisiones del modelo (1/0). min_df=2 ignora términos que salen en un solo texto.
@@ -131,11 +233,25 @@ for n, c in curvas.items():
     k = np.argmax(c >= .95, axis=1) + 1
     print(f"{n}: para llegar a 95 %, mediana {int(np.median(k))} registros (peor caso {k.max()})")
 # %% [md]
-# ## ¿Cuándo parar? · lámina 61
-# En una revisión real no conoces el total de relevantes. Define la regla **antes** (mínimo revisado, racha de irrelevantes, comprobación con una muestra al azar). Ver el procedimiento SAFE (Boetje y van de Schoot, 2024).
+# ## ¿Cuándo parar?
+#
+# La simulación sabe cuántos relevantes hay. En una revisión real **no lo sabes**. Por eso la regla de paro se define **antes** de empezar. Puede combinar:
+#
+# - un mínimo de registros revisados;
+# - una racha de registros irrelevantes seguidos (por ejemplo, decides cuántos antes de empezar);
+# - una comprobación con una muestra al azar de lo no leído.
+#
+# Consulta el procedimiento SAFE (Boetje y van de Schoot, 2024).
 # %% [md]
 # ## Priorizar el resto del corpus
-# Si hay consenso humano, sustituye al modelo en esos registros.
+#
+# **Qué vamos a hacer.** Entrenar el clasificador con los 120 registros etiquetados y estimar la probabilidad de incluir de los 399. Donde exista tu consenso, reemplaza a la etiqueta del modelo (solo en registros que estén entre esos 120).
+#
+# **Qué deberías ver.** Los 10 registros sin etiquetar con probabilidad más alta. También se guarda `salidas/ranking_cribado.csv`.
+#
+# **Cómo leerlo.** La probabilidad sirve para **ordenar la lectura**, no para decidir. En la salida guardada, el primero de la lista trata, según su título, de Jamaica: no cumpliría el criterio de México. Léelo antes de decidir.
+#
+# Necesitas haber ejecutado la celda de 3b, porque ahí se lee `consenso`.
 # %%
 # Junta las etiquetas: las del modelo, reemplazadas por tu consenso donde exista.
 etiq = modelo.set_index("id").decision_modelo.copy()
@@ -154,10 +270,16 @@ corpus.sort_values("prob", ascending=False)[["id", "titulo", "prob", "etiquetado
 display(corpus[~es].sort_values("prob", ascending=False)[["titulo", "prob"]].head(10))
 # %% [md]
 # ## ASReview LAB (gratis, con interfaz)
-# `pip install asreview` y `asreview lab`; importa `datos/para_asreview.csv`.
+#
+# ASReview LAB es un programa para cribar con aprendizaje activo haciendo clic, sin escribir código. En tu computadora: `pip install asreview`, luego `asreview lab`, e importa `datos/para_asreview.csv`. Es opcional.
 # %% [md]
-# ## Opcional A: modelo abierto en Colab (sin clave)
-# Clasificación *zero-shot* multilingüe. Descarga el modelo la primera vez; conviene activar GPU.
+# ## Opcional A: un modelo abierto en Colab (sin clave)
+#
+# **Zero-shot** quiere decir que el modelo clasifica sin que lo entrenes con tus ejemplos: solo le das los nombres de las categorías. El que usa el código es multilingüe.
+#
+# **Qué vamos a hacer.** Clasificar 10 registros. Para activarlo, cambia `USAR_MODELO_ABIERTO` a `True`. La primera vez descarga el modelo. Conviene activar GPU (un procesador que acelera estos cálculos) en *Entorno de ejecución → Cambiar tipo de entorno de ejecución*; al cambiarlo hay que ejecutar de nuevo desde el principio.
+#
+# **Qué deberías ver.** Con `False`, nada. Con `True`, una línea por registro: categoría elegida, puntaje, etiqueta de ejemplo y título. El puntaje no es una prueba de que acierte.
 # %%
 # Cambia a True para probarlo. Etiqueta los textos sin entrenamiento previo ("zero-shot") en 10
 # registros e imprime: categoría elegida, puntaje, decisión de ejemplo y título.
@@ -169,8 +291,19 @@ if USAR_MODELO_ABIERTO:
         s = zs((r.titulo + ". " + r.resumen)[:1500], ["climate change adaptation in Mexican agriculture or food systems", "other topic"])
         print(s["labels"][0][:12], round(s["scores"][0], 2), r.decision_modelo, r.titulo[:70])
 # %% [md]
-# ## Opcional B: API de un modelo de lenguaje (con tu clave)
-# La clave se escribe al ejecutar; **nunca la pegues en el cuaderno**. Puede tener costo. No envíes textos confidenciales.
+# ## Opcional B: la API de un modelo de lenguaje (con tu clave)
+#
+# Una **API** es la puerta por la que un programa pide algo a un servicio en internet. La **clave** es como una contraseña: identifica quién paga.
+#
+# - La clave se escribe al ejecutar. **Nunca la pegues en el cuaderno.**
+# - Puede tener costo.
+# - No envíes textos confidenciales.
+#
+# **Qué vamos a hacer.** Con `USAR_API = True`, enviar 20 registros con los criterios escritos en `CRITERIOS`, y guardar las respuestas, el nombre del modelo y la instrucción.
+#
+# **Qué deberías ver.** Con `False`, nada.
+#
+# **Cuidado al leer el resultado.** Las medidas comparan la API con las etiquetas de ejemplo de **otro modelo**, no con un consenso humano. Miden qué tanto coinciden dos máquinas, no cuál acierta.
 # %%
 # Cambia a True solo si tienes clave. PROVEEDOR y MODELO se pueden cambiar.
 # CRITERIOS es la instrucción que recibe el modelo; adáptala a tu pregunta.
@@ -204,9 +337,25 @@ if USAR_API:
     ok = prueba.dropna(subset=["api"]); display(desempeno(ok.decision_modelo, ok.api.astype(int)))
     prueba.assign(modelo_usado=MODELO, instruccion=CRITERIOS)[["id", "api", "modelo_usado", "instruccion"]].to_csv(f"{SAL}/decisiones_api.csv", index=False)
 # %% [md]
-# ## Entregable: ficha de uso de IA (lámina 74)
-# Herramienta y versión · fecha · etapa · instrucción · validación (n, sensibilidad, especificidad) · supervisión.
-# 
+# ## Entregable: ficha de uso de IA
+#
+# Escribe: herramienta y versión · fecha · etapa · instrucción · validación (n, sensibilidad, especificidad) · supervisión.
+#
 # **Mi regla de paro:**
-# 
+#
 # **¿Usaría el modelo? ¿En qué papel?**
+# %% [md]
+# ## En resumen
+#
+# 1. Escribe criterios claros y pruébalos en pareja antes de cribar todo.
+# 2. Kappa mide el acuerdo descontando el azar; los desacuerdos se leen y se discuten.
+# 3. Una máquina puede ordenar o sugerir, pero se valida contra decisiones humanas. Las etiquetas de ejemplo de este cuaderno **no** están validadas.
+# 4. Decide la regla de paro antes de empezar y reporta cómo usaste la IA.
+#
+# **Errores comunes y cómo resolverlos**
+#
+# - Sigue apareciendo «Aún no están persona_A.csv y persona_B.csv»: revisa que ambos estén en `datos`, con ese nombre exacto, y que la columna `decision` tenga valores.
+# - `KeyError: 'decision'`: la hoja se guardó con otro separador (por ejemplo `;`) o cambiaste el nombre de la columna. Guarda como CSV separado por comas.
+# - `ValueError` al leer decisiones: escribiste texto como «sí». Usa solo 1 o 0.
+# - `NameError: name 'consenso' is not defined`: ejecuta la celda de 3b antes de priorizar.
+# - Perdiste tus archivos en Colab: se borran al terminar la sesión. Descárgalos.

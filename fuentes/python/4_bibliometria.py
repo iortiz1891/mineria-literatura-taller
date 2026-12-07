@@ -1,8 +1,29 @@
 # %% [md]
 # # 4. Bibliometría: describir y relacionar
-# Primero lo sencillo: contar. Después, relacionar. Todo describe **lo que se publicó y quedó indexado**, no la realidad.
 #
-# **Presentación:** bloque 4, láminas 77–85. Ejercicio: lámina 109 (junto con el cuaderno 7).
+# **Para qué sirve.** La **bibliometría** estudia las publicaciones con números: cuántas hay, dónde salen, qué se cita y qué temas aparecen juntos. Te ayuda a conocer la forma de un campo. No te dice qué medidas de adaptación funcionan: para eso hay que leer los estudios.
+#
+# Primero lo sencillo: contar. Después, relacionar. Todo describe **lo que se publicó y quedó indexado** (incluido en la base), no la realidad.
+#
+# **Dónde estás en la revisión:** búsqueda → depuración → cribado → **mapa del campo** → síntesis.
+#
+# **Qué necesitas.** Internet para bajar los datos.
+#
+# **Qué tendrás al final.** Unas cifras descriptivas, una red de palabras clave y una lista de las obras más citadas.
+#
+# **Cómo ejecutar en Colab.** Botón de reproducir, o **Shift+Enter**, **en orden de arriba abajo**.
+# %% [md]
+# ## Paso 0. Datos e inclusión provisional
+#
+# **Qué vamos a hacer.** Leer el corpus depurado y una lista ya calculada, `ranking_demo.csv`, que da a cada registro una probabilidad de incluir (de 0 a 1). Se consideran incluidos los que llegan al `UMBRAL` de 0.5.
+#
+# **Por qué.** Nadie ha cribado a mano todo el corpus. Esto permite practicar.
+#
+# **Advertencia.** La inclusión es **provisional**. La lista se deriva de las etiquetas de un modelo de lenguaje, **sin validación humana**, más un clasificador. No la uses como resultado.
+#
+# **Qué deberías ver.** `65 registros incluidos de forma PROVISIONAL`.
+#
+# **Prueba tú.** Cambia `UMBRAL` a 0.7 o a 0.3 y mira cuántos quedan. Regresa a 0.5 para comparar con el texto.
 # %%
 # Herramientas para contar, hacer redes (networkx) y gráficas.
 import warnings; warnings.filterwarnings("ignore", category=RuntimeWarning)
@@ -29,7 +50,13 @@ UMBRAL = 0.5
 inc = corpus[corpus.id.isin(rank[rank.prob >= UMBRAL].id)].copy()
 print(len(inc), "registros incluidos de forma PROVISIONAL (modelo + clasificador; falta revisión humana)")
 # %% [md]
-# ## Primero, describir (corpus depurado completo, sin cribar)
+# ## Primero, describir
+#
+# Aquí se usa el corpus depurado **completo** (399 registros, sin cribar).
+#
+# **Qué vamos a hacer.** Contar registros, años, tipos de documento e idiomas.
+#
+# **Qué deberías ver.** 399 registros, de 1997 a 2026. Predominan los artículos (262) y el inglés (329); hay 68 en español y 1 en portugués.
 # %%
 # Total de registros, rango de años, tipos de documento e idiomas más comunes.
 print(len(corpus), "registros ·", corpus.anio.min(), "a", corpus.anio.max())
@@ -37,7 +64,14 @@ print(corpus.tipo.value_counts().head(5).to_string())
 print(corpus.idioma.value_counts().head(3).to_string())
 # %% [md]
 # ## ¿Dónde se publica?
-# La «fuente» mezcla revistas, repositorios y editoriales: revísala antes de hablar de revistas.
+#
+# La columna `fuente` mezcla revistas, repositorios (archivos en línea, como los de universidades) y editoriales. Revísala antes de hablar de «las principales revistas».
+#
+# **Qué vamos a hacer.** Contar registros por fuente y graficar las 8 primeras.
+#
+# **Qué deberías ver.** 21 registros sin fuente, 263 fuentes distintas y 208 con un solo registro. Después, una gráfica de barras horizontales.
+#
+# **Para pensar.** Si la mayoría de las fuentes aporta un solo registro, ¿bastaría con buscar en unas cuantas revistas?
 # %%
 # Cuenta registros por fuente y grafica las 8 principales (puedes cambiar el 8).
 fuentes = corpus.fuente[corpus.fuente != ""].value_counts()
@@ -45,12 +79,25 @@ print("Sin fuente:", int((corpus.fuente == "").sum()), "· fuentes distintas:", 
 ax = fuentes.head(8)[::-1].rename(lambda s: s[:45]).plot.barh(figsize=(9, 4)); ax.set_xlabel("registros"); ax.set_ylabel(""); plt.tight_layout(); plt.show()
 # %% [md]
 # ## ¿Qué se cita más?
-# El número de citas depende de la edad del documento, del campo y de la base. No mide calidad.
+#
+# Una **cita** es cuando un trabajo menciona a otro en su lista de referencias.
+#
+# **Qué deberías ver.** Los 8 registros más citados. El primero tiene 1201 citas.
+#
+# El número de citas depende de la edad del documento, del campo y de la base. **No mide calidad.**
+#
+# **Para pensar.** Lee los títulos. En la lista aparece, por ejemplo, uno sobre efectos de las inundaciones en la salud mundial. ¿Cumple los criterios del caso? Este corpus no está cribado: trae ruido.
 # %%
 # Los 8 registros con más citas.
 display(corpus.sort_values("citas", ascending=False)[["titulo", "anio", "citas"]].head(8))
 # %% [md]
 # ## ¿Cuántas personas publican una sola vez?
+#
+# **Qué vamos a hacer.** Contar en cuántos registros aparece cada nombre.
+#
+# **Qué deberías ver.** 1179 nombres aparecen en un solo registro; 83 en dos; muy pocos en más. Los máximos son 7 y 8 registros, con un nombre cada uno.
+#
+# **Cuidado.** Se cuentan **nombres**, no personas. Dos personas con el mismo nombre se suman; una persona que firma de dos formas se separa.
 # %%
 # Cuenta en cuántos registros aparece cada nombre y luego cuántos nombres tienen 1, 2, 3... registros.
 nombres = collections.Counter(a.strip() for s in corpus.autores for a in set(s.split(";")) if a.strip())
@@ -58,6 +105,28 @@ prod = collections.Counter(nombres.values())
 for k in sorted(prod): print(f"{k} registro(s): {prod[k]} nombres")
 # %% [md]
 # ## Coocurrencia de palabras clave
+#
+# Dos palabras clave **coocurren** cuando aparecen en el mismo registro. Con eso se arma una **red**: cada palabra es un **nodo** (punto) y cada coocurrencia es un **enlace** (línea).
+#
+# Ejemplo inventado:
+#
+# | Registro | Palabras clave |
+# |---|---|
+# | 1 | drought, maize |
+# | 2 | drought, maize, migration |
+# | 3 | drought, coffee |
+#
+# El enlace `drought`–`maize` pesa 2, porque coinciden en dos registros. `drought`–`coffee` pesa 1.
+#
+# Una **comunidad** es un grupo de nodos más conectados entre sí que con el resto. El código la busca con el método Louvain.
+#
+# **Qué vamos a hacer.** Usar las palabras clave que trae OpenAlex para los 65 registros incluidos de forma provisional. Se quitan algunas muy genéricas. Entran las palabras presentes en 4 registros o más, y los enlaces que se repiten al menos 2 veces.
+#
+# **Qué deberías ver.** Un dibujo donde el tamaño es la frecuencia y el color es la comunidad. `climate change adaptation` es el nodo más grande. Debajo, 4 grupos con sus palabras principales. También se guarda `salidas/red_palabras.png`.
+#
+# La posición de los puntos solo sirve para que se vea bien. No leas las distancias como medidas.
+#
+# Las palabras clave están en inglés y no son perfectas. La lista de genéricas incluye `adaptation (eye)`, que se refiere al ojo y no al clima: una etiqueta puede estar mal puesta.
 # %%
 # Coocurrencia: dos palabras clave aparecen en el mismo registro. Se quitan las muy genéricas
 # (puedes editar la lista). Cada palabra es un nodo (punto) y cada coocurrencia un enlace (línea).
@@ -84,9 +153,23 @@ nx.draw_networkx_nodes(G, pos, node_size=[frec[n] * 18 for n in G], node_color=[
 nx.draw_networkx_labels(G, pos, font_size=8); plt.axis("off"); plt.savefig(f"{SAL}/red_palabras.png", dpi=150, bbox_inches="tight"); plt.show()
 for i, c in enumerate(com): print(i, ", ".join(sorted(c, key=frec.get, reverse=True)[:6]))
 # %% [md]
-# **Prueba de estabilidad:** cambia `seed`, el mínimo de frecuencia y `UMBRAL`. ¿Qué grupos sobreviven?
+# **Prueba de estabilidad.** Un resultado es **estable** si no cambia mucho cuando cambias decisiones menores. Prueba, una a la vez:
+#
+# 1. En `louvain_communities`, cambia `seed=1` por otro número. La **semilla** fija el azar del algoritmo.
+# 2. Cambia el mínimo de frecuencia (`>= 4`).
+# 3. Cambia `UMBRAL` en el paso 0 y ejecuta de nuevo desde ahí.
+#
+# ¿Qué grupos sobreviven? Regresa a los valores originales al terminar.
 # %% [md]
 # ## Co-citación: la base intelectual (Small, 1973)
+#
+# Dos obras están **co-citadas** cuando un mismo trabajo las cita a las dos. Ejemplo inventado: si el estudio 1 cita X e Y, y el estudio 2 también, X e Y se co-citan 2 veces. Las obras que muchos citan forman la base sobre la que se apoya el campo.
+#
+# **Qué vamos a hacer.** Aquí damos solo el primer paso: contar qué obras cita más el conjunto incluido. Las parejas se analizan en el cuaderno 5.
+#
+# **Qué deberías ver.** Una tabla con 10 obras identificadas por un código de OpenAlex y un enlace. La más citada aparece en 10 registros. Además, 15 de los 65 registros no traen lista de referencias, así que no participan.
+#
+# **Prueba tú.** Abre uno o dos enlaces. ¿De qué tratan las obras? ¿Son sobre México?
 # %%
 # Cuenta las obras más citadas por los registros incluidos. Co-citación es cuando dos obras se citan
 # juntas; aquí solo se cuentan las obras (las parejas se analizan en el cuaderno 5).
@@ -97,8 +180,31 @@ display(top)
 print("Registros sin lista de referencias:", (inc.referencias == "").sum(), "de", len(inc))
 # %% [md]
 # ## Entregable
-# Tres cifras descriptivas con su advertencia y un nombre para cada comunidad.
+#
+# Anota tres cifras descriptivas, cada una con su advertencia. Por ejemplo: «21 registros no tienen fuente, así que el conteo por fuente está incompleto». Después, ponle nombre a cada comunidad.
+# %% [md]
+# **Qué vamos a hacer.** Escribir tus nombres para las comunidades.
+#
+# **Cómo.** Dentro de la celda, entre la línea que crea `NOMBRES` y la línea `for`, añade líneas como `NOMBRES[0] = "agua y riego"` (es solo un ejemplo de formato). La numeración empieza en 0.
+#
+# **Qué deberías ver.** Cada nombre junto a sus palabras. Si no cambias nada, dirá `(ponle nombre)`.
+#
+# El nombre es una interpretación tuya. Antes de ponerlo, lee algunos títulos.
 # %%
 # Pon un nombre a cada comunidad, por ejemplo añadiendo debajo: NOMBRES[0] = "agua y riego"
 NOMBRES = {i: "(ponle nombre)" for i in range(len(com))}
 for i, c in enumerate(com): print(NOMBRES[i], "->", ", ".join(sorted(c, key=frec.get, reverse=True)[:4]))
+# %% [md]
+# ## En resumen
+#
+# 1. Contar describe lo que está indexado y lo que devolvió tu búsqueda, no lo que ocurre en el campo.
+# 2. Las citas no miden calidad.
+# 3. Las redes y sus comunidades cambian con los umbrales y la semilla: prueba antes de interpretar.
+# 4. La inclusión usada aquí es provisional y no está validada por personas.
+#
+# **Errores comunes y cómo resolverlos**
+#
+# - `NameError`: ejecuta desde el paso 0, en orden.
+# - La red sale vacía o con muy pocos puntos: los umbrales son muy altos. Baja el mínimo de frecuencia o `UMBRAL`.
+# - Un nombre que escribiste no aparece: usaste un número de comunidad que no existe. Recuerda que empiezan en 0.
+# - Los grupos no coinciden con el texto: revisa si cambiaste `UMBRAL`, la semilla o los mínimos.

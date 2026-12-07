@@ -1,8 +1,27 @@
 # %% [md]
 # # 4. Bibliometría: describir y relacionar
-# Primero lo sencillo: contar. Después, relacionar. Todo describe **lo que se publicó y quedó indexado**, no la realidad.
 #
-# **Presentación:** bloque 4, láminas 77–85. Ejercicio: lámina 109 (junto con el cuaderno 7).
+# **Para qué sirve.** La **bibliometría** estudia las publicaciones con números: cuántas hay, dónde salen, qué se cita, qué temas aparecen juntos. Te da un panorama antes de leer a fondo.
+#
+# **La advertencia principal:** todo describe **lo que se publicó y quedó indexado** (registrado en la base), no lo que ocurre en el campo. Muchas experiencias de adaptación de comunidades no se publican.
+#
+# **Dónde estamos en la revisión**
+#
+# 1. Buscar → 2. Depurar → 3. Cribar → **4. Describir y relacionar (este cuaderno)** → 7. Mapa de evidencia
+#
+# **Qué necesitas:** Colab con entorno R. No hay que subir archivos.
+#
+# **Qué tendrás al final:** cifras descriptivas, una red de palabras clave con grupos que tú vas a nombrar y una lista de obras muy citadas.
+#
+# **Cómo ejecutar:** botón de play o **Shift+Enter**, en orden.
+# %% [md]
+# **Qué vamos a hacer.** Cargar `igraph` (un paquete para redes) y abrir dos tablas: el corpus depurado y un ranking de ejemplo con un valor `prob` para cada registro.
+#
+# Los registros con `prob` de 0.5 o más se guardan en `inc`, los "incluidos".
+#
+# **Advertencia:** ese ranking se deriva de las etiquetas de un modelo de lenguaje, **sin validación humana**. Es solo para practicar.
+#
+# **Qué deberías ver.** `65 registros incluidos de forma PROVISIONAL`. Los avisos sobre objetos `masked` al cargar `igraph` son normales.
 # %%
 # igraph es el paquete para trabajar con redes. Se instala solo si falta.
 if (!requireNamespace("igraph", quietly = TRUE)) install.packages("igraph")
@@ -25,7 +44,13 @@ rank <- read.csv(file.path(DATOS, "ranking_demo.csv"), encoding = "UTF-8")
 inc <- corpus[corpus$id %in% rank$id[rank$prob >= 0.5], ]
 cat(nrow(inc), "registros incluidos de forma PROVISIONAL (falta revisión humana)\n")
 # %% [md]
-# ## Primero, describir (corpus depurado completo, sin cribar)
+# ## Primero, describir
+#
+# Esta parte y las tres siguientes usan el corpus depurado **completo (399), sin cribar**.
+#
+# **Qué deberías ver.** 399 registros, de 1997 a 2026. Predominan los artículos (262). Los tres idiomas más frecuentes: inglés (329), español (68) y portugués (1).
+#
+# **Piensa:** 2026 aún no terminaba cuando se descargó el corpus. ¿Cómo afectaría eso a una gráfica por año?
 # %%
 # Total de registros, rango de años, tipos de documento e idiomas más frecuentes.
 cat(nrow(corpus), "registros ·", min(corpus$anio), "a", max(corpus$anio), "\n")
@@ -33,7 +58,12 @@ print(head(sort(table(corpus$tipo), decreasing = TRUE), 5))
 print(head(sort(table(corpus$idioma), decreasing = TRUE), 3))
 # %% [md]
 # ## ¿Dónde se publica?
-# La «fuente» mezcla revistas, repositorios y editoriales: revísala antes de hablar de revistas.
+#
+# **Qué vamos a hacer.** Contar registros por **fuente** y graficar las 8 principales. La "fuente" mezcla revistas, repositorios y editoriales: revísala antes de hablar de revistas.
+#
+# **Qué deberías ver.** 21 registros sin fuente, 263 fuentes distintas y 208 con un solo registro. Después, una gráfica de barras horizontales.
+#
+# **Qué significa.** Las publicaciones están muy dispersas. Una búsqueda limitada a pocas revistas perdería mucho.
 # %%
 # Cuenta registros por fuente y grafica las 8 principales.
 fuentes <- sort(table(corpus$fuente[corpus$fuente != ""]), decreasing = TRUE)
@@ -42,13 +72,26 @@ top8 <- rev(head(fuentes, 8)); par(mar = c(4, 20, 1, 1))
 barplot(as.numeric(top8), names.arg = substr(names(top8), 1, 40), horiz = TRUE, las = 1, xlab = "registros", cex.names = .8)
 # %% [md]
 # ## ¿Qué se cita más?
-# El número de citas depende de la edad del documento, del campo y de la base. No mide calidad.
+#
+# Una **cita** es la mención de un trabajo en las referencias de otro.
+#
+# **Qué deberías ver.** Los 8 documentos con más citas: número de citas, año y título. El primero tiene 1201.
+#
+# El número de citas depende de la edad del documento, del campo y de la base. **No mide calidad.**
+#
+# **Piensa:** en la lista aparecen títulos sobre inundaciones y salud o sobre introducción de especies. ¿Responden la pregunta del taller? Esto pasa porque el corpus aún no está cribado.
 # %%
 # Los 8 documentos más citados: citas, año y título.
 mas <- head(corpus[order(-corpus$citas), ], 8)
 cat(sprintf("%5d  %d  %s", mas$citas, mas$anio, substr(mas$titulo, 1, 70)), sep = "\n")
 # %% [md]
 # ## ¿Cuántas personas publican una sola vez?
+#
+# **Qué vamos a hacer.** Contar en cuántos registros aparece cada nombre.
+#
+# **Cómo leer la tabla.** La fila de arriba es "número de registros"; la de abajo, "cuántos nombres". En el resultado guardado, 1179 nombres aparecen en 1 registro, 83 en 2, y solo uno llega a 8.
+#
+# **Cuidado:** se cuentan **nombres**, no personas. "J. Pérez" y "Juan Pérez" cuentan como dos. Dos personas distintas con el mismo nombre cuentan como una.
 # %%
 # Cuenta en cuántos registros aparece cada nombre. La tabla muestra cuántos nombres
 # aparecen en 1 registro, en 2, etc. Un mismo nombre escrito de dos formas cuenta como dos.
@@ -56,6 +99,26 @@ nombres <- table(unlist(lapply(strsplit(corpus$autores, ";"), function(a) unique
 print(table(factor(nombres), dnn = "registros por nombre"))
 # %% [md]
 # ## Coocurrencia de palabras clave
+#
+# Dos palabras clave **coocurren** si aparecen en el mismo documento.
+#
+# | Documento | Palabras clave |
+# |---|---|
+# | 1 | drought, maize |
+# | 2 | drought, maize, migration |
+# | 3 | drought, migration |
+#
+# drought y maize coocurren 2 veces. drought y migration, 2 veces. maize y migration, 1 vez.
+#
+# Con esos conteos se arma una **red**: cada palabra es un **nodo** (punto) y cada coincidencia, un **enlace** (línea). Una **comunidad** es un grupo de nodos más unidos entre sí que con el resto. El método que las busca se llama **Louvain**.
+#
+# **Qué vamos a hacer.** Con los 65 incluidos provisionales: quitar palabras demasiado generales, usar las que están en 4 documentos o más y conservar los pares que coinciden al menos 2 veces.
+#
+# **Qué deberías ver.** Un dibujo de la red, con un color por comunidad, y cuatro listas de palabras. También se guarda `red_palabras.png`. Por ejemplo, una comunidad junta "drought", "smallholder farmers" (pequeños productores) y "rainfall variability".
+#
+# **Cómo leer el dibujo.** El tamaño del punto depende de la frecuencia de la palabra. La posición solo ayuda a ver; las distancias no son una medida exacta.
+#
+# **Prueba tú:** cambia `>= 4` por `>= 3`. Entran más palabras. ¿Siguen los mismos grupos?
 # %%
 # "gen" son palabras clave demasiado generales que se quitan. Puedes editar la lista.
 gen <- c("climate change", "geography", "political science", "environmental science", "business", "biology", "adaptation (eye)", "adaptation")
@@ -79,16 +142,46 @@ dibujar()
 png(file.path(SAL, "red_palabras.png"), 1800, 1300, res = 150); dibujar(); invisible(dev.off())
 for (g in communities(com)) cat("-", paste(head(g[order(-frec[g])], 6), collapse = ", "), "\n")
 # %% [md]
-# Cambia la semilla, la frecuencia mínima o usa `cluster_leiden` (Traag et al., 2019). ¿Qué grupos sobreviven?
-# ## Co-citación: la base intelectual
+# **Prueba tú:** cambia la semilla en `set.seed(1)`. También puedes sustituir `cluster_louvain(G)` por `cluster_leiden(G, objective_function = "modularity")`, otro método (Traag et al., 2019). ¿Qué grupos sobreviven? Un grupo que desaparece con un cambio pequeño es poco confiable.
+#
+# ## Obras más citadas por los incluidos
+#
+# La **co-citación** ocurre cuando dos obras aparecen juntas en una misma lista de referencias. Ejemplo: un artículo sobre café cita las obras X e Y; entonces X e Y están co-citadas.
+#
+# Esta celda **todavía no arma esa red**. Solo cuenta las obras más citadas por los registros incluidos. La red de co-citación está en el cuaderno 5.
+#
+# **Qué deberías ver.** Una tabla con 10 enlaces de OpenAlex y las veces que se cita cada obra (la primera, 10). Abre algunos enlaces para saber qué son.
 # %%
 # Aquí se cuentan las obras más citadas por los registros incluidos: las 10 primeras, con su enlace.
 # (Co-citación es cuando dos obras aparecen juntas en una lista de referencias; esa red se hace en el cuaderno 5.)
 refs <- unlist(strsplit(inc$referencias, ";")); top <- head(sort(table(refs), decreasing = TRUE), 10)
 print(data.frame(enlace = paste0("https://openalex.org/", names(top)), veces = as.integer(top)))
 # %% [md]
-# ## Entregable
-# Tres cifras descriptivas con su advertencia y un nombre para cada comunidad.
+# ## Tu entregable
+#
+# Escribe tres cifras descriptivas, cada una con su advertencia, y un nombre para cada comunidad.
+#
+# Ejemplo de cifra con advertencia: "399 registros sin cribar; incluyen documentos que no responden la pregunta".
+#
+# **Qué deberías ver.** Las 4 palabras principales de cada comunidad. Antes de poner nombre, piensa en qué documentos las usan.
 # %%
 # Muestra las 4 palabras principales de cada comunidad para que le pongas nombre.
 for (g in communities(com)) cat("(ponle nombre) ->", paste(head(g[order(-frec[g])], 4), collapse = ", "), "\n")
+# %% [md]
+# ## En resumen
+#
+# 1. Describir (contar) va antes de relacionar (redes).
+# 2. Citas y número de publicaciones no miden calidad ni importancia en el terreno.
+# 3. Las comunidades dependen de tus umbrales y del método. Nombrarlas es interpretar.
+# 4. Di siempre sobre qué conjunto calculaste: los 399 sin cribar o los 65 provisionales.
+#
+# **Errores comunes y cómo arreglarlos**
+#
+# | Lo que pasa | Qué hacer |
+# |---|---|
+# | `could not find function "graph_from_data_frame"` | Ejecuta la primera celda, que carga `igraph`. |
+# | `object 'inc' not found` | Ejecuta desde arriba. |
+# | `figure margins too large` | Agranda la ventana de gráficas o, en tu computadora, reinicia R. |
+# | La red queda vacía o hay error al subir los umbrales | Pediste demasiado. Regresa a 4 y 2. |
+#
+# **Sigue:** cuaderno 7, mapa de evidencia. Los cuadernos 5 y 6 son para después del taller.
