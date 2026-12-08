@@ -142,6 +142,30 @@ dibujar()
 png(file.path(SAL, "red_palabras.png"), 1800, 1300, res = 150); dibujar(); invisible(dev.off())
 for (g in communities(com)) cat("-", paste(head(g[order(-frec[g])], 6), collapse = ", "), "\n")
 # %% [md]
+# ## La misma red en VOSviewer
+#
+# **Mapa del curso ya preparado** (calculado con Python): [abrir la red de palabras](https://app.vosviewer.com/?json=https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/vosviewer/palabras.json). No requiere instalar nada.
+#
+# **Qué vamos a hacer.** Guardar tu red en un archivo que VOSviewer Online puede abrir.
+#
+# **Cómo abrir tu archivo.** En Colab, abre el panel de archivos (icono de carpeta), descarga el `.json` de la carpeta `salidas_r`, entra a [app.vosviewer.com](https://app.vosviewer.com), usa el botón **Open** y elige tu archivo.
+#
+# Ahí puedes acercar, buscar un nombre y ver los vecinos de cada punto. Las posiciones y los grupos son los que calculó este cuaderno, no los que calcularía VOSviewer.
+# %%
+# a_vosviewer() guarda la red en el formato de VOSviewer Online (un archivo .json).
+# Nodos: nombre, posición, grupo (color) y peso (tamaño). Enlaces: par de nodos y fuerza.
+if (!requireNamespace("jsonlite", quietly = TRUE)) install.packages("jsonlite")
+a_vosviewer <- function(G, pos, nombres, com, peso, nombre_peso, archivo) {
+  items <- lapply(seq_len(vcount(G)), function(i) list(id = i, label = as.character(nombres[i]),
+    x = round(pos[i, 1], 4), y = round(pos[i, 2], 4), cluster = as.integer(membership(com)[i]),
+    weights = setNames(list(as.numeric(peso[i]), as.numeric(degree(G)[i])), c(nombre_peso, "Enlaces"))))
+  p <- ends(G, E(G), names = FALSE)
+  enlaces <- lapply(seq_len(nrow(p)), function(i) list(source_id = p[i, 1], target_id = p[i, 2], strength = round(E(G)$weight[i], 4)))
+  jsonlite::write_json(list(network = list(items = items, links = enlaces)), file.path(SAL, paste0(archivo, ".json")), auto_unbox = TRUE, digits = NA)
+  cat("Guardado para VOSviewer:", file.path(SAL, paste0(archivo, ".json")), "\n")
+}
+set.seed(3); a_vosviewer(G, layout_with_fr(G), V(G)$name, com, frec[V(G)$name], "Registros", "vos_palabras")
+# %% [md]
 # **Prueba tú:** cambia la semilla en `set.seed(1)`. También puedes sustituir `cluster_louvain(G)` por `cluster_leiden(G, objective_function = "modularity")`, otro método (Traag et al., 2019). ¿Qué grupos sobreviven? Un grupo que desaparece con un cambio pequeño es poco confiable.
 #
 # ## Obras más citadas por los incluidos

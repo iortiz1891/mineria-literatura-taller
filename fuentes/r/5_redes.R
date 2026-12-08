@@ -11,6 +11,12 @@
 #
 # **Dónde estamos en la revisión:** describir y relacionar, después del cuaderno 4. Es material para después del taller.
 #
+# **Verlas en VOSviewer, sin instalar nada.** Mapas del curso ya preparados (calculados con Python): [coautoría](https://app.vosviewer.com/?json=https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/vosviewer/coautoria.json) · [acoplamiento](https://app.vosviewer.com/?json=https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/vosviewer/acoplamiento.json) · [co-citación](https://app.vosviewer.com/?json=https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/vosviewer/cocitacion.json). Este cuaderno guarda además tus propios archivos `.json`.
+#
+# **Cómo abrir tu archivo.** En Colab, abre el panel de archivos (icono de carpeta), descarga el `.json` de la carpeta `salidas_r`, entra a [app.vosviewer.com](https://app.vosviewer.com), usa el botón **Open** y elige tu archivo.
+#
+# Ahí puedes acercar, buscar un nombre y ver los vecinos de cada punto. Las posiciones y los grupos son los que calculó este cuaderno, no los que calcularía VOSviewer.
+#
 # **Qué necesitas:** Colab con entorno R. No hay que subir archivos.
 #
 # **Qué tendrás al final:** tres redes en imagen y un archivo para abrir una de ellas en Gephi.
@@ -62,6 +68,18 @@ resumir <- function(G, nombre) {
       "| comunidades:", length(com), "| modularidad:", round(modularity(com), 2), "| ARI mediano:", round(median(ari), 2), "\n")
   com
 }
+# a_vosviewer() guarda la red en el formato de VOSviewer Online (un archivo .json).
+# Nodos: nombre, posición, grupo (color) y peso (tamaño). Enlaces: par de nodos y fuerza.
+if (!requireNamespace("jsonlite", quietly = TRUE)) install.packages("jsonlite")
+a_vosviewer <- function(G, pos, nombres, com, peso, nombre_peso, archivo) {
+  items <- lapply(seq_len(vcount(G)), function(i) list(id = i, label = as.character(nombres[i]),
+    x = round(pos[i, 1], 4), y = round(pos[i, 2], 4), cluster = as.integer(membership(com)[i]),
+    weights = setNames(list(as.numeric(peso[i]), as.numeric(degree(G)[i])), c(nombre_peso, "Enlaces"))))
+  p <- ends(G, E(G), names = FALSE)
+  enlaces <- lapply(seq_len(nrow(p)), function(i) list(source_id = p[i, 1], target_id = p[i, 2], strength = round(E(G)$weight[i], 4)))
+  jsonlite::write_json(list(network = list(items = items, links = enlaces)), file.path(SAL, paste0(archivo, ".json")), auto_unbox = TRUE, digits = NA)
+  cat("Guardado para VOSviewer:", file.path(SAL, paste0(archivo, ".json")), "\n")
+}
 # dibujar() muestra la red, la guarda como imagen PNG en "salidas_r" y pone etiqueta
 # solo a los n nodos más grandes (puedes cambiar n).
 dibujar <- function(G, com, etiquetas, tam, archivo, n = 20) {
@@ -69,6 +87,7 @@ dibujar <- function(G, com, etiquetas, tam, archivo, n = 20) {
   set.seed(3); pos <- layout_with_fr(G)
   f <- function() plot(G, layout = pos, vertex.size = 2 + sqrt(tam), vertex.color = membership(com), vertex.label = e, vertex.label.cex = .6, vertex.label.color = "black", edge.color = "grey85")
   f(); png(file.path(SAL, paste0(archivo, ".png")), 1800, 1300, res = 150); f(); invisible(dev.off())
+  a_vosviewer(G, pos, etiquetas, com, tam, "Tamaño", sub("red_", "vos_", archivo))
 }
 # enlaces() forma todos los pares posibles dentro de cada lista.
 enlaces <- function(listas) do.call(rbind, lapply(listas, function(l) if (length(l) > 1) t(combn(l, 2))))

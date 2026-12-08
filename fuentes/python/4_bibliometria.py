@@ -27,7 +27,7 @@
 # %%
 # Herramientas para contar, hacer redes (networkx) y gráficas.
 import warnings; warnings.filterwarnings("ignore", category=RuntimeWarning)
-import os, re, itertools, collections
+import os, re, json, itertools, collections
 import numpy as np, pandas as pd, networkx as nx, matplotlib.pyplot as plt
 # Prepara los datos: si no hay carpeta datos, baja los archivos del curso (necesita internet).
 # DATOS guarda la ruta de la carpeta. No necesitas cambiar nada aquí.
@@ -152,6 +152,29 @@ nx.draw_networkx_edges(G, pos, alpha=.2)
 nx.draw_networkx_nodes(G, pos, node_size=[frec[n] * 18 for n in G], node_color=[color[n] for n in G], cmap="tab10")
 nx.draw_networkx_labels(G, pos, font_size=8); plt.axis("off"); plt.savefig(f"{SAL}/red_palabras.png", dpi=150, bbox_inches="tight"); plt.show()
 for i, c in enumerate(com): print(i, ", ".join(sorted(c, key=frec.get, reverse=True)[:6]))
+# %% [md]
+# ## La misma red en VOSviewer
+#
+# **Mapa del curso ya preparado:** [abrir la red de palabras](https://app.vosviewer.com/?json=https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/vosviewer/palabras.json). No requiere instalar nada.
+#
+# **Qué vamos a hacer.** Guardar tu red en un archivo que VOSviewer Online puede abrir.
+#
+# **Cómo abrir tu archivo.** En Colab, abre el panel de archivos (icono de carpeta), descarga el `.json` de la carpeta `salidas`, entra a [app.vosviewer.com](https://app.vosviewer.com), usa el botón **Open** y elige tu archivo.
+#
+# Ahí puedes acercar, buscar un nombre y ver los vecinos de cada punto. Las posiciones y los grupos son los que calculó este cuaderno, no los que calcularía VOSviewer.
+# %%
+# a_vosviewer guarda la red en el formato de VOSviewer Online (un archivo .json).
+# Nodos: nombre, posición, grupo (color) y peso (tamaño). Enlaces: par de nodos y fuerza.
+def a_vosviewer(G, pos, nombres, com, peso, nombre_peso, archivo):
+    grupo = {n: i + 1 for i, c in enumerate(com) for n in c}
+    num = {n: i + 1 for i, n in enumerate(G)}
+    items = [{"id": num[n], "label": str(nombres[n]), "x": round(float(pos[n][0]), 4), "y": round(float(pos[n][1]), 4),
+              "cluster": grupo[n], "weights": {nombre_peso: float(peso[n]), "Enlaces": float(G.degree(n))}} for n in G]
+    enlaces = [{"source_id": num[a], "target_id": num[b], "strength": round(float(w), 4)} for a, b, w in G.edges(data="weight")]
+    with open(f"{SAL}/{archivo}.json", "w", encoding="utf-8") as f:
+        json.dump({"network": {"items": items, "links": enlaces}}, f, ensure_ascii=False)
+    print("Guardado para VOSviewer:", f"{SAL}/{archivo}.json")
+a_vosviewer(G, pos, {n: n for n in G}, com, frec, "Registros", "vos_palabras")
 # %% [md]
 # **Prueba de estabilidad.** Un resultado es **estable** si no cambia mucho cuando cambias decisiones menores. Prueba, una a la vez:
 #

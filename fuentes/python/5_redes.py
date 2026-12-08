@@ -13,6 +13,12 @@
 #
 # **Importante.** Se usa el corpus depurado **completo (sin cribar)**. Describe lo que devolvió la búsqueda, incluido su ruido (registros que no responden a la pregunta).
 #
+# **Verlas en VOSviewer, sin instalar nada.** Mapas del curso ya preparados: [coautoría](https://app.vosviewer.com/?json=https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/vosviewer/coautoria.json) · [acoplamiento](https://app.vosviewer.com/?json=https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/vosviewer/acoplamiento.json) · [co-citación](https://app.vosviewer.com/?json=https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/vosviewer/cocitacion.json). Este cuaderno guarda además tus propios archivos `.json`.
+#
+# **Cómo abrir tu archivo.** En Colab, abre el panel de archivos (icono de carpeta), descarga el `.json` de la carpeta `salidas`, entra a [app.vosviewer.com](https://app.vosviewer.com), usa el botón **Open** y elige tu archivo.
+#
+# Ahí puedes acercar, buscar un nombre y ver los vecinos de cada punto. Las posiciones y los grupos son los que calculó este cuaderno, no los que calcularía VOSviewer.
+#
 # **Qué necesitas.** Internet. Ayuda haber hecho el cuaderno 4.
 #
 # **Qué tendrás al final.** Tres dibujos, archivos `.graphml` y tablas comparativas en la carpeta `salidas`.
@@ -26,7 +32,7 @@
 # **Qué deberías ver.** `754 registros · 552 con lista de referencias`. Los registros sin lista no pueden aparecer en las redes 2 y 3 como documentos que citan.
 # %%
 # Herramientas para tablas, redes y gráficas. En una red, los nodos son puntos y los enlaces, líneas.
-import os, itertools, collections
+import os, json, itertools, collections
 import numpy as np, pandas as pd, networkx as nx, matplotlib.pyplot as plt
 from sklearn.metrics import adjusted_rand_score
 # Prepara los datos: si no hay carpeta datos, baja los archivos del curso (necesita internet).
@@ -78,6 +84,17 @@ def resumir(G, nombre):
              densidad=round(nx.density(G), 4), comunidades=len(com), modularidad=round(float(nx.community.modularity(G, com, weight="weight")), 2),
              ari_mediano=round(float(np.median(ari)), 2), ari_minimo=round(float(min(ari)), 2))
     print(r); return com, r
+# a_vosviewer guarda la red en el formato de VOSviewer Online (un archivo .json).
+# Nodos: nombre, posición, grupo (color) y peso (tamaño). Enlaces: par de nodos y fuerza.
+def a_vosviewer(G, pos, nombres, com, peso, nombre_peso, archivo):
+    grupo = {n: i + 1 for i, c in enumerate(com) for n in c}
+    num = {n: i + 1 for i, n in enumerate(G)}
+    items = [{"id": num[n], "label": str(nombres[n]), "x": round(float(pos[n][0]), 4), "y": round(float(pos[n][1]), 4),
+              "cluster": grupo[n], "weights": {nombre_peso: float(peso[n]), "Enlaces": float(G.degree(n))}} for n in G]
+    enlaces = [{"source_id": num[a], "target_id": num[b], "strength": round(float(w), 4)} for a, b, w in G.edges(data="weight")]
+    with open(f"{SAL}/{archivo}.json", "w", encoding="utf-8") as f:
+        json.dump({"network": {"items": items, "links": enlaces}}, f, ensure_ascii=False)
+    print("Guardado para VOSviewer:", f"{SAL}/{archivo}.json")
 # dibujar grafica la red y la guarda como imagen (.png) y como archivo .graphml.
 # Solo rotula los nodos más grandes (n_etiquetas).
 def dibujar(G, com, etiquetas, archivo, tam, n_etiquetas=25):
@@ -91,6 +108,7 @@ def dibujar(G, com, etiquetas, archivo, tam, n_etiquetas=25):
     plt.axis("off"); plt.tight_layout(); plt.savefig(f"{SAL}/{archivo}.png", dpi=150); plt.show()
     H = G.copy(); nx.set_node_attributes(H, {n: etiquetas[n] for n in H}, "etiqueta"); nx.set_node_attributes(H, color, "comunidad")
     nx.write_graphml(H, f"{SAL}/{archivo}.graphml")   # se abre en Gephi
+    a_vosviewer(G, pos, etiquetas, com, {n: tam[n] for n in G}, "Tamaño", archivo.replace("red_", "vos_"))
 resultados = []
 # %% [md]
 # ## Red 1 · Coautoría
