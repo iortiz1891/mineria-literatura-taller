@@ -102,7 +102,11 @@ for leng, ext, kernel, nombre in [("r", "R", "ir", "R"), ("python", "py", "pytho
             if f.exists():
                 hay.append((clave, f, corto, minutos))
         tabla = "\n".join(f"| {c} | {t} | {m} min |" for c, _, t, m in hay)
-        portada = (f"# {titulo}\n\n**Pregunta del curso:** ¿qué se sabe sobre la adaptación al cambio climático de la agricultura, la pesca y los sistemas alimentarios en México?\n\n"
+        encabezado = ('<p align="center"><b>CURSO-TALLER · MINERÍA DE LITERATURA PARA SÍNTESIS DE EVIDENCIA</b><br>'
+                      'Una aproximación desde la ciencia de datos y la IA<br>'
+                      'IIES, UNAM · 8 de diciembre de 2026 · '
+                      '<a href="https://github.com/iortiz1891/mineria-literatura-taller">repositorio del curso</a></p>\n\n---\n\n') if leng == "r" else ""
+        portada = (encabezado + f"# {titulo}\n\n**Pregunta del curso:** ¿qué se sabe sobre la adaptación al cambio climático de la agricultura, la pesca y los sistemas alimentarios en México?\n\n"
                    f"**Viene de:** {RELEVO[archivo][0]}. **Entrega:** {RELEVO[archivo][1]}.\n\n"
                    "Cada práctica abre con una tarjeta: qué **entra**, qué **decides** tú, qué **sale** y si los datos están 🧊 **congelados** (y por qué) o 🔴 **en vivo**. Cierra con la diapositiva con la que comparar.\n\n"
                    f"## En este cuaderno\n\n| Práctica | Qué se hace | Tiempo |\n|---|---|---|\n{tabla}\n\n"

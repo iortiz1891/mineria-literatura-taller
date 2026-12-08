@@ -47,10 +47,12 @@ if (!dir.exists("../datos")) {
   dir.create("datos", showWarnings = FALSE)
   for (archivo in c("bitacora_busqueda.csv", "corpus_crudo.csv", "corpus_mejorado_crudo.csv", "bitacora_busqueda_mejorada.csv", "corpus_limpio.csv", "etiquetas_modelo_demo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv", "ranking_demo.csv", "referencias_cocitadas.csv"))
     if (!file.exists(file.path("datos", archivo)))   # solo baja lo que falta
+      # download.file() baja un archivo de internet; paste0() pega la dirección base y el nombre.
       download.file(paste0(BASE, archivo), file.path("datos", archivo), mode = "wb", quiet = TRUE)
 }
 # DATOS guarda dónde quedaron los archivos. leer() es un atajo para abrir una tabla de esa carpeta.
 DATOS <- if (dir.exists("datos")) "datos" else "../datos"
+# file.path() une carpeta y archivo con la barra correcta. encoding = "UTF-8" conserva acentos y eñes.
 leer <- function(f) read.csv(file.path(DATOS, f), encoding = "UTF-8", check.names = FALSE)
 # %% [md]
 # ## La cadena de búsqueda
@@ -119,9 +121,12 @@ cat(nrow(crudo), "registros\n")
 # %%
 # Exploración rápida: tipos de documento más comunes, idiomas, cuántos no tienen resumen
 # y una gráfica de barras de registros por año desde 2000 (puedes cambiar ese año).
+# table() cuenta cuántas veces aparece cada valor; sort(decreasing = TRUE) pone primero los más
+# frecuentes; head(…, 8) deja los 8 primeros. crudo$tipo es la columna "tipo" de la tabla.
 print(head(sort(table(crudo$tipo), decreasing = TRUE), 8))
 print(sort(table(crudo$idioma), decreasing = TRUE))
-cat("Sin resumen:", sum(crudo$resumen == ""), "\n")
+cat("Sin resumen:", sum(crudo$resumen == ""), "\n")   # sum() de TRUE/FALSE cuenta los TRUE
+# barplot() dibuja barras; crudo$anio[crudo$anio >= 2000] se queda solo con los años desde 2000.
 barplot(table(crudo$anio[crudo$anio >= 2000]), las = 2, main = "Registros por año (2026 incompleto)", ylab = "registros")
 # %% [md]
 # ## Prueba de sensibilidad
@@ -138,6 +143,7 @@ barplot(table(crudo$anio[crudo$anio >= 2000]), las = 2, main = "Registros por a�
 # %%
 # Cuenta cuántos títulos contienen cada palabra, sin distinguir mayúsculas.
 # Cambia "maize" y "coffee" por palabras de tus estudios conocidos. Un 0 indica que no aparece en ningún título.
+# grepl() responde TRUE o FALSE para cada título: ¿contiene la palabra? sum() cuenta los TRUE.
 for (c in c("maize", "coffee")) cat(c, "->", sum(grepl(c, crudo$titulo, ignore.case = TRUE)), "\n")
 # %% [md]
 # ## Tu entregable

@@ -35,6 +35,7 @@ DATOS <- if (file.exists("datos/nuevos_cadena_ampliada.csv")) "datos" else "../d
 bitacora <- read.csv(file.path(DATOS, "bitacora_cadena_ampliada.csv"), encoding = "UTF-8")
 for (i in seq_len(nrow(bitacora))) {
   cat("VUELTA", bitacora$vuelta[i], "·", bitacora$registros[i], "registros ·", bitacora$fecha[i], "\n")
+  # sub() quita el prefijo técnico del filtro de OpenAlex y deja solo la cadena.
   cat(sub("title_and_abstract.search:", "", bitacora$filtro[i]), "\n\n")
 }
 # %% [md]
@@ -60,6 +61,8 @@ print(nuevos[grepl("soconusco", tolower(nuevos$titulo)), c("anio", "titulo", "do
 # grepl() responde TRUE o FALSE: ¿aparece el patrón en el texto? sum() cuenta los TRUE.
 patrones <- c("resilience / resilient" = "resilien", "coping" = "\\bcoping\\b",
               "smallholder(s)" = "smallholder", "maize" = "\\bmaize\\b", "New Mexico (ruido posible)" = "new mexico")
+# Los patrones son expresiones regulares: \\b marca el borde de una palabra, así "coping" no
+# encuentra "escoping". sapply() aplica la cuenta a cada patrón y devuelve un número por patrón.
 data.frame(palabra = names(patrones),
            registros = sapply(patrones, function(p) sum(grepl(p, nuevos$texto))), row.names = NULL)
 # %% [md]
@@ -76,11 +79,11 @@ data.frame(palabra = names(patrones),
 # Para cada uno anota: **`s`** (sí), **`n`** (no) o **`d`** (duda). Lee sin ver las respuestas de tu compañera o compañero.
 # %%
 # sample() elige 20 filas al azar. Se muestra el título y el inicio del resumen.
-set.seed(2026)
+set.seed(2026)   # fija el azar: todos ven los mismos 20 registros
 muestra <- nuevos[sample(nrow(nuevos), 20), ]
 for (i in seq_len(nrow(muestra))) {
   cat("-----", i, "-----\n")
-  cat(strwrap(muestra$titulo[i], 90), sep = "\n")
+  cat(strwrap(muestra$titulo[i], 90), sep = "\n")   # strwrap() corta el texto en líneas de 90 caracteres
   cat("\n")
   res <- muestra$resumen[i]
   if (is.na(res) || res == "") res <- "(sin resumen: decide con el título)"
@@ -98,6 +101,8 @@ respuestas <- c("", "", "", "", "",    # 1 a 5
                 "", "", "", "", "",    # 6 a 10
                 "", "", "", "", "",    # 11 a 15
                 "", "", "", "", "")    # 16 a 20
+# trimws() quita espacios sobrantes y tolower() pasa a minúsculas: " S " cuenta como "s".
+# %in% pregunta si cada respuesta está en la lista; which() da los números de las que no.
 respuestas <- tolower(trimws(respuestas))
 faltan <- which(!respuestas %in% c("s", "n", "d"))
 if (length(faltan)) cat("Faltan o están mal escritos los números:", faltan, "\n") else print(table(respuestas))
@@ -108,7 +113,9 @@ if (length(faltan)) cat("Faltan o están mal escritos los números:", faltan, "\
 #
 # Se calcula dos veces: contando solo los `s`, y contando `s` y `d` (en el cribado de título y resumen, ante la duda se incluye).
 # %%
-# binom.test() calcula el intervalo de confianza de 95 % para una proporción.
+# estimar() pasa de la muestra a los nuevos: si 6 de 20 sirven (30 %), serían unos 30 % de todos.
+# binom.test() calcula el intervalo de confianza de 95 % para esa proporción: con 20 registros
+# el rango es amplio. floor() y ceiling() redondean hacia abajo y hacia arriba.
 estimar <- function(cuantos, etiqueta) {
   ic <- binom.test(cuantos, 20)$conf.int
   total <- nrow(nuevos)

@@ -35,6 +35,7 @@
 # CRAN es el repositorio oficial de paquetes; litsearchr se baja aparte, desde GitHub.
 # Al final debe aparecer el número de versión de litsearchr: anótalo para tu reporte.
 dependencias <- c("remotes", "changepoint", "SnowballC", "igraph", "ngram", "synthesisr", "stopwords", "tm", "jsonlite")
+# requireNamespace() responde TRUE si el paquete ya está instalado; se instalan solo los que faltan.
 faltan <- dependencias[!sapply(dependencias, requireNamespace, quietly = TRUE)]
 if (length(faltan)) install.packages(faltan)
 if (!requireNamespace("litsearchr", quietly = TRUE))
@@ -73,6 +74,8 @@ DATOS <- if (dir.exists("datos")) "datos" else "../datos"
 crudo <- read.csv(file.path(DATOS, "corpus_crudo.csv"), encoding = "UTF-8", check.names = FALSE)
 ingles <- crudo[crudo$busqueda == "en", ]
 inicial <- data.frame(title = ingles$titulo, abstract = ingles$resumen, keywords = ingles$palabras_clave)
+# remove_duplicates() quita títulos repetidos. "string_osa" mide cuántas letras hay que cambiar
+# para pasar de un título a otro: así también detecta títulos casi iguales.
 inicial <- litsearchr::remove_duplicates(inicial, field = "title", method = "string_osa")
 cat(nrow(ingles), "registros;", nrow(inicial), "sin títulos duplicados\n")
 # %% [md]
@@ -83,6 +86,7 @@ cat(nrow(ingles), "registros;", nrow(inicial), "sin títulos duplicados\n")
 # Déjalo en FALSE para usar los datos del curso. "texto" junta título y resumen de cada documento.
 USAR_MIS_ARCHIVOS <- FALSE
 if (USAR_MIS_ARCHIVOS) {
+  # import_results() lee los archivos exportados de tus bases (RIS, BibTeX, CSV) de esa carpeta.
   inicial <- litsearchr::import_results(directory = "mis_busquedas", verbose = TRUE)
   inicial <- litsearchr::remove_duplicates(inicial, field = "title", method = "string_osa")
 }
@@ -111,9 +115,10 @@ texto <- paste(inicial$title, inicial$abstract)
 # min_n = 2: solo frases de dos palabras o más. Puedes subir o bajar min_freq.
 de_texto <- litsearchr::extract_terms(text = texto, method = "fakerake",
                                       min_freq = 5, ngrams = TRUE, min_n = 2, language = "English")
+# method = "tagged": usa las palabras clave que pusieron los autores, tal cual.
 de_claves <- litsearchr::extract_terms(keywords = inicial$keywords, method = "tagged",
                                        min_freq = 5, ngrams = TRUE, min_n = 2, language = "English")
-terminos <- unique(c(de_claves, de_texto))
+terminos <- unique(c(de_claves, de_texto))   # unique() junta las dos listas sin repetir
 cat(length(terminos), "frases candidatas\n")
 # %% [md]
 # ## 3. Red de coocurrencia
@@ -145,6 +150,8 @@ matriz <- litsearchr::create_dfm(elements = texto, features = terminos)
 red <- litsearchr::create_network(search_dfm = matriz, min_studies = 3, min_occ = 3)
 # Fuerza de un término: cuánto se conecta con los demás. percent = 0.80 conserva los términos más
 # fuertes que juntos suman cerca del 80 % de la fuerza total. Súbelo para obtener más términos o bájalo para menos.
+# find_cutoff() calcula el valor de fuerza que separa los términos que se quedan;
+# reduce_graph() quita los que quedan por debajo; get_keywords() lista los que sobreviven.
 corte <- litsearchr::find_cutoff(red, method = "cumulative", percent = 0.80, imp_method = "strength")
 red_reducida <- litsearchr::reduce_graph(red, cutoff_strength = corte[1])
 propuestos <- sort(litsearchr::get_keywords(red_reducida))
@@ -187,9 +194,12 @@ grupos <- list(poblacion, concepto, contexto)
 # **Qué deberías ver.** Tu cadena completa. También se guarda en `cadena.txt`.
 # %%
 # Arma la cadena con tus tres listas y pone entre comillas las frases exactas.
+# write_search() une cada lista con OR y las tres listas con AND. exactphrase = TRUE pone las frases
+# entre comillas; stemming = FALSE no recorta palabras a su raíz; writesearch = FALSE no escribe archivo.
 cadena <- litsearchr::write_search(groupdata = grupos, languages = "English", stemming = FALSE,
                                    closure = "none", exactphrase = TRUE, writesearch = FALSE, verbose = FALSE)
 # Quita las barras invertidas, muestra la cadena y la guarda en cadena.txt.
+# gsub() reemplaza todas las apariciones; fixed = TRUE busca el texto tal cual (sin expresión regular).
 cadena_limpia <- gsub("\\", "", cadena, fixed = TRUE)
 cat(cadena_limpia, sep = "\n")
 writeLines(cadena_limpia, "cadena.txt")
@@ -207,11 +217,15 @@ writeLines(cadena_limpia, "cadena.txt")
 # tiene() marca los documentos que contienen al menos un término de la lista.
 # Busca desde el inicio de palabra: "farmers" no encuentra "farmer", pero "farm" encontraría ambos.
 tiene <- function(docs, lista) {
+  # paste(collapse = "|") une los términos con |, que en una expresión regular significa "o".
+  # \\b marca el inicio de palabra. perl = TRUE usa ese tipo de expresión regular.
   patron <- paste0("\\b(", paste(tolower(lista), collapse = "|"), ")")
   grepl(patron, tolower(docs), perl = TRUE)
 }
 # Para cada documento revisa los tres conceptos. "Recuperado" significa que cumple los tres.
 # Verás cuántos documentos cumplen cada concepto y cuántos cumplen todos.
+# sapply() aplica tiene() a cada concepto: sale una tabla con un documento por fila y un concepto
+# por columna (TRUE/FALSE). rowSums() cuenta cuántos conceptos cumple cada documento.
 cumple <- sapply(grupos, function(g) tiene(texto, g))
 colnames(cumple) <- c("poblacion", "concepto", "contexto")
 recuperados <- rowSums(cumple) == length(grupos)
@@ -234,6 +248,7 @@ conocidos <- c(
   "Maize Landraces and Adaptation to Climate Change in Mexico",
   "Crop yield simulations in Mexican agriculture for climate change adaptation"
 )
+# check_recall() busca cada título conocido entre los recuperados y muestra el más parecido.
 litsearchr::check_recall(true_hits = conocidos, retrieved = inicial$title[recuperados])
 # %% [md]
 # ## 8. Llevar la cadena a una base de datos
@@ -249,7 +264,9 @@ litsearchr::check_recall(true_hits = conocidos, retrieved = inicial$title[recupe
 EN_VIVO <- FALSE
 if (EN_VIVO) {
   if (!requireNamespace("openalexR", quietly = TRUE)) install.packages("openalexR")
-  options(openalexR.apikey = readline("Clave de OpenAlex: "))
+  options(openalexR.apikey = readline("Clave de OpenAlex: "))   # readline() pide la clave al ejecutar
+  # gsub() junta en una sola línea la cadena, que litsearchr escribió en varias.
+  # count_only = TRUE: solo cuenta, no descarga.
   una_linea <- gsub("[\r\n]+", " ", paste(cadena_limpia, collapse = " "))
   print(openalexR::oa_fetch(entity = "works", title_and_abstract.search = una_linea, count_only = TRUE))
 }
