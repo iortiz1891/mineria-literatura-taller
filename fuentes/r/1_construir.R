@@ -116,8 +116,12 @@ glimpse(crudo)
 #
 # **Cuidado:** que haya más publicaciones en un año no demuestra que haya habido más adaptación ese año. Solo dice qué se publicó y quedó en la base.
 # %%
-# bibliometrix se instala solo si falta.
-if (!requireNamespace("bibliometrix", quietly = TRUE)) install.packages("bibliometrix")
+# bibliometrix se instala solo si falta. Antes se instala poppler, una librería del sistema que
+# necesita una de sus dependencias (pdftools); sin ella la instalación falla en Colab.
+if (!requireNamespace("bibliometrix", quietly = TRUE)) {
+  system("apt-get update -qq && apt-get install -y -qq libpoppler-cpp-dev > /dev/null")
+  install.packages("bibliometrix")
+}
 suppressPackageStartupMessages(library(bibliometrix))
 # bibliometrix usa nombres de columna cortos y fijos (AU = autores, TI = título, PY = año, SO = fuente,
 # DT = tipo, DE = palabras clave, TC = citas, CR = referencias). transmute() crea la tabla con esos nombres.
