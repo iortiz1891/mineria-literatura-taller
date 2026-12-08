@@ -29,7 +29,7 @@
 #
 # **Cómo ejecutar:** botón de play o **Shift+Enter**, en orden.
 #
-# **Advertencia importante.** Las etiquetas de `cribado_modelo.csv` las produjo un modelo de lenguaje (Claude) para los 754 registros, con el título y el resumen (hasta unos 2200 caracteres) y los tres criterios de arriba, el 7 de diciembre de 2026. **No están validadas por personas.** Sirven para practicar, no son la verdad.
+# **Advertencia importante.** Las etiquetas de `cribado_modelo.csv` las produjo un modelo de lenguaje (Claude) para los 854 registros de la práctica 2, con el título y el resumen (hasta unos 2200 caracteres) y los tres criterios de arriba: los 754 de OpenAlex el 7 de diciembre de 2026 y los 100 de Scopus completados con OpenAlex el 8 de diciembre. **No están validadas por personas.** Sirven para practicar, no son la verdad.
 # %% [md]
 # **Qué vamos a hacer.** Bajar los datos y abrir el corpus depurado y las etiquetas del modelo. Una **etiqueta** es la decisión sobre un registro: 1 = incluir, 0 = excluir.
 #
@@ -155,7 +155,7 @@ if (listo) {
 #
 # **Qué deberías ver.**
 #
-# - Siempre: `Incluidos por el modelo: 416 de 754 (149 con duda)` y una tabla de por qué excluyó los otros 338. Al preparar el curso: 144 por C3 (no es sobre México), 108 por C1 (no es agricultura, pesca ni alimentación), 81 por C2 (no es adaptación) y 5 sin información suficiente.
+# - Siempre: `Incluidos por el modelo: 479 de 854 (189 con duda)` y una tabla de por qué excluyó los otros 375. Al preparar el curso: 161 por C3 (no es sobre México), 119 por C1 (no es agricultura, pesca ni alimentación), 90 por C2 (no es adaptación) y 5 sin información suficiente.
 # - Si hay consenso: además, las medidas y los títulos que el modelo perdió.
 #
 # **Ojo:** con 20 registros, un solo error cambia mucho los porcentajes. No generalices.
@@ -246,20 +246,20 @@ for (n in c("act", "azar")) { k <- apply(get(n), 2, function(c) which(c >= .95)[
 #
 # ## Priorizar el resto del corpus
 #
-# **Qué vamos a hacer.** Hacer como si solo hubieras cribado la muestra de 120: aprender de esas decisiones y ordenar los otros 634. Si hiciste consenso, tus decisiones sustituyen a las del modelo.
+# **Qué vamos a hacer.** Hacer como si solo hubieras cribado la muestra de 120: aprender de esas decisiones y ordenar los otros 734. Si hiciste consenso, tus decisiones sustituyen a las del modelo.
 #
 # **Priorizar** es decidir qué leer primero. El puntaje **no** es una decisión ni una probabilidad. Nada queda excluido.
 #
-# Como el modelo cribó los 754, se puede revisar si el orden sirve: ¿cuántos de sus incluidos quedan arriba de la lista?
+# Como el modelo cribó los 854, se puede revisar si el orden sirve: ¿cuántos de sus incluidos quedan arriba de la lista?
 #
-# **Qué deberías ver.** Los 10 títulos con mayor puntaje y cuántos incluidos del modelo caen entre los primeros 100, 200 y 300 de los 634. La lista completa queda en `ranking_cribado.csv`, en `salidas_r`. Si cambiaste etiquetas con tu consenso, tu orden puede ser distinto.
+# **Qué deberías ver.** Los 10 títulos con mayor puntaje y cuántos incluidos del modelo caen entre los primeros 100, 200 y 300 de los 734. La lista completa queda en `ranking_cribado.csv`, en `salidas_r`. Si cambiaste etiquetas con tu consenso, tu orden puede ser distinto.
 #
-# Al preparar el curso: de los 348 incluidos del modelo entre los 634, el orden puso 77 en los primeros 100, 143 en los primeros 200 y 220 en los primeros 300. Leyendo al azar se esperarían unos 55, 110 y 165.
+# Al preparar el curso: de los 411 incluidos del modelo entre los 734, el orden puso 77 en los primeros 100, 144 en los primeros 200 y 223 en los primeros 300. Leyendo al azar se esperarían unos 56, 112 y 168.
 #
 # **Piensa:** al preparar el curso, los 10 primeros títulos están en español. ¿Puede el clasificador estar aprendiendo el idioma además del tema? Aquí no se quitan palabras comunes como "de" o "la". Es una hipótesis: revísala leyendo los resúmenes.
 # %%
 # Aprende solo de la muestra de 120 (el consenso humano manda sobre el modelo) y ordena los otros
-# 634. Verás los 10 títulos con mayor puntaje; la lista completa queda en ranking_cribado.csv.
+# 734. Verás los 10 títulos con mayor puntaje; la lista completa queda en ranking_cribado.csv.
 # El puntaje sirve para ordenar: no es una decisión ni una probabilidad.
 decision_modelo <- modelo$decision_modelo[match(corpus$id, modelo$id)]
 etiq <- ifelse(corpus$id %in% muestra_ids, decision_modelo, NA)   # lo "ya cribado"
