@@ -4,7 +4,7 @@
 # **Qué vas a hacer, en orden** (el mismo de las diapositivas):
 #
 # 1. Descargar de OpenAlex, por API, lo que trae la cadena del taller.
-# 2. Ver cómo se descarga de Scopus.
+# 2. Descargar de Scopus (con tu clave) o ver cómo se hace.
 # 3. Abrir las copias congeladas de las dos bases y compararlas con tu descarga.
 # 4. Juntar las dos bases en una sola tabla.
 # 5. Contar qué tiene cada una y qué comparten.
@@ -60,26 +60,33 @@ cat("Total recuperado:", nrow(mi_descarga), "registros | Fecha de hoy:", format(
 # select(): elige columnas. head(): muestra las primeras 6 filas. |> pasa el resultado a la siguiente función.
 mi_descarga |> select(id, title, publication_year, type, language) |> head()
 # %% [md]
-# ## 2. Cómo se descarga de Scopus
+# ## 2. Descargar de Scopus
 #
-# Scopus pide permiso: una cuenta de tu institución o una clave personal. Hay dos caminos.
+# Scopus pide permiso: una clave personal (se saca gratis en [dev.elsevier.com](https://dev.elsevier.com) con una cuenta de tu institución) y, en general, estar en la red de tu institución. Hay dos caminos.
 #
-# **A · En la página** (scopus.com, desde la red de tu institución):
+# **A · En la página** (scopus.com):
 #
 # 1. *Advanced document search* y pega: `TITLE-ABS-KEY(("climate change" AND adaptation) AND (agriculture OR "food security" OR farmers) AND Mexico)`. `TITLE-ABS-KEY` busca en título, resumen y palabras clave.
 # 2. Selecciona todos los resultados y elige *Export* → *CSV*.
 # 3. Marca los campos que quieras (título, DOI, año, revista, tipo de documento, idioma, resumen) y descarga.
 #
-# **B · Por programa**, con el paquete **rscopus** y tu clave. La clave **nunca** se escribe en el cuaderno: `getPass()` la pide en un recuadro oculto. Si tienes clave, quita los `#` de la celda de abajo y ejecútala; si no, sáltala.
+# **B · Por programa**, con el paquete **rscopus**: es lo que hace la celda de abajo, con la cadena del taller en inglés. Al ejecutarla aparece un recuadro: pega ahí tu clave de Scopus y presiona Enter. Si no tienes clave, salta esta celda.
 #
-# Para seguir, todos usamos `scopus.csv`: es lo que dio Scopus el 7 de diciembre con el camino B.
+# **Qué deberías ver.** El total que tiene Scopus hoy (el 7 de diciembre de 2026 eran 184) y las primeras filas: identificador (`eid`), título, fecha y tipo de documento. Tarda unos segundos: Scopus entrega de 25 en 25.
+#
+# Para seguir, todos usamos `scopus.csv`: es lo que dio esta misma descarga el 7 de diciembre.
 # %%
-# install.packages(c("rscopus", "getPass")); library(rscopus)
-# set_api_key(): guarda tu clave para esta sesión. getPass(): la pide en un recuadro oculto.
-# set_api_key(getPass::getPass("Clave de Scopus: "))
-# scopus_search(): busca en Scopus. TITLE-ABS-KEY(): título, resumen y palabras clave; view = "STANDARD": campos básicos.
-# mi_scopus <- scopus_search(paste0("TITLE-ABS-KEY(", CADENA_EN, ")"), view = "STANDARD")
-# mi_scopus$total_results
+if (!requireNamespace("rscopus", quietly = TRUE)) install.packages("rscopus")
+library(rscopus)
+CLAVE_SCOPUS <- readline("Pega tu clave de Scopus y presiona Enter: ")
+# scopus_search(): busca en Scopus. TITLE-ABS-KEY(): título, resumen y palabras clave; view = "STANDARD": campos básicos;
+#   count = 25: cuántos registros por página; max_count = Inf: baja todas las páginas.
+mi_scopus <- scopus_search(paste0("TITLE-ABS-KEY(", CADENA_EN, ")"), api_key = CLAVE_SCOPUS,
+                           view = "STANDARD", count = 25, max_count = Inf, verbose = FALSE)
+cat("Total recuperado de Scopus:", mi_scopus$total_results, "registros | Fecha de hoy:", format(Sys.Date()), "\n")
+# gen_entries_to_df(): convierte la respuesta de Scopus en tabla. any_of(): toma esas columnas si existen.
+gen_entries_to_df(mi_scopus$entries)$df |>
+  select(any_of(c("eid", "dc:title", "prism:coverDate", "subtypeDescription"))) |> head()
 # %% [md]
 # ## 3. Abrir las copias congeladas y comparar
 #
@@ -215,6 +222,7 @@ count(oa_ampliada, idioma, sort = TRUE)
 # | Lo que pasa | Qué hacer |
 # |---|---|
 # | La descarga de OpenAlex falla: `HTTP 429`, `Rate limit exceeded` o un error raro que menciona `"email"` | OpenAlex rechazó la consulta por falta de clave o porque la clave es incorrecta. Vuelve a ejecutar la celda y pega tu clave completa en el recuadro, sin espacios. Revisa también que confirmaste el correo de OpenAlex. |
+# | Scopus: `Unauthorized (HTTP 401)` o `APIKEY_INVALID` | La clave de Scopus está mal pegada, o Scopus pide estar en la red de tu institución. Revisa la clave o salta la celda del paso 2: el resto funciona con `scopus.csv`. |
 # | `cannot open file 'scopus.csv'` | Sube el archivo al panel de archivos de Colab, con ese nombre exacto. |
 # | `could not find function` u `object not found` | No ejecutaste una celda anterior. Ejecuta desde arriba. |
 # | La celda habla de Python | Cambia el entorno de ejecución a R. |
