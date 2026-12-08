@@ -1,198 +1,291 @@
 id,veces,autor,n_autores,anio,titulo,doi
-W2024148482,26,Hallie C. Eakin,1,2005,"Institutional change, climate risk, and rural vulnerability: Cases from Central Mexico",https://doi.org/10.1016/j.worlddev.2005.06.005
-W2015116932,22,Götz Schroth,12,2009,"Towards a climate change adaptation strategy for coffee communities and ecosystems in the Sierra Madre de Chiapas, Mexico",https://doi.org/10.1007/s11027-009-9186-5
-W1901351386,18,Hallie C. Eakin,1,2000,Smallholder Maize Production and Climatic Risk: A Case Study from Mexico,https://doi.org/10.1023/a:1005628631627
-W2055729956,17,Carlos Gay,5,2006,"Potential Impacts of Climate Change on Agriculture: A Case of Study of Coffee Production in Veracruz, Mexico",https://doi.org/10.1007/s10584-006-9066-x
-W2086710305,16,David B. Lobell,3,2011,Climate Trends and Global Crop Production Since 1980,https://doi.org/10.1126/science.1204531
-W2110559753,16,Barry E. Smit,2,2006,"Adaptation, adaptive capacity and vulnerability",https://doi.org/10.1016/j.gloenvcha.2006.03.008
-W4233283252,16,William Neil Adger,1,2006,Vulnerability,https://doi.org/10.1016/j.gloenvcha.2006.02.006
+W2024148482,35,Hallie C. Eakin,1,2005,"Institutional change, climate risk, and rural vulnerability: Cases from Central Mexico",https://doi.org/10.1016/j.worlddev.2005.06.005
+W2015116932,23,Götz Schroth,12,2009,"Towards a climate change adaptation strategy for coffee communities and ecosystems in the Sierra Madre de Chiapas, Mexico",https://doi.org/10.1007/s11027-009-9186-5
+W4233283252,22,William Neil Adger,1,2006,Vulnerability,https://doi.org/10.1016/j.gloenvcha.2006.02.006
+W2055729956,20,Carlos Gay,5,2006,"Potential Impacts of Climate Change on Agriculture: A Case of Study of Coffee Production in Veracruz, Mexico",https://doi.org/10.1007/s10584-006-9066-x
+W2086710305,20,David B. Lobell,3,2011,Climate Trends and Global Crop Production Since 1980,https://doi.org/10.1126/science.1204531
+W1901351386,19,Hallie C. Eakin,1,2000,Smallholder Maize Production and Climatic Risk: A Case Study from Mexico,https://doi.org/10.1023/a:1005628631627
+W2110559753,19,Barry E. Smit,2,2006,"Adaptation, adaptive capacity and vulnerability",https://doi.org/10.1016/j.gloenvcha.2006.03.008
+W1967892660,17,Shuaizhang Feng,3,2010,"Linkages among climate change, crop yields and Mexico–US cross-border migration",https://doi.org/10.1073/pnas.1002632107
+W1992970788,17,Miguel Angel Altieri,2,2013,The adaptation and mitigation potential of traditional agriculture in a changing climate,https://doi.org/10.1007/s10584-013-0909-y
+W2114926945,17,John F. Morton,1,2007,The impact of climate change on smallholder and subsistence agriculture,https://doi.org/10.1073/pnas.0701855104
+W2157919008,16,Karen L. O’Brien,2,2000,Double exposure: assessing the impacts of climate change within the context of economic globalization,https://doi.org/10.1016/s0959-3780(00)00021-2
+W2245675991,16,Jacques Avelino,10,2015,"The coffee rust crises in Colombia and Central America (2008–2013): impacts, plausible causes and proposed solutions",https://doi.org/10.1007/s12571-015-0446-9
 W2011303397,15,Crawford S. Holling,1,1973,Resilience and Stability of Ecological Systems,https://doi.org/10.2307/jj.41003648.6
-W1992970788,14,Miguel Angel Altieri,2,2013,The adaptation and mitigation potential of traditional agriculture in a changing climate,https://doi.org/10.1007/s10584-013-0909-y
+W2034994370,15,Elinor Ostrom,1,2009,A General Framework for Analyzing Sustainability of Social-Ecological Systems,https://doi.org/10.1126/science.1172133
+W2101538287,15,Yoshihiro Matsuoka,6,2002,A single domestication for maize shown by multilocus microsatellite genotyping,https://doi.org/10.1073/pnas.052125199
+W2108974983,15,Cecilia Conde,3,2006,Climate change and climate variability impacts on rainfed agricultural activities and possible adaptation measures. A Mexican case study,
+W2127569725,15,Carl Folke,6,2010,"Resilience Thinking: Integrating Resilience, Adaptability and Transformability",https://doi.org/10.5751/es-03610-150420
+W592171121,15,Diana M. Liverman,1,1999,Vulnerability and Adaptation to Drought in Mexico,
+W1982473981,14,Catherine May Tucker,3,2009,"Perceptions of risk and adaptation: Coffee producers, market shocks, and extreme weather in Central America and Mexico",https://doi.org/10.1016/j.gloenvcha.2009.07.006
 W2011607584,14,Christian Bunn,4,2014,A bitter cup: climate change profile of global production of Arabica and Robusta coffee,https://doi.org/10.1007/s10584-014-1306-x
-W2127569725,14,Carl Folke,6,2010,"Resilience Thinking: Integrating Resilience, Adaptability and Transformability",https://doi.org/10.5751/es-03610-150420
-W2245675991,14,Jacques Avelino,10,2015,"The coffee rust crises in Colombia and Central America (2008–2013): impacts, plausible causes and proposed solutions",https://doi.org/10.1007/s12571-015-0446-9
+W2025939374,14,Kristin L. Mercer,3,2012,"Climate change and the transgenic adaptation strategy: Smallholder livelihoods, climate justice, and maize landraces in Mexico",https://doi.org/10.1016/j.gloenvcha.2012.01.003
+W2084530896,14,Carl Folke,1,2006,Resilience: The emergence of a perspective for social–ecological systems analyses,https://doi.org/10.1016/j.gloenvcha.2006.04.002
+W2274815048,14,Brian Walker,4,2004,"Resilience, Adaptability and Transformability in Social-ecological Systems",https://doi.org/10.5751/es-00650-090205
+W2791206412,14,Guillermo Nicolás Murray Tortarolo,3,2018,Food security and climate change: the case of rainfed maize production in Mexico,https://doi.org/10.1016/j.agrformet.2018.02.011
+W1588713494,13,Intergovernmental Panel on Climate Change (IPCC),1,2014,"Climate Change 2014 Impacts, Adaptation, and Vulnerability: Working Group II Contribution to the Fifth Assessment Report of the Intergovernmental Panel on Climate Change",https://doi.org/10.1017/cbo9781107415379
+W1994668345,13,Billie Lee Turner II,13,2003,A framework for vulnerability analysis in sustainability science,https://doi.org/10.1073/pnas.1231335100
 W2015613907,13,Oriana Ovalle,5,2015,Projected Shifts in Coffea arabica Suitability among Major Global Producing Regions Due to Climate Change,https://doi.org/10.1371/journal.pone.0124155
-W2034994370,13,Elinor Ostrom,1,2009,A General Framework for Analyzing Sustainability of Social-Ecological Systems,https://doi.org/10.1126/science.1172133
-W2114926945,13,John F. Morton,1,2007,The impact of climate change on smallholder and subsistence agriculture,https://doi.org/10.1073/pnas.0701855104
-W2274815048,13,Brian Walker,4,2004,"Resilience, Adaptability and Transformability in Social-ecological Systems",https://doi.org/10.5751/es-00650-090205
+W2077880182,13,Miguel Angel Altieri,4,2015,Agroecology and the design of climate change-resilient farming systems,https://doi.org/10.1007/s13593-015-0285-2
+W2112776483,13,Robert J. Hijmans,5,2005,Very high resolution interpolated climate surfaces for global land areas,https://doi.org/10.1002/joc.1276
+W2147778745,13,Stephen B. Brush,2,2007,A maize landscape: Ethnicity and agro-biodiversity in Chiapas Mexico,https://doi.org/10.1016/j.agee.2006.12.018
 W2885935432,13,Célia A. Harvey,7,2018,Climate change impacts and adaptation among smallholder farmers in Central America,https://doi.org/10.1186/s40066-018-0209-x
-W1588713494,12,Intergovernmental Panel on Climate Change (IPCC),1,2014,"Climate Change 2014 Impacts, Adaptation, and Vulnerability: Working Group II Contribution to the Fifth Assessment Report of the Intergovernmental Panel on Climate Change",https://doi.org/10.1017/cbo9781107415379
-W1967892660,12,Shuaizhang Feng,3,2010,"Linkages among climate change, crop yields and Mexico–US cross-border migration",https://doi.org/10.1073/pnas.1002632107
-W1982473981,12,Catherine May Tucker,3,2009,"Perceptions of risk and adaptation: Coffee producers, market shocks, and extreme weather in Central America and Mexico",https://doi.org/10.1016/j.gloenvcha.2009.07.006
-W2077880182,12,Miguel Angel Altieri,4,2015,Agroecology and the design of climate change-resilient farming systems,https://doi.org/10.1007/s13593-015-0285-2
-W2084530896,12,Carl Folke,1,2006,Resilience: The emergence of a perspective for social–ecological systems analyses,https://doi.org/10.1016/j.gloenvcha.2006.04.002
-W2108974983,12,Cecilia Conde,3,2006,Climate change and climate variability impacts on rainfed agricultural activities and possible adaptation measures. A Mexican case study,
+W2078085096,12,Diana M. Liverman,1,1990,"Drought Impacts in Mexico: Climate, Agriculture, Technology, and Land Tenure in Sonora and Puebla",https://doi.org/10.1111/j.1467-8306.1990.tb00003.x
+W2107863485,12,Kristin L. Mercer,2,2010,Evolutionary response of landraces to climate change in centers of crop diversity,https://doi.org/10.1111/j.1752-4571.2010.00137.x
+W2108982530,12,José Ariel Ruíz Corral,7,2008,Climatic Adaptation and Ecological Descriptors of 42 Mexican Maize Races,https://doi.org/10.2135/cropsci2007.09.0518
+W2109368386,12,Jon Hellin,3,2014,Maize Landraces and Adaptation to Climate Change in Mexico,https://doi.org/10.1080/15427528.2014.921800
+W2139416101,12,Steven J. Phillips,3,2005,Maximum entropy modeling of species geographic distributions,https://doi.org/10.1016/j.ecolmodel.2005.03.026
+W2147548563,12,Alejandro Ismael Monterroso-Rivas,4,2011,Assessing current and potential rainfed maize suitability under climate change scenarios in México,
+W2161994757,12,Wolfram Schlenker,2,2009,Nonlinear temperature effects indicate severe damages to U.S. crop yields under climate change,https://doi.org/10.1073/pnas.0906865106
 W2614464134,12,Stephen E. Fick,2,2017,WorldClim 2: new 1‐km spatial resolution climate surfaces for global land areas,https://doi.org/10.1002/joc.5086
+W2792613337,12,Camila I. Donatti,5,2018,Vulnerability of smallholder farmers to climate change in Central America and Mexico: current knowledge and research gaps,https://doi.org/10.1080/17565529.2018.1442796
+W2981220634,12,Carolina Ureta,6,2019,Maize yield in Mexico under climate change,https://doi.org/10.1016/j.agsy.2019.102697
 W1985510934,11,M.R. Bellon,3,2011,Assessing the vulnerability of traditional maize seed systems in Mexico to climate change,https://doi.org/10.1073/pnas.1103373108
-W2025939374,11,Kristin L. Mercer,3,2012,"Climate change and the transgenic adaptation strategy: Smallholder livelihoods, climate justice, and maize landraces in Mexico",https://doi.org/10.1016/j.gloenvcha.2012.01.003
-W2101538287,11,Yoshihiro Matsuoka,6,2002,A single domestication for maize shown by multilocus microsatellite genotyping,https://doi.org/10.1073/pnas.052125199
-W2109368386,11,Jon Hellin,3,2014,Maize Landraces and Adaptation to Climate Change in Mexico,https://doi.org/10.1080/15427528.2014.921800
-W2147548563,11,Alejandro Ismael Monterroso-Rivas,4,2011,Assessing current and potential rainfed maize suitability under climate change scenarios in México,
-W2147778745,11,Stephen B. Brush,2,2007,A maize landscape: Ethnicity and agro-biodiversity in Chiapas Mexico,https://doi.org/10.1016/j.agee.2006.12.018
-W2161994757,11,Wolfram Schlenker,2,2009,Nonlinear temperature effects indicate severe damages to U.S. crop yields under climate change,https://doi.org/10.1073/pnas.0906865106
+W1994665371,11,Kirsten Albrechtsen de Appendini,2,1994,"Agricultural policy, climate change and food security in Mexico",https://doi.org/10.1016/0306-9192(94)90067-1
+W2047537140,11,Patricia Moguel,2,1999,Biodiversity Conservation in Traditional Coffee Systems of Mexico,https://doi.org/10.1046/j.1523-1739.1999.97153.x
+W2057619229,11,Fiorenza Micheli,7,2012,Evidence That Marine Reserves Enhance Resilience to Climatic Impacts,https://doi.org/10.1371/journal.pone.0040832
+W2070688185,11,Laura Elena Ruiz Meza,1,2014,"Adaptive capacity of small-scale coffee farmers to climate change impacts in the Soconusco region of Chiapas, Mexico",https://doi.org/10.1080/17565529.2014.900472
+W2134349591,11,Bonnie J. McCay,7,2013,"Cooperatives, concessions, and co-management on the Pacific coast of Mexico",https://doi.org/10.1016/j.marpol.2013.08.001
+W2168872380,11,Donald Robert Nelson,3,2007,Adaptation to Environmental Change: Contributions of a Resilience Framework,https://doi.org/10.1146/annurev.energy.32.051807.090348
 W2534929505,11,Peter Läderach,6,2016,Climate change adaptation of coffee production in space and time,https://doi.org/10.1007/s10584-016-1788-9
-W2791206412,11,Guillermo Nicolás Murray Tortarolo,3,2018,Food security and climate change: the case of rainfed maize production in Mexico,https://doi.org/10.1016/j.agrformet.2018.02.011
-W2792613337,11,Camila I. Donatti,5,2018,Vulnerability of smallholder farmers to climate change in Central America and Mexico: current knowledge and research gaps,https://doi.org/10.1080/17565529.2018.1442796
-W1994668345,10,Billie Lee Turner II,13,2003,A framework for vulnerability analysis in sustainability science,https://doi.org/10.1073/pnas.1231335100
-W2047537140,10,Patricia Moguel,2,1999,Biodiversity Conservation in Traditional Coffee Systems of Mexico,https://doi.org/10.1046/j.1523-1739.1999.97153.x
-W2070688185,10,Laura Elena Ruiz Meza,1,2014,"Adaptive capacity of small-scale coffee farmers to climate change impacts in the Soconusco region of Chiapas, Mexico",https://doi.org/10.1080/17565529.2014.900472
-W2107863485,10,Kristin L. Mercer,2,2010,Evolutionary response of landraces to climate change in centers of crop diversity,https://doi.org/10.1111/j.1752-4571.2010.00137.x
-W2108982530,10,José Ariel Ruíz Corral,7,2008,Climatic Adaptation and Ecological Descriptors of 42 Mexican Maize Races,https://doi.org/10.2135/cropsci2007.09.0518
+W2556450811,11,Katrina Jessoe,3,2017,Climate Change and Labour Allocation in Rural Mexico: Evidence from Annual Fluctuations in Weather,https://doi.org/10.1111/ecoj.12448
+W1509987837,10,Kirsten Albrechtsen de Appendini,1,2013,Reconstructing the Maize Market in Rural M exico,https://doi.org/10.1111/joac.12013
+W1645106769,10,Sofía Márdero,9,2015,Smallholders’ adaptations to droughts and climatic variability in southeastern Mexico,https://doi.org/10.1080/17477891.2015.1058741
+W1974150937,10,María Silvia Sánchez-Cortés,2,2010,"Indigenous perception of changes in climate variability and its relationship with agriculture in a Zoque community of Chiapas, Mexico",https://doi.org/10.1007/s10584-010-9972-9
+W2004113883,10,William Neil Adger,9,2008,Are there social limits to adaptation to climate change?,https://doi.org/10.1007/s10584-008-9520-z
+W2012965044,10,Elisa Frank,3,2010,"Social identity, perception and motivation in adaptation to climate risk in the coffee sector of Chiapas, Mexico",https://doi.org/10.1016/j.gloenvcha.2010.11.001
+W2044894626,10,Cecilia Conde,8,1997,Vulnerability of rainfed maize crops in Mexico to climate change,https://doi.org/10.3354/cr009017
+W2059087733,10,William Neil Adger,3,2005,Successful adaptation to climate change across scales,https://doi.org/10.1016/j.gloenvcha.2004.12.005
+W2083919264,10,Stephen R. Carpenter,4,2001,From Metaphor to Measurement: Resilience of What to What?,https://doi.org/10.1007/s10021-001-0045-9
+W2095724846,10,Alejandro Ismael Monterroso-Rivas,5,2012,Two methods to assess vulnerability to climate change in the Mexican agricultural sector,https://doi.org/10.1007/s11027-012-9442-y
+W2105444859,10,Paul Rogé,4,2014,"Farmer Strategies for Dealing with Climatic Variability: A Case Study from the Mixteca Alta Region of Oaxaca, Mexico",https://doi.org/10.1080/21683565.2014.900842
+W2126953050,10,Hallie C. Eakin,3,2014,Differentiating capacities as a means to sustainable climate change adaptation,https://doi.org/10.1016/j.gloenvcha.2014.04.013
+W2134018363,10,Carolina Ureta,4,2011,Projecting the effects of climate change on the distribution of maize races and their wild relatives in Mexico,https://doi.org/10.1111/j.1365-2486.2011.02607.x
+W2147628166,10,Hugo Perales,3,2005,"Maize diversity and ethnolinguistic diversity in Chiapas, Mexico",https://doi.org/10.1073/pnas.0408701102
+W2148500142,10,María Baca,5,2014,An Integrated Framework for Assessing Vulnerability to Climate Change and Developing Adaptation Strategies for Coffee Growing Families in Mesoamerica,https://doi.org/10.1371/journal.pone.0088463
 W2536198335,10,Alejandro López‐Feldman,2,2016,Cambio climático y agricultura: una revisión de la literatura con énfasis en América Latina,https://doi.org/10.20430/ete.v83i332.231
-W2981220634,10,Carolina Ureta,6,2019,Maize yield in Mexico under climate change,https://doi.org/10.1016/j.agsy.2019.102697
-W2004113883,9,William Neil Adger,9,2008,Are there social limits to adaptation to climate change?,https://doi.org/10.1007/s10584-008-9520-z
-W2012965044,9,Elisa Frank,3,2010,"Social identity, perception and motivation in adaptation to climate risk in the coffee sector of Chiapas, Mexico",https://doi.org/10.1016/j.gloenvcha.2010.11.001
+W2003004462,9,Mark S. Howden,6,2007,Adapting agriculture to climate change,https://doi.org/10.1073/pnas.0701890104
+W2006647242,9,Torsten Grothmann,2,2005,Adaptive capacity and human cognition: The process of individual adaptation to climate change,https://doi.org/10.1016/j.gloenvcha.2005.01.002
+W2009057626,9,Gary Yohe,2,2002,Indicators for social and economic coping capacity—moving toward a working definition of adaptive capacity,https://doi.org/10.1016/s0959-3780(01)00026-7
+W2018764772,9,Pranab Kumar Sen,1,1968,Estimates of the Regression Coefficient Based on Kendall's Tau,https://doi.org/10.1080/01621459.1968.10480934
 W2025956066,9,William Neil Adger,5,2012,Cultural dimensions of climate change impacts and adaptation,https://doi.org/10.1038/nclimate1666
 W2054653365,9,Richard H. Moss,19,2010,The next generation of scenarios for climate change research and assessment,https://doi.org/10.1038/nature08823
-W2057619229,9,Fiorenza Micheli,7,2012,Evidence That Marine Reserves Enhance Resilience to Climatic Impacts,https://doi.org/10.1371/journal.pone.0040832
+W2066122301,9,David B. Lobell,6,2008,Prioritizing Climate Change Adaptation Needs for Food Security in 2030,https://doi.org/10.2307/jj.41379828.29
+W2068665163,9,J. J. Sánchez G.,3,2000,Isozymatic and Morphological Diversity in the Races of Maize of Mexico,https://doi.org/10.1007/bf02866599
 W2080902188,9,Till B. Below,7,2011,Can farmers’ adaptation to climate change be explained by socio-economic household-level variables?,https://doi.org/10.1016/j.gloenvcha.2011.11.012
-W2083919264,9,Stephen R. Carpenter,4,2001,From Metaphor to Measurement: Resilience of What to What?,https://doi.org/10.1007/s10021-001-0045-9
-W2134349591,9,Bonnie J. McCay,7,2013,"Cooperatives, concessions, and co-management on the Pacific coast of Mexico",https://doi.org/10.1016/j.marpol.2013.08.001
-W2147628166,9,Hugo Perales,3,2005,"Maize diversity and ethnolinguistic diversity in Chiapas, Mexico",https://doi.org/10.1073/pnas.0408701102
-W2148500142,9,María Baca,5,2014,An Integrated Framework for Assessing Vulnerability to Climate Change and Developing Adaptation Strategies for Coffee Growing Families in Mesoamerica,https://doi.org/10.1371/journal.pone.0088463
+W2086671034,9,Hugo Perales,2,2014,Mapping the Diversity of Maize Races in Mexico,https://doi.org/10.1371/journal.pone.0114657
+W2097621918,9,Edward H. Allison,11,2009,Vulnerability of national economies to the impacts of climate change on fisheries,https://doi.org/10.1111/j.1467-2979.2008.00310.x
+W2133477838,9,P. Mick Kelly,2,2000,Theory and Practice in Assessing Vulnerability to Climate Change andFacilitating Adaptation,https://doi.org/10.1023/a:1005627828199
+W2141147568,9,Stephanie Buechler,1,2009,"Gender, water, and climate change in Sonora, Mexico: implications for policies and programmes on agricultural income-generation",https://doi.org/10.1080/13552070802696912
 W2149110777,9,Salvador  Emilio Lluch-Cota,7,2010,Changing climate in the Gulf of California,https://doi.org/10.1016/j.pocean.2010.09.007
-W2556450811,9,Katrina Jessoe,3,2017,Climate Change and Labour Allocation in Rural Mexico: Evidence from Annual Fluctuations in Weather,https://doi.org/10.1111/ecoj.12448
-W592171121,9,Diana M. Liverman,1,1999,Vulnerability and Adaptation to Drought in Mexico,
+W2155202598,9,Karen L. O’Brien,11,2004,Mapping vulnerability to multiple stressors: climate change and globalization in India,https://doi.org/10.1016/j.gloenvcha.2004.01.001
+W2173969515,9,Hugo Perales,3,2003,Landraces of Maize in Central Mexico: An Altitudinal Transect,https://doi.org/10.1663/0013-0001(2003)057[0007:lomicm]2.0.co;2
+W2347079910,9,Ivette Perfecto,4,1996,Shade Coffee: A Disappearing Refuge for Biodiversity,https://doi.org/10.2307/1312989
 W75231382,9,Stefano Schiavon,2,2007,Climate Change 2007: The Physical Science Basis.,
-W1645106769,8,Sofía Márdero,9,2015,Smallholders’ adaptations to droughts and climatic variability in southeastern Mexico,https://doi.org/10.1080/17477891.2015.1058741
-W1974150937,8,María Silvia Sánchez-Cortés,2,2010,"Indigenous perception of changes in climate variability and its relationship with agriculture in a Zoque community of Chiapas, Mexico",https://doi.org/10.1007/s10584-010-9972-9
+W1594419845,8,José Ariel Ruíz Corral,10,2011,CAMBIO CLIMÁTICO Y SUS IMPLICACIONES EN CINCO ZONAS PRODUCTORAS DE MAÍZ EN MÉXICO,
+W1985277860,8,Alain de Janvry,2,2001,Income Strategies Among Rural Households in Mexico: The Role of Off-farm Activities,https://doi.org/10.1016/s0305-750x(00)00113-3
+W1985683925,8,Sergio O. Saldaña‐Zorrilla,1,2008,Stakeholders’ views in reducing rural vulnerability to natural disasters in Southern Mexico: Hazard exposure and coping and adaptive capacity,https://doi.org/10.1016/j.gloenvcha.2008.09.004
+W1999469713,8,Hem Nalini Morzaria‐Luna,3,2013,"Social indicators of vulnerability for fishing communities in the Northern Gulf of California, Mexico: Implications for climate change",https://doi.org/10.1016/j.marpol.2013.10.013
 W2008157089,8,Nick Brooks,3,2005,The determinants of vulnerability and adaptive capacity at the national level and the implications for adaptation,https://doi.org/10.1016/j.gloenvcha.2004.12.006
 W2035849896,8,Robert O. Mendelsohn,3,2009,A Ricardian analysis of Mexican farms,https://doi.org/10.1017/s1355770x09990143
-W2044894626,8,Cecilia Conde,8,1997,Vulnerability of rainfed maize crops in Mexico to climate change,https://doi.org/10.3354/cr009017
-W2066122301,8,David B. Lobell,6,2008,Prioritizing Climate Change Adaptation Needs for Food Security in 2030,https://doi.org/10.2307/jj.41379828.29
-W2086671034,8,Hugo Perales,2,2014,Mapping the Diversity of Maize Races in Mexico,https://doi.org/10.1371/journal.pone.0114657
-W2095724846,8,Alejandro Ismael Monterroso-Rivas,5,2012,Two methods to assess vulnerability to climate change in the Mexican agricultural sector,https://doi.org/10.1007/s11027-012-9442-y
-W2097621918,8,Edward H. Allison,11,2009,Vulnerability of national economies to the impacts of climate change on fisheries,https://doi.org/10.1111/j.1467-2979.2008.00310.x
-W2105444859,8,Paul Rogé,4,2014,"Farmer Strategies for Dealing with Climatic Variability: A Case Study from the Mixteca Alta Region of Oaxaca, Mexico",https://doi.org/10.1080/21683565.2014.900842
+W2047027424,8,David A Hodell,3,1995,Possible role of climate in the collapse of Classic Maya civilization,https://doi.org/10.1038/375391a0
+W2058637055,8,Kristin L. Mercer,3,2008,Asymmetrical local adaptation of maize landraces along an altitudinal gradient,https://doi.org/10.1111/j.1752-4571.2008.00038.x
+W2059307109,8,Ronald B. Nigh,2,2013,The Maya milpa: fire and the legacy of living soil,https://doi.org/10.1890/120344
+W2065274856,8,Miguel Angel Altieri,2,2011,"The agroecological revolution in Latin America: rescuing nature, ensuring food sovereignty and empowering peasants",https://doi.org/10.1080/03066150.2011.582947
+W2083266640,8,Lori Mae Hunter,3,2013,Rainfall Patterns and U.S. Migration from Rural Mexico,https://doi.org/10.1111/imre.12051
 W2106595386,8,Edward A. Ellis,2,2008,Is community-based forest management more effective than protected areas?,https://doi.org/10.1016/j.foreco.2008.07.036
-W2112776483,8,Robert J. Hijmans,5,2005,Very high resolution interpolated climate surfaces for global land areas,https://doi.org/10.1002/joc.1276
 W2118921617,8,Cynthia E. Rosenzweig,17,2013,Assessing agricultural risks of climate change in the 21st century in a global gridded crop model intercomparison,https://doi.org/10.1073/pnas.1222463110
-W2134018363,8,Carolina Ureta,4,2011,Projecting the effects of climate change on the distribution of maize races and their wild relatives in Mexico,https://doi.org/10.1111/j.1365-2486.2011.02607.x
-W2139416101,8,Steven J. Phillips,3,2005,Maximum entropy modeling of species geographic distributions,https://doi.org/10.1016/j.ecolmodel.2005.03.026
-W2157919008,8,Karen L. O’Brien,2,2000,Double exposure: assessing the impacts of climate change within the context of economic globalization,https://doi.org/10.1016/s0959-3780(00)00021-2
-W2347079910,8,Ivette Perfecto,4,1996,Shade Coffee: A Disappearing Refuge for Biodiversity,https://doi.org/10.2307/1312989
+W2130917423,8,Yves Vigouroux,6,2008,Population structure and genetic diversity of New World maize races assessed by DNA microsatellites,https://doi.org/10.3732/ajb.0800097
+W2132854100,8,Roy Boyd,2,2009,Extreme climate events and adaptation: an exploratory analysis of drought in Mexico,https://doi.org/10.1017/s1355770x08004956
+W2145793896,8,Bruce F. Benz,1,2001,"Archaeological evidence of teosinte domestication from Guilá Naquitz, Oaxaca",https://doi.org/10.1073/pnas.98.4.2104
+W2151408602,8,Ole Mertz,4,2008,Farmers’ Perceptions of Climate Change and Agricultural Adaptation Strategies in Rural Sahel,https://doi.org/10.1007/s00267-008-9197-0
+W2158883105,8,Jim W. Jones,10,2002,The DSSAT cropping system model,https://doi.org/10.1016/s1161-0301(02)00107-7
+W2318680928,8,Henry B. Mann,1,1945,Nonparametric Tests Against Trend,https://doi.org/10.2307/1907187
 W2765704304,8,Sandra Llovizna González Martínez,6,2017,"EL FENÓMENO DE CAMBIO CLIMÁTICO EN LA PERCEPCIÓN DE LA COMUNIDAD INDÍGENA PURÉPECHA DEL MUNICIPIO DE CHILCHOTA, MICHOACÁN, MÉXICO",https://doi.org/10.20937/rica.2017.33.04.08
+W2981278767,8,Enriqueta García,1,2004,Modificaciones al Sistema de Clasificación Climática de Köppen,
 W4382362038,8,Intergovernmental Panel on Climate Change,1,2023,"Climate Change 2022 – Impacts, Adaptation and Vulnerability: Working Group II Contribution to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change",https://doi.org/10.1017/9781009325844
-W1509987837,7,Kirsten Albrechtsen de Appendini,1,2013,Reconstructing the Maize Market in Rural M exico,https://doi.org/10.1111/joac.12013
 W1568871258,7,Waldo Ojeda Bustamante,4,2011,IMPACTO DEL CAMBIO CLIMÁTICO EN EL DESARROLLO Y REQUERIMIENTOS HÍDRICOS DE LOS CULTIVOS,
 W1997952470,7,Thomas W. Hertel,3,2010,The poverty implications of climate-induced crop yield changes by 2030,https://doi.org/10.1016/j.gloenvcha.2010.07.001
-W1999469713,7,Hem Nalini Morzaria‐Luna,3,2013,"Social indicators of vulnerability for fishing communities in the Northern Gulf of California, Mexico: Implications for climate change",https://doi.org/10.1016/j.marpol.2013.10.013
-W2003004462,7,Mark S. Howden,6,2007,Adapting agriculture to climate change,https://doi.org/10.1073/pnas.0701890104
-W2006647242,7,Torsten Grothmann,2,2005,Adaptive capacity and human cognition: The process of individual adaptation to climate change,https://doi.org/10.1016/j.gloenvcha.2005.01.002
-W2009057626,7,Gary Yohe,2,2002,Indicators for social and economic coping capacity—moving toward a working definition of adaptive capacity,https://doi.org/10.1016/s0959-3780(01)00026-7
 W2031502588,7,Cuauhtémoc Sáenz‐Romero,7,2009,"Spline models of contemporary, 2030, 2060 and 2090 climates for Mexico and their use in understanding climate-change impacts on the vegetation",https://doi.org/10.1007/s10584-009-9753-5
 W2057045198,7,Cynthia E. Rosenzweig,2,1994,Potential impact of climate change on world food supply,https://doi.org/10.1038/367133a0
-W2059307109,7,Ronald B. Nigh,2,2013,The Maya milpa: fire and the legacy of living soil,https://doi.org/10.1890/120344
-W2065274856,7,Miguel Angel Altieri,2,2011,"The agroecological revolution in Latin America: rescuing nature, ensuring food sovereignty and empowering peasants",https://doi.org/10.1080/03066150.2011.582947
-W2078085096,7,Diana M. Liverman,1,1990,"Drought Impacts in Mexico: Climate, Agriculture, Technology, and Land Tenure in Sonora and Puebla",https://doi.org/10.1111/j.1467-8306.1990.tb00003.x
-W2126953050,7,Hallie C. Eakin,3,2014,Differentiating capacities as a means to sustainable climate change adaptation,https://doi.org/10.1016/j.gloenvcha.2014.04.013
+W2060994407,7,Marcela Vásquez‐León,3,2003,A comparative assessment of climate vulnerability: agriculture and ranching on both sides of the US–Mexico border,https://doi.org/10.1016/s0959-3780(03)00034-7
+W2063036539,7,Howard Alan Eagles,2,1994,"Highland Maize from Central Mexico—Its Origin, Characteristics, and Use in Breeding Programs",https://doi.org/10.2135/cropsci1994.0011183x003400010002x
+W2073621043,7,Jason Hilleary Curtis,3,1996,"Climate Variability on the Yucatan Peninsula (Mexico) during the Past 3500 Years, and Implications for Maya Cultural Evolution",https://doi.org/10.1006/qres.1996.0042
+W2083370783,7,David W. Stahle,9,2009,Early 21st‐Century Drought in Mexico,https://doi.org/10.1029/2009eo110001
+W2093161441,7,Birgit Inge Schmook,5,2013,"Persistence of Swidden Cultivation in the Face of Globalization: A Case Study from Communities in Calakmul, Mexico",https://doi.org/10.1007/s10745-012-9557-5
+W2111590474,7,Hallie C. Eakin,3,2006,"Responding to the coffee crisis: a pilot study of farmers’ adaptations in Mexico, Guatemala and Honduras",https://doi.org/10.1111/j.1475-4959.2006.00195.x
+W2114842573,7,Gaël Pressoir,2,2003,Population structure and strong divergent selection shape phenotypic diversification in maize landraces,https://doi.org/10.1038/sj.hdy.6800388
+W2125740993,7,Peter G Jones,2,2003,The potential impacts of climate change on maize production in Africa and Latin America in 2055,https://doi.org/10.1016/s0959-3780(02)00090-0
+W2127422494,7,Brenda B. Lin,1,2011,Resilience in Agriculture through Crop Diversification: Adaptive Management for Environmental Change,https://doi.org/10.1525/bio.2011.61.3.4
 W2130091784,7,Paul C. D. Milly,7,2008,Stationarity Is Dead: Whither Water Management?,https://doi.org/10.1126/science.1151915
-W2132854100,7,Roy Boyd,2,2009,Extreme climate events and adaptation: an exploratory analysis of drought in Mexico,https://doi.org/10.1017/s1355770x08004956
-W2133477838,7,P. Mick Kelly,2,2000,Theory and Practice in Assessing Vulnerability to Climate Change andFacilitating Adaptation,https://doi.org/10.1023/a:1005627828199
-W2141147568,7,Stephanie Buechler,1,2009,"Gender, water, and climate change in Sonora, Mexico: implications for policies and programmes on agricultural income-generation",https://doi.org/10.1080/13552070802696912
+W2144705337,7,Shalene Jha,6,2014,Shade Coffee: Update on a Disappearing Refuge for Biodiversity,https://doi.org/10.1093/biosci/biu038
+W2148952412,7,Stacy M. Philpott,4,2008,A multi-scale assessment of hurricane impacts on agricultural landscapes based on land use and topographic features,https://doi.org/10.1016/j.agee.2008.04.016
+W2153640166,7,William Neil Adger,1,2003,"Social Capital, Collective Action, and Adaptation to Climate Change",https://doi.org/10.1111/j.1944-8287.2003.tb00220.x
 W2160883209,7,William Neil Adger,5,2003,Adaptation to climate change in the developing world,https://doi.org/10.1191/1464993403ps060oa
+W2469199720,7,Letícia Cavole,12,2016,"Biological Impacts of the 2013–2015 Warm-Water Anomaly in the Northeast Pacific: Winners, Losers, and the Future",https://doi.org/10.5670/oceanog.2016.32
+W2565043832,7,Lee Hannah,14,2016,Regional modeling of climate change impacts on smallholder agriculture and ecosystems in Central America,https://doi.org/10.1007/s10584-016-1867-y
 W2582384998,7,Christopher M. Bacon,4,2017,"Vulnerability to Cumulative Hazards: Coping with the Coffee Leaf Rust Outbreak, Drought, and Food Insecurity in Nicaragua",https://doi.org/10.1016/j.worlddev.2016.12.025
 W2766507472,7,Antony Challenger,2,1998,"Utilización y conservación de los ecosistemas terrestres de México : pasado, presente y futuro",
+W2781567654,7,Denise L. Breitburg,22,2018,Declining oxygen in the global ocean and coastal waters,https://doi.org/10.1126/science.aam7240
+W2786828167,7,Joshua E. Cinner,12,2018,Building adaptive capacity to climate change in tropical coastal communities,https://doi.org/10.1038/s41558-017-0065-x
+W2790438623,7,Alejandro Ismael Monterroso-Rivas,6,2018,Multi-temporal assessment of vulnerability to climate change: insights from the agricultural sector in Mexico,https://doi.org/10.1007/s10584-018-2157-7
 W2888919909,7,M.R. Bellon,8,2018,Evolutionary and food supply implications of ongoing maize domestication by Mexican campesinos,https://doi.org/10.1098/rspb.2018.1049
+W2891648687,7,Ixchel M. Hernández-Ochoa,11,2018,Climate change impact on Mexico wheat production,https://doi.org/10.1016/j.agrformet.2018.09.008
+W2901928654,7,David Ortega-Gaucín,3,2018,Drought Vulnerability Indices in Mexico,https://doi.org/10.3390/w10111671
+W2963017228,7,Nur Arafeh‐Dalmau,6,2019,Extreme Marine Heatwaves Alter Kelp Forest Community Near Its Equatorward Distribution Limit,https://doi.org/10.3389/fmars.2019.00499
+W38466429,7,M.R. Bellon,2,1994,"Keepers of maize in Chiapas, Mexico",https://doi.org/10.1007/bf02908218
 W4220856577,7,José Luis Jaramillo Villanueva,4,2022,"Percepción y adaptación de productores de café al cambio climático en Puebla y Oaxaca, México",https://doi.org/10.19136/era.a9n1.3170
-W1594419845,6,José Ariel Ruíz Corral,10,2011,CAMBIO CLIMÁTICO Y SUS IMPLICACIONES EN CINCO ZONAS PRODUCTORAS DE MAÍZ EN MÉXICO,
+W4233654598,7,Elinor Ostrom,1,1990,Governing the Commons: The Evolution of Institutions for Collective Action,https://doi.org/10.1017/cbo9780511807763
+W4306670626,7,Francisco Estrada,4,2022,Impacts and economic costs of climate change on Mexican agriculture,https://doi.org/10.1007/s10113-022-01986-0
+W1182682356,6,Jerry Lee Hatfield,2,2015,Temperature extremes: Effect on plant growth and development,https://doi.org/10.1016/j.wace.2015.08.001
+W1543889784,6,Robert Chambers,2,1991,Sustainable rural livelihoods: Practical concepts for the 21st century,
+W1566825895,6,Suzanne L. Reinman,1,2012,Intergovernmental Panel on Climate Change (IPCC),https://doi.org/10.1108/09504121211205250
+W1830252698,6,Hallie C. Eakin,4,2014,Selling Maize in Mexico: The Persistence of Peasant Farming in an Era of Global Markets,https://doi.org/10.1111/dech.12074
+W1964386488,6,Donald A. Wilhite,2,1985,Understanding: the Drought Phenomenon: The Role of Definitions,https://doi.org/10.1080/02508068508686328
+W1965242861,6,Alejandro Ismael Monterroso-Rivas,2,2013,Exposure to climate and climate change in Mexico,https://doi.org/10.1080/19475705.2013.847867
 W1969388193,6,Nathan L. Engle,1,2011,Adaptive capacity and its assessment,https://doi.org/10.1016/j.gloenvcha.2011.01.019
-W1985683925,6,Sergio O. Saldaña‐Zorrilla,1,2008,Stakeholders’ views in reducing rural vulnerability to natural disasters in Southern Mexico: Hazard exposure and coping and adaptive capacity,https://doi.org/10.1016/j.gloenvcha.2008.09.004
-W1994665371,6,Kirsten Albrechtsen de Appendini,2,1994,"Agricultural policy, climate change and food security in Mexico",https://doi.org/10.1016/0306-9192(94)90067-1
-W2047027424,6,David A Hodell,3,1995,Possible role of climate in the collapse of Classic Maya civilization,https://doi.org/10.1038/375391a0
-W2058637055,6,Kristin L. Mercer,3,2008,Asymmetrical local adaptation of maize landraces along an altitudinal gradient,https://doi.org/10.1111/j.1752-4571.2008.00038.x
-W2059087733,6,William Neil Adger,3,2005,Successful adaptation to climate change across scales,https://doi.org/10.1016/j.gloenvcha.2004.12.005
-W2068665163,6,J. J. Sánchez G.,3,2000,Isozymatic and Morphological Diversity in the Races of Maize of Mexico,https://doi.org/10.1007/bf02866599
-W2083370783,6,David W. Stahle,9,2009,Early 21st‐Century Drought in Mexico,https://doi.org/10.1029/2009eo110001
+W1986374729,6,Minerva Campos Sánchez,3,2014,Adaptation strategies to climatic variability: A case study of small-scale farmers in rural Mexico,https://doi.org/10.1016/j.landusepol.2013.12.017
+W1991680114,6,Raphael Nawrotzki,3,2012,Do Rainfall Deficits Predict U.S.-Bound Migration from Rural Mexico? Evidence from the Mexican Census,https://doi.org/10.1007/s11113-012-9251-8
+W2012675066,6,Marie‐Christine Renard,1,2010,The Mexican Coffee Crisis,https://doi.org/10.1177/0094582x09356956
+W2027639371,6,Emmanuel Skoufias,2,2012,The impacts of climate variability on household welfare in rural Mexico,https://doi.org/10.1007/s11111-012-0167-3
+W2048725939,6,Xavier Basurto,5,2013,Cooperative and Noncooperative Strategies for Small-scale Fisheries' Self-governance in the Globalization Era: Implications for Conservation,https://doi.org/10.5751/es-05673-180438
+W2055530552,6,Hallie C. Eakin,2,2005,Adaptation and the state: Latin America and the challenge of capacity-building under globalization,https://doi.org/10.1016/j.gloenvcha.2005.10.004
+W2064675148,6,Aaron P. Davis,4,2012,The Impact of Climate Change on Indigenous Arabica Coffee (Coffea arabica): Predicting Future Trends and Identifying Priorities,https://doi.org/10.1371/journal.pone.0047981
+W2069466983,6,Andrew Juan Challinor,6,2014,A meta-analysis of crop yield under climate change and adaptation,https://doi.org/10.1038/nclimate2153
+W2072791103,6,Marcus Taylor,1,2013,"Climate change, relational vulnerability and human security: rethinking sustainable adaptation in agrarian environments",https://doi.org/10.1080/17565529.2013.830954
+W2090314934,6,Gerald H. Haug,6,2003,Climate and the Collapse of Maya Civilization,https://doi.org/10.1126/science.1080444
+W2090617416,6,Hallie C. Eakin,2,2008,Linking local vulnerability to system sustainability in a resilience framework: two cases from Latin America,https://doi.org/10.1007/s10584-008-9514-x
+W2091355719,6,Dolores R. Piperno,5,2009,"Starch grain and phytolith evidence for early ninth millennium B.P. maize from the Central Balsas River Valley, Mexico",https://doi.org/10.1073/pnas.0812525106
+W2093274316,6,Miguel Angel Altieri,1,2002,Agroecology: the science of natural resource management for poor farmers in marginal environments,https://doi.org/10.1016/s0167-8809(02)00085-3
 W2096522898,6,William Neil Adger,1,2000,Social and ecological resilience: are they related?,https://doi.org/10.1191/030913200701540465
+W2097428353,6,Günther Fischer,4,2005,"Socio-economic and climate change impacts on agriculture: an integrated assessment, 1990–2080",https://doi.org/10.1098/rstb.2005.1744
+W2102175042,6,Kaivan Munshi,1,2003,Networks in the Modern Economy: Mexican Migrants in the U. S. Labor Market,https://doi.org/10.1162/003355303321675455
+W2106296184,6,William Neil Adger,2,1999,Social Vulnerability to Climate Change and the Architecture of Entitlements,https://doi.org/10.1023/a:1009601904210
+W2106516550,6,Sofía Márdero,7,2012,Sequías en el sur de la península de Yucatán: análisis de la variabilidad anual y estacional de la precipitación,https://doi.org/10.14350/rig.32466
 W2107904126,6,John Doebley,1,2004,The Genetics of Maize Evolution,https://doi.org/10.1146/annurev.genet.38.072902.092425
 W2116659840,6,Salvador  Emilio Lluch-Cota,29,2007,The Gulf of California: Review of ecosystem status and sustainability challenges,https://doi.org/10.1016/j.pocean.2007.01.013
-W2125740993,6,Peter G Jones,2,2003,The potential impacts of climate change on maize production in Africa and Latin America in 2055,https://doi.org/10.1016/s0959-3780(02)00090-0
+W2118588195,6,Joshua E. Cinner,8,2013,Evaluating Social and Ecological Vulnerability of Coral Reef Fisheries to Climate Change,https://doi.org/10.1371/journal.pone.0074321
+W2124424651,6,M.R. Bellon,2,2011,"Planting Hybrids, Keeping Landraces: Agricultural Modernization and Tradition Among Small-Scale Maize Farmers in Chiapas, Mexico",https://doi.org/10.1016/j.worlddev.2010.12.010
+W2128452582,6,Gaël Pressoir,2,2003,Patterns of population structure in maize landraces from the Central Valleys of Oaxaca in Mexico,https://doi.org/10.1038/sj.hdy.6800387
+W2131614214,6,Eric Holt-Giménez,1,2002,"Measuring farmers’ agroecological resistance after Hurricane Mitch in Nicaragua: a case study in participatory, sustainable land management impact monitoring",https://doi.org/10.1016/s0167-8809(02)00006-3
+W2136592220,6,Edward H. Allison,2,2001,The livelihoods approach and management of small-scale fisheries,https://doi.org/10.1016/s0308-597x(01)00023-9
+W2141573824,6,Ana Cinti,4,2009,"The unintended consequences of formal fisheries policies: Social disparities and resource overuse in a major fishing community in the Gulf of California, Mexico",https://doi.org/10.1016/j.marpol.2009.08.002
 W2142289369,6,Carl Folke,7,2004,"Regime Shifts, Resilience, and Biodiversity in Ecosystem Management",https://doi.org/10.2307/jj.41003648.9
-W2144705337,6,Shalene Jha,6,2014,Shade Coffee: Update on a Disappearing Refuge for Biodiversity,https://doi.org/10.1093/biosci/biu038
-W2151408602,6,Ole Mertz,4,2008,Farmers’ Perceptions of Climate Change and Agricultural Adaptation Strategies in Rural Sahel,https://doi.org/10.1007/s00267-008-9197-0
-W2158883105,6,Jim W. Jones,10,2002,The DSSAT cropping system model,https://doi.org/10.1016/s1161-0301(02)00107-7
-W2168872380,6,Donald Robert Nelson,3,2007,Adaptation to Environmental Change: Contributions of a Resilience Framework,https://doi.org/10.1146/annurev.energy.32.051807.090348
-W2173969515,6,Hugo Perales,3,2003,Landraces of Maize in Central Mexico: An Altitudinal Transect,https://doi.org/10.1663/0013-0001(2003)057[0007:lomicm]2.0.co;2
-W2565043832,6,Lee Hannah,14,2016,Regional modeling of climate change impacts on smallholder agriculture and ecosystems in Central America,https://doi.org/10.1007/s10584-016-1867-y
-W2781567654,6,Denise L. Breitburg,22,2018,Declining oxygen in the global ocean and coastal waters,https://doi.org/10.1126/science.aam7240
-W2790438623,6,Alejandro Ismael Monterroso-Rivas,6,2018,Multi-temporal assessment of vulnerability to climate change: insights from the agricultural sector in Mexico,https://doi.org/10.1007/s10584-018-2157-7
+W2148333466,6,H. Charles J. Godfray,10,2010,Food Security: The Challenge of Feeding 9 Billion People,https://doi.org/10.1126/science.1185383
+W2155718654,6,Cecilia Conde,4,2011,Regional climate change scenarios for México,
+W2162348455,6,Norman Myers,5,2000,Biodiversity hotspots for conservation priorities,https://doi.org/10.1038/35002501
+W2166731215,6,Víctor O. Magaña,4,2003,Impact of El Niño on precipitation in Mexico,https://doi.org/10.22201/igeof.00167169p.2003.42.3.949
+W2170590389,6,William W. L. Cheung,6,2009,Projecting global marine biodiversity impacts under climate change scenarios,https://doi.org/10.1111/j.1467-2979.2008.00315.x
+W2262752710,6,Sarah K. Lowder,3,2016,"The Number, Size, and Distribution of Farms, Smallholder Farms, and Family Farms Worldwide",https://doi.org/10.1016/j.worlddev.2015.10.041
+W2313711074,6,Víctor O. Magaña,3,2012,Climate change scenarios and potential impacts on water availability in northern Mexico,https://doi.org/10.3354/cr01080
+W2339826024,6,Richard M. Adams,4,1998,Effects of global climate change on world agriculture: an interpretive review,https://doi.org/10.3354/cr011019
+W2415233026,6,Meredith T. Niles,2,2016,"Farmer perceptions of climate change: Associations with observed temperature and precipitation trends, irrigation, and climate beliefs",https://doi.org/10.1016/j.gloenvcha.2016.05.002
+W2766766796,6,Marie-Christine Renard Hubert,2,2017,Política pública y sustentabilidad de los territorios cafetaleros en tiempos de roya: Chiapas y Veracruz,https://doi.org/10.22201/cela.24484946e.2017.40.61593
 W2810978070,6,Sofía Márdero,6,2018,"The Uneven Influence of Climate Trends and Agricultural Policies on Maize Production in the Yucatan Peninsula, Mexico",https://doi.org/10.3390/land7030080
-W2891648687,6,Ixchel M. Hernández-Ochoa,11,2018,Climate change impact on Mexico wheat production,https://doi.org/10.1016/j.agrformet.2018.09.008
-W2963017228,6,Nur Arafeh‐Dalmau,6,2019,Extreme Marine Heatwaves Alter Kelp Forest Community Near Its Equatorward Distribution Limit,https://doi.org/10.3389/fmars.2019.00499
+W2913195097,6,Timothy H. Frawley,3,2019,Environmental and institutional degradation in the globalized economy: lessons from small-scale fisheries in the Gulf of California,https://doi.org/10.5751/es-10693-240107
 W2969681925,6,Giacomo Fedele,5,2019,Transformative adaptation to climate change for sustainable social-ecological systems,https://doi.org/10.1016/j.envsci.2019.07.001
 W2977969698,6,Miguel Ángel Cisneros‐Mata,6,2019,Fisheries governance in the face of climate change: Assessment of policy reform implications for Mexican fisheries,https://doi.org/10.1371/journal.pone.0222317
-W2981278767,6,Enriqueta García,1,2004,Modificaciones al Sistema de Clasificación Climática de Köppen,
 W3022271745,6,Janica Anderzén,8,2020,"Effects of on-farm diversification strategies on smallholder coffee farmer food security and income sufficiency in Chiapas, Mexico",https://doi.org/10.1016/j.jrurstud.2020.04.001
-W38466429,6,M.R. Bellon,2,1994,"Keepers of maize in Chiapas, Mexico",https://doi.org/10.1007/bf02908218
-W4306670626,6,Francisco Estrada,4,2022,Impacts and economic costs of climate change on Mexican agriculture,https://doi.org/10.1007/s10113-022-01986-0
+W3025612146,6,Karla Juliana Rodríguez-Robayo,4,2020,"What do we talk about when we talk about milpa? A conceptual approach to the significance, topics of research and impact of the mayan milpa system",https://doi.org/10.1016/j.jrurstud.2020.04.029
+W416965657,6,D. Louette,3,1997,In Situ conservation of maize in Mexico: Genetic diversity and Maize seed management in a traditional community,https://doi.org/10.1007/bf02910401
+W4220957830,6,Alexandra Smith,11,2022,"Rapid recovery of depleted abalone in Isla Natividad, Baja California, Mexico",https://doi.org/10.1002/ecs2.4002
+W4241914475,6,Olivier Deschênes,2,2007,The Economic Impacts of Climate Change: Evidence from Agricultural Output and Random Fluctuations in Weather,https://doi.org/10.1257/000282807780323604
 W7001149477,6,,,,,
-W1182682356,5,Jerry Lee Hatfield,2,2015,Temperature extremes: Effect on plant growth and development,https://doi.org/10.1016/j.wace.2015.08.001
+W1013294644,5,Adrián Munguía‐Vega,7,2015,Marine reserves help preserve genetic diversity after impacts derived from climate variability: Lessons from the pink abalone in Baja California,https://doi.org/10.1016/j.gecco.2015.07.005
+W113286128,5,David B. Lobell,2,2007,Global scale climate–crop yield relationships and the impacts of recent warming,https://doi.org/10.1088/1748-9326/2/1/014002
 W1520946547,5,Miguel Angel Altieri,2,2013,Agroecología y resiliencia al cambio climático: Principios y consideraciones metodológicas,
+W1538934614,5,Ian Scoones,1,1998,Sustainable Rural Livelihoods: A Framework for Analysis,
+W1545356164,5,E. J. Wellhausen,4,1952,"Races of maize in Mexico. Their origin, characteristics and distribution.",
+W1561630947,5,Hans G. Bohle,3,1994,Climate change and social vulnerability,https://doi.org/10.1016/0959-3780(94)90020-5
 W1566741571,5,Brian Walker,2,2006,Resilience Thinking: Sustaining Ecosystems and People in a Changing World,
+W1568201516,5,Jane Elith,6,2010,A statistical explanation of MaxEnt for ecologists,https://doi.org/10.1111/j.1472-4642.2010.00725.x
+W1577418946,5,Miguel Angel Altieri,2,2008,Los impactos del cambio climático sobre las comunidades campesinas y de agricultores tradicionales y sus respuestas adaptativas,
+W1580256860,5,Barry Smit,4,2000,An Anatomy of Adaptation to Climate Change and Variability,https://doi.org/10.1023/a:1005661622966
 W1731457293,5,Lance Gunderson,2,2002,Panarchy: Understanding Transformations in Human and Natural Systems,
-W1986374729,5,Minerva Campos Sánchez,3,2014,Adaptation strategies to climatic variability: A case study of small-scale farmers in rural Mexico,https://doi.org/10.1016/j.landusepol.2013.12.017
+W1749602744,5,Siri Eriksen,3,2015,Reframing adaptation: The political nature of climate change adaptation,https://doi.org/10.1016/j.gloenvcha.2015.09.014
+W1762660673,5,Rodel D. Lasco,3,2014,Agroforestry systems: helping smallholders adapt to climate risks while mitigating climate change,https://doi.org/10.1002/wcc.301
+W1906857148,5,Stuart George McCook,2,2015,The Big Rust and the Red Queen: Long-Term Perspectives on Coffee Rust Research,https://doi.org/10.1094/phyto-04-15-0085-rvw
+W1928601395,5,Nathan James Bennett,4,2015,Communities and change in the anthropocene: understanding social-ecological vulnerability and planning adaptations to multiple interacting exposures,https://doi.org/10.1007/s10113-015-0839-5
+W1965765095,5,Fatma Denton,1,2002,"Climate change vulnerability, impacts, and adaptation: Why does gender matter?",https://doi.org/10.1080/13552070215903
+W1965946194,5,Zachary Christman,4,2015,"Diversification and adaptive capacity across scales in an emerging post-frontier landscape of the Usumacinta Valley, Chiapas, Mexico",https://doi.org/10.1505/146554815814669016
+W1968578382,5,Brenda B. Lin,1,2007,Agroforestry management as an adaptive strategy against potential microclimate extremes in coffee agriculture,https://doi.org/10.1016/j.agrformet.2006.12.009
+W1968905695,5,Víctor O. Magaña,4,1997,Assessment of current and future regional climate scenarios for Mexico,https://doi.org/10.3354/cr009107
+W1976167484,5,Éric Frichot,2,2015,LEA: An R package for landscape and ecological association studies,https://doi.org/10.1111/2041-210x.12382
+W1976759885,5,Carl Folke,4,2005,ADAPTIVE GOVERNANCE OF SOCIAL-ECOLOGICAL SYSTEMS,https://doi.org/10.1146/annurev.energy.30.050504.144511
+W1981213426,5,Matthew C. Hansen,15,2013,High-Resolution Global Maps of 21st-Century Forest Cover Change,https://doi.org/10.1126/science.1244693
+W1982106056,5,Changjian Jiang,6,1999,Genetic analysis of adaptation differences between highland and lowland tropical maize using molecular markers,https://doi.org/10.1007/s001220051315
 W1998101233,5,Alessandro Craparo,5,2015,Coffea arabica yields decline in Tanzania due to climate change: Global implications,https://doi.org/10.1016/j.agrformet.2015.03.005
-W2012675066,5,Marie‐Christine Renard,1,2010,The Mexican Coffee Crisis,https://doi.org/10.1177/0094582x09356956
-W2018764772,5,Pranab Kumar Sen,1,1968,Estimates of the Regression Coefficient Based on Kendall's Tau,https://doi.org/10.1080/01621459.1968.10480934
+W1998567727,5,Raúl García-Barrios,2,1990,Environmental and technological degradation in peasant agriculture: A consequence of development in Mexico,https://doi.org/10.1016/0305-750x(90)90044-x
+W2000257837,5,Lisa V. Alexander,24,2006,Global observed changes in daily climate extremes of temperature and precipitation,https://doi.org/10.1029/2005jd006290
+W2011578237,5,Elizabeth M Bryan,4,2009,Adaptation to climate change in Ethiopia and South Africa: options and constraints,https://doi.org/10.1016/j.envsci.2008.11.002
+W2012545255,5,Amy Lynd Luers,5,2003,"A method for quantifying vulnerability, applied to the agricultural system of the Yaqui Valley, Mexico",https://doi.org/10.1016/s0959-3780(03)00054-2
+W2018657659,5,Joost van Heerwaarden,7,2010,"Genetic signals of origin, spread, and introgression in a large sample of maize landraces",https://doi.org/10.1073/pnas.1013011108
 W2020628479,5,David R. Lee,5,2014,Developing local adaptation strategies for climate change in agriculture: A priority-setting approach with application to Latin America,https://doi.org/10.1016/j.gloenvcha.2014.08.002
+W2023652144,5,William Neil Adger,3,2008,Nested and teleconnected vulnerabilities to environmental change,https://doi.org/10.1890/070148
 W2027657967,5,Hallie C. Eakin,5,2011,Livelihoods and landscapes at the threshold of change: disaster and resilience in a Chiapas coffee community,https://doi.org/10.1007/s10113-011-0263-4
 W2029236176,5,Enric Sala,5,2004,Fishing Down Coastal Food Webs in the Gulf of California,https://doi.org/10.1577/1548-8446(2004)29[19:fdcfwi]2.0.co;2
-W2048725939,5,Xavier Basurto,5,2013,Cooperative and Noncooperative Strategies for Small-scale Fisheries' Self-governance in the Globalization Era: Implications for Conservation,https://doi.org/10.5751/es-05673-180438
+W2029432240,5,Matthew B. Hufford,6,2013,The Genomic Signature of Crop-Wild Introgression in Maize,https://doi.org/10.1371/journal.pgen.1003477
+W2046945705,5,David S. Battisti,2,2009,Historical Warnings of Future Food Insecurity with Unprecedented Seasonal Heat,https://doi.org/10.1126/science.1164363
 W2049519010,5,Andrés Miguel Cisneros-Montemayor,4,2013,Extent and implications of IUU catch in Mexico's marine fisheries,https://doi.org/10.1016/j.marpol.2012.12.003
-W2063036539,5,Howard Alan Eagles,2,1994,"Highland Maize from Central Mexico—Its Origin, Characteristics, and Use in Breeding Programs",https://doi.org/10.2135/cropsci1994.0011183x003400010002x
-W2064675148,5,Aaron P. Davis,4,2012,The Impact of Climate Change on Indigenous Arabica Coffee (Coffea arabica): Predicting Future Trends and Identifying Priorities,https://doi.org/10.1371/journal.pone.0047981
+W2054923112,5,Hallie C. Eakin,2,2007,Insights into the composition of household vulnerability from multicriteria decision analysis,https://doi.org/10.1016/j.gloenvcha.2007.09.001
+W2059103079,5,David Quist,2,2001,"Transgenic DNA introgressed into traditional maize landraces in Oaxaca, Mexico",https://doi.org/10.1038/35107068
+W2059418834,5,Margaret Wilder,6,2010,"Adapting Across Boundaries: Climate Change, Social Learning, and Resilience in the U.S.–Mexico Border Region",https://doi.org/10.1080/00045608.2010.500235
+W2063563722,5,Martin L. Parry,5,2004,Effects of climate change on global food production under SRES emissions and socio-economic scenarios,https://doi.org/10.1016/j.gloenvcha.2003.10.008
+W2068351250,5,Stephen B. Brush,1,1995,In Situ Conservation of Landraces in Centers of Crop Diversity,https://doi.org/10.2135/cropsci1995.0011183x003500020009x
 W2069985294,5,Hans‐Martin Füssel,2,2006,Climate Change Vulnerability Assessments: An Evolution of Conceptual Thinking,https://doi.org/10.1007/s10584-006-0329-3
 W2071962320,5,Elinor Ostrom,1,2007,A diagnostic approach for going beyond panaceas,https://doi.org/10.1073/pnas.0702288104
-W2072791103,5,Marcus Taylor,1,2013,"Climate change, relational vulnerability and human security: rethinking sustainable adaptation in agrarian environments",https://doi.org/10.1080/17565529.2013.830954
 W2077766806,5,Deepak K. Ray,4,2015,Climate variation explains a third of global crop yield variability,https://doi.org/10.1038/ncomms6989
-W2083266640,5,Lori Mae Hunter,3,2013,Rainfall Patterns and U.S. Migration from Rural Mexico,https://doi.org/10.1111/imre.12051
-W2093161441,5,Birgit Inge Schmook,5,2013,"Persistence of Swidden Cultivation in the Face of Globalization: A Case Study from Communities in Calakmul, Mexico",https://doi.org/10.1007/s10745-012-9557-5
-W2093274316,5,Miguel Angel Altieri,1,2002,Agroecology: the science of natural resource management for poor farmers in marginal environments,https://doi.org/10.1016/s0167-8809(02)00085-3
-W2097428353,5,Günther Fischer,4,2005,"Socio-economic and climate change impacts on agriculture: an integrated assessment, 1990–2080",https://doi.org/10.1098/rstb.2005.1744
-W2102175042,5,Kaivan Munshi,1,2003,Networks in the Modern Economy: Mexican Migrants in the U. S. Labor Market,https://doi.org/10.1162/003355303321675455
+W2079350221,5,Wolfram Schlenker,2,2010,Robust negative impacts of climate change on African agriculture,https://doi.org/10.1088/1748-9326/5/1/014010
+W2086709834,5,Víctor M. Toledo,2,2012,Coffee and Sustainability: The Multiple Values of Traditional Shaded Coffee,https://doi.org/10.1080/10440046.2011.583719
+W2089093216,5,Blanca Mendoza,5,2007,"Frequency and duration of historical droughts from the 16th to the 19th centuries in the Mexican Maya lands, Yucatan Peninsula",https://doi.org/10.1007/s10584-006-9232-1
+W2091663700,5,Katharina Waha,7,2012,Adaptation to climate change through the choice of cropping system and sowing date in sub-Saharan Africa,https://doi.org/10.1016/j.gloenvcha.2012.11.001
 W2105827100,5,Crawford S. Holling,1,2001,"Understanding the Complexity of Economic, Ecological, and Social Systems",https://doi.org/10.1007/s10021-001-0101-5
-W2106516550,5,Sofía Márdero,7,2012,Sequías en el sur de la península de Yucatán: análisis de la variabilidad anual y estacional de la precipitación,https://doi.org/10.14350/rig.32466
-W2111590474,5,Hallie C. Eakin,3,2006,"Responding to the coffee crisis: a pilot study of farmers’ adaptations in Mexico, Guatemala and Honduras",https://doi.org/10.1111/j.1475-4959.2006.00195.x
-W2118588195,5,Joshua E. Cinner,8,2013,Evaluating Social and Ecological Vulnerability of Coral Reef Fisheries to Climate Change,https://doi.org/10.1371/journal.pone.0074321
 W2121981479,5,Lance Gunderson,1,2000,Ecological Resilience—In Theory and Application,https://doi.org/10.1146/annurev.ecolsys.31.1.425
 W2122445336,5,Susanne C. Moser,2,2010,A framework to diagnose barriers to climate change adaptation,https://doi.org/10.1073/pnas.1007887107
-W2124424651,5,M.R. Bellon,2,2011,"Planting Hybrids, Keeping Landraces: Agricultural Modernization and Tradition Among Small-Scale Maize Farmers in Chiapas, Mexico",https://doi.org/10.1016/j.worlddev.2010.12.010
+W2125576237,5,Célia A. Harvey,12,2008,Integrating Agricultural Landscapes with Biodiversity Conservation in the Mesoamerican Hotspot,https://doi.org/10.1111/j.1523-1739.2007.00863.x
 W2125789924,5,Gilberto C. Gallopín,1,2006,"Linkages between vulnerability, resilience, and adaptive capacity",https://doi.org/10.1016/j.gloenvcha.2006.02.004
 W2126154792,5,Edward B. Barbier,6,2010,The value of estuarine and coastal ecosystem services,https://doi.org/10.1890/10-1510.1
-W2127422494,5,Brenda B. Lin,1,2011,Resilience in Agriculture through Crop Diversification: Adaptive Management for Environmental Change,https://doi.org/10.1525/bio.2011.61.3.4
-W2130917423,5,Yves Vigouroux,6,2008,Population structure and genetic diversity of New World maize races assessed by DNA microsatellites,https://doi.org/10.3732/ajb.0800097
+W2127170577,5,Markus Kottek,5,2006,World Map of the Köppen-Geiger climate classification updated,https://doi.org/10.1127/0941-2948/2006/0130
+W2131766154,5,D. Louette,2,2000,"Farmers' seed selection practices and traditional maize varieties in Cuzalapa, Mexico",https://doi.org/10.1023/a:1003941615886
+W2132584822,5,Tania Carolina Camacho-Villa,4,2005,Defining and identifying crop landraces,https://doi.org/10.1079/pgr200591
 W2133501143,5,Camille Parmesan,2,2003,A globally coherent fingerprint of climate change impacts across natural systems,https://doi.org/10.1038/nature01286
-W2136592220,5,Edward H. Allison,2,2001,The livelihoods approach and management of small-scale fisheries,https://doi.org/10.1016/s0308-597x(01)00023-9
-W2141573824,5,Ana Cinti,4,2009,"The unintended consequences of formal fisheries policies: Social disparities and resource overuse in a major fishing community in the Gulf of California, Mexico",https://doi.org/10.1016/j.marpol.2009.08.002
-W2145793896,5,Bruce F. Benz,1,2001,"Archaeological evidence of teosinte domestication from Guilá Naquitz, Oaxaca",https://doi.org/10.1073/pnas.98.4.2104
+W2135639494,5,Joshua E. Cinner,9,2011,Vulnerability of coastal communities to key impacts of climate change on coral reef fisheries,https://doi.org/10.1016/j.gloenvcha.2011.09.018
+W2148919594,5,Dolores R. Piperno,2,2001,The earliest archaeological maize (Zea mays L.) from highland Mexico: New accelerator mass spectrometry dates and their implications,https://doi.org/10.1073/pnas.98.4.2101
 W2149567119,5,Francisco P. Chávez,4,2003,From Anchovies to Sardines and Back: Multidecadal Change in the Pacific Ocean,https://doi.org/10.1126/science.1075880
-W2155202598,5,Karen L. O’Brien,11,2004,Mapping vulnerability to multiple stressors: climate change and globalization in India,https://doi.org/10.1016/j.gloenvcha.2004.01.001
-W2162348455,5,Norman Myers,5,2000,Biodiversity hotspots for conservation priorities,https://doi.org/10.1038/35002501
+W2153820558,5,Jonathan A. Foley,19,2005,Global Consequences of Land Use,https://doi.org/10.1126/science.1111772
+W2161339576,5,Guillaume Evanno,3,2005,Detecting the number of clusters of individuals using the software structure: a simulation study,https://doi.org/10.1111/j.1365-294x.2005.02553.x
+W2162413233,5,J. L. Araus,4,2008,Breeding for Yield Potential and Stress Adaptation in Cereals,https://doi.org/10.1080/07352680802467736
 W2166782933,5,Garry Peterson,3,1998,"Original Articles: Ecological Resilience, Biodiversity, and Scale",https://doi.org/10.1007/s100219900002
 W2170153270,5,Scott C. Doney,14,2011,Climate Change Impacts on Marine Ecosystems,https://doi.org/10.1146/annurev-marine-041911-111611
 W2170259440,5,Christian Bunn,5,2015,Multiclass Classification of Agro-Ecological Zones for Arabica Coffee: An Improved Understanding of the Impacts of Climate Change,https://doi.org/10.1371/journal.pone.0140490
-W2170590389,5,William W. L. Cheung,6,2009,Projecting global marine biodiversity impacts under climate change scenarios,https://doi.org/10.1111/j.1467-2979.2008.00315.x
 W2175360117,5,Carl Folke,6,2002,Resilience and Sustainable Development: Building Adaptive Capacity in a World of Transformations,https://doi.org/10.1579/0044-7447-31.5.437
-W2262752710,5,Sarah K. Lowder,3,2016,"The Number, Size, and Distribution of Farms, Smallholder Farms, and Family Farms Worldwide",https://doi.org/10.1016/j.worlddev.2015.10.041
-W2339826024,5,Richard M. Adams,4,1998,Effects of global climate change on world agriculture: an interpretive review,https://doi.org/10.3354/cr011019
-W2415233026,5,Meredith T. Niles,2,2016,"Farmer perceptions of climate change: Associations with observed temperature and precipitation trends, irrigation, and climate beliefs",https://doi.org/10.1016/j.gloenvcha.2016.05.002
-W2469199720,5,Letícia Cavole,12,2016,"Biological Impacts of the 2013–2015 Warm-Water Anomaly in the Northeast Pacific: Winners, Losers, and the Future",https://doi.org/10.5670/oceanog.2016.32
+W2177189184,5,Víctor O. Magaña,3,1999,The Midsummer Drought over Mexico and Central America,https://doi.org/10.1175/1520-0442(1999)012<1577:tmdoma>2.0.co;2
+W2193503481,5,Veronika Eyring,7,2016,Overview of the Coupled Model Intercomparison Project Phase 6 (CMIP6) experimental design and organization,https://doi.org/10.5194/gmd-9-1937-2016
+W2256116549,5,Jonathan A. Hare,24,2016,A Vulnerability Assessment of Fish and Invertebrates to Climate Change on the Northeast U.S. Continental Shelf,https://doi.org/10.1371/journal.pone.0146756
+W2341358275,5,Quetzalcóatl Orozco Ramírez,4,2016,Maize diversity associated with social origin and environmental variation in Southern Mexico,https://doi.org/10.1038/hdy.2016.10
+W2497084037,5,Cecilia Conde,2,2003,"Adaptation to Climatic Variability and Change in Tlaxcala, Mexico",https://doi.org/10.1142/9781860945816_0011
+W2511939853,5,Alexis Daniela Rivero Romero,5,2016,"Traditional climate knowledge: a case study in a peasant community of Tlaxcala, Mexico",https://doi.org/10.1186/s13002-016-0105-z
 W2524874559,5,Federico Páez‐Osuna,10,2016,Environmental status of the Gulf of California: A review of responses to climate change and climate variability,https://doi.org/10.1016/j.earscirev.2016.09.015
+W2552819746,5,Raphael Nawrotzki,4,2016,Climate shocks and rural-urban migration in Mexico: exploring nonlinearities and thresholds,https://doi.org/10.1007/s10584-016-1849-0
+W2586766361,5,J. Alberto Romero Navarro,20,2017,A study of allelic diversity underlying flowering-time adaptation in maize landraces,https://doi.org/10.1038/ng.3784
 W2598701004,5,Gretta T. Pecl,41,2017,Biodiversity redistribution under climate change: Impacts on ecosystems and human well-being,https://doi.org/10.1126/science.aai9214
+W2624603405,5,Callum M. Roberts,12,2017,Marine reserves can mitigate and promote adaptation to climate change,https://doi.org/10.1073/pnas.1701262114
 W2750886504,5,Clara Ines Nicholls,3,2015,Agroecología y el diseño de sistemas agrícolas resilientes al cambio climático,
 W2755028763,5,Pablo Imbach,11,2017,Coupling of pollination services and coffee suitability under climate change,https://doi.org/10.1073/pnas.1617940114
 W2756592529,5,Alejandro Ismael Monterroso-Rivas,2,2017,Adaptive capacity: identifying the challenges faced by municipalities addressing climate change in Mexico,https://doi.org/10.1080/17565529.2017.1372264
-W2766766796,5,Marie-Christine Renard Hubert,2,2017,Política pública y sustentabilidad de los territorios cafetaleros en tiempos de roya: Chiapas y Veracruz,https://doi.org/10.22201/cela.24484946e.2017.40.61593
 W2785505555,5,Eric Rahn,6,2018,Exploring adaptation strategies of coffee production to climate change using a process-based model,https://doi.org/10.1016/j.ecolmodel.2018.01.009
 W2789594927,5,Denise Soares,3,2018,"Cambio climático. Percepciones sobre manifestaciones, causas e impactos en el Distrito de Temporal Tecnificado Margaritas-Comitán, Chiapas",https://doi.org/10.30878/ces.v25n1a1
 W2810577987,5,Stuart Fulton,10,2018,From Fishing Fish to Fishing Data: The Role of Artisanal Fishers in Conservation and Resource Management in Mexico,https://doi.org/10.1007/978-3-319-76078-0_7
-W2913195097,5,Timothy H. Frawley,3,2019,Environmental and institutional degradation in the globalized economy: lessons from small-scale fisheries in the Gulf of California,https://doi.org/10.5751/es-10693-240107
+W2898348637,5,Kristin L. Mercer,2,2018,Structure of local adaptation across the landscape: flowering time and fitness in Mexican maize (Zea mays L. subsp. mays) landraces,https://doi.org/10.1007/s10722-018-0693-7
+W2913277315,5,Guillermo Nicolás Murray Tortarolo,2,2019,The impact of extreme weather events on livestock populations: the case of the 2011 drought in Mexico,https://doi.org/10.1007/s10584-019-02373-1
 W2929452809,5,S. Niggol Seo,2,2008,A Ricardian Analysis of the Impact of Climate Change on South American Farms,https://doi.org/10.4067/s0718-58392008000100007
 W2944796876,5,Bárbara Viguera,5,2019,Percepciones de cambio climático y respuestas adaptativas de caficultores costarricenses de pequeña escala,https://doi.org/10.15517/am.v30i2.32905
+W2981261505,5,Laura Rogers‐Bennett,2,2019,Marine heat wave and multiple stressors tip bull kelp forest to sea urchin barrens,https://doi.org/10.1038/s41598-019-51114-y
 W3007824591,5,Sarah E. Metcalfe,11,2020,"Community perception, adaptation and resilience to extreme weather in the Yucatan Peninsula, Mexico",https://doi.org/10.1007/s10113-020-01586-w
 W3022157750,5,Guillermo Nicolás Murray Tortarolo,1,2021,Seven decades of climate change across Mexico,https://doi.org/10.20937/atm.52803
-W3025612146,5,Karla Juliana Rodríguez-Robayo,4,2020,"What do we talk about when we talk about milpa? A conceptual approach to the significance, topics of research and impact of the mayan milpa system",https://doi.org/10.1016/j.jrurstud.2020.04.029
-W4233654598,5,Elinor Ostrom,1,1990,Governing the Commons: The Evolution of Institutions for Collective Action,https://doi.org/10.1017/cbo9780511807763
-W4241914475,5,Olivier Deschênes,2,2007,The Economic Impacts of Climate Change: Evidence from Agricultural Output and Random Fluctuations in Weather,https://doi.org/10.1257/000282807780323604
+W3036121605,5,Nora E. Torres Castillo,6,2020,Impact of climate change and early development of coffee rust – An overview of control strategies to preserve organic cultivars in Mexico,https://doi.org/10.1016/j.scitotenv.2020.140225
+W3197298741,5,Célia A. Harvey,17,2021,Transformation of coffee-growing landscapes across Latin America. A review,https://doi.org/10.1007/s13593-021-00712-0
+W4321093377,5,Simon Fonteyne,9,2023,"Review of agronomic research on the milpa, the traditional polyculture system of Mesoamerica",https://doi.org/10.3389/fagro.2023.1115490
+W4391650159,5,Fiorenza Micheli,24,2024,Social-ecological vulnerability to environmental extremes and adaptation pathways in small-scale fisheries of the southern California Current,https://doi.org/10.3389/fmars.2024.1322108
+W83387127,5,Sofía Márdero,7,2014,"Precipitation Variability and Adaptation Strategies in the Southern Yucatán Peninsula, Mexico: Integrating Local Knowledge with Quantitative Analysis",https://doi.org/10.1007/978-3-319-04489-7_13
 W96226296,5,Peter Läderach,7,2010,Predicted Impact of Climate Change on Coffee Supply Chains,https://doi.org/10.1007/978-3-642-14776-0_42
