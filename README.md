@@ -3,7 +3,7 @@
 Curso-taller · IIES, UNAM · 8 de diciembre de 2026
 Una aproximación desde la ciencia de datos y la IA.
 
-**Caso de estudio:** ¿qué se sabe sobre la adaptación al cambio climático de la agricultura y los sistemas alimentarios en México?
+**Caso de estudio:** ¿qué se sabe sobre la adaptación al cambio climático de la agricultura, la pesca y los sistemas alimentarios en México?
 
 ## Un cuaderno por bloque (empieza aquí)
 
