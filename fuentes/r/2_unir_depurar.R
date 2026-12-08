@@ -11,6 +11,8 @@
 # 6. Confirmar a mano: tú decides.
 # 7. Separar lo que pasa a cribado de lo excluido, sin borrar nada.
 # 8. Llenar el diagrama de flujo.
+# 9. Completar con OpenAlex los registros que solo trae Scopus.
+# 10. Abrir la base congelada con la que sigue el curso: 854 registros.
 #
 # **La regla:** nada se borra en silencio. Cada registro excluido queda con su **motivo**.
 #
@@ -22,7 +24,7 @@
 #
 # **Qué deberías ver.** `OpenAlex 797` y `Scopus 375`: **1172 registros identificados**.
 #
-# El archivo de Scopus trae ID, DOI, título, año y revista, pero **no** resumen ni tipo de documento.
+# El archivo de Scopus trae ID, DOI, título, año, revista y tipo de documento, pero **no** resumen.
 # %%
 # Un paquete es un conjunto de funciones extra. Se instala solo si falta.
 #   dplyr ordena y agrega columnas; stringr trabaja con texto; stringdist mide qué tan parecidos son dos textos.
@@ -33,7 +35,7 @@ BASE <- "https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/
 openalex <- read.csv(paste0(BASE, "corpus_mejorado_crudo.csv")) |>
   transmute(base = "OpenAlex", id, doi = str_remove(doi, "https://doi.org/"), titulo, anio, tipo, resumen, citas)
 scopus <- read.csv("scopus.csv", check.names = FALSE) |> filter(Busqueda == "ampliada") |>
-  transmute(base = "Scopus", id = EID, doi = DOI, titulo = Title, anio = Year, resumen = "")
+  transmute(base = "Scopus", id = EID, doi = DOI, titulo = Title, anio = Year, tipo = str_to_lower(str_replace_all(Tipo, " ", "-")), resumen = "")
 juntos <- bind_rows(openalex, scopus) |> mutate(doi = str_to_lower(doi))
 count(juntos, base)
 cat("Registros identificados:", nrow(juntos), "\n")
@@ -94,7 +96,7 @@ count(d, base, motivo)
 # %% [md]
 # ## 4. Tipos de documento no elegibles
 #
-# Los **criterios de elegibilidad** dicen qué entra y qué no. Aquí se marcan tipos que no son estudios: evaluaciones por pares (`peer-review`), reseñas de libros, conjuntos de datos y registros de estudios. Solo aplica a OpenAlex: el archivo de Scopus no trae tipo.
+# Los **criterios de elegibilidad** dicen qué entra y qué no. Aquí se marcan tipos que no son estudios: evaluaciones por pares (`peer-review`), reseñas de libros, conjuntos de datos y registros de estudios. Aplica a las dos bases: el tipo de Scopus se escribió igual que el de OpenAlex (`conference-paper`, `book-chapter`).
 #
 # **Qué deberías ver.** Una fila nueva: `tipo de documento no elegible`, 16.
 #
@@ -191,12 +193,49 @@ write.csv(excluidos, "excluidos.csv", row.names = FALSE)
 #
 # **Qué deberías ver.** Los números para tu diagrama y cuántos de los que pasan no tienen resumen: **221** (103 de OpenAlex y los 118 de Scopus, que vienen sin resumen). La falta de resumen **no** es motivo de exclusión: esos se criban por título.
 #
-# **Ojo, desde el bloque 3 el curso sigue solo con los 754 de OpenAlex.** Los registros de Scopus no se pueden publicar en el repositorio. En tu revisión, los 872 son los que pasan a cribado.
+# Los 118 de Scopus llegan sin resumen, sin autores y sin referencias. Con eso no se puede cribar bien ni hacer bibliometría: el paso 9 los completa.
 # %%
 cat("Identificados:", nrow(juntos), "(OpenAlex", sum(juntos$base == "OpenAlex"), "+ Scopus", sum(juntos$base == "Scopus"), ")\n")
 cat("Excluidos antes del cribado:", nrow(excluidos), "\n")
 cat("A cribado:", nrow(limpio), "\n")
 cat("A cribado sin resumen:", sum(limpio$resumen == ""), "\n")
+# %% [md]
+# ## 9. Completar lo que solo trae Scopus
+#
+# A los 118 de Scopus les falta el resumen, los autores, las palabras clave y las referencias. Muchos **sí** están en OpenAlex, aunque la búsqueda de OpenAlex no los encontró: el DOI sirve de llave para pedirlos uno por uno.
+#
+# Necesitas tu clave de OpenAlex otra vez (cada cuaderno abre una sesión nueva). Al ejecutar la celda aparece un recuadro: pega la clave y presiona Enter.
+#
+# **Qué deberías ver.** Cuántos de los 118 tienen DOI (**98**) y cuántos encontró OpenAlex (**97**), con su resumen y sus referencias.
+# %%
+if (!requireNamespace("openalexR", quietly = TRUE)) install.packages("openalexR")
+suppressPackageStartupMessages(library(openalexR))
+options(openalexR.apikey = readline("Pega tu clave de OpenAlex y presiona Enter: "))
+solo_scopus <- limpio |> filter(base == "Scopus", doi != "")
+cat("De Scopus a cribado:", sum(limpio$base == "Scopus"), "| con DOI:", nrow(solo_scopus), "\n")
+# oa_fetch(doi = ...): pide a OpenAlex los documentos de una lista de DOI, en lotes.
+completados <- oa_fetch(entity = "works", doi = solo_scopus$doi, verbose = FALSE)
+cat("Encontrados en OpenAlex:", nrow(completados), "| con resumen:", sum(!is.na(completados$abstract)), "\n")
+completados |> select(id, title, publication_year, type, language) |> head()
+# %% [md]
+# ## 10. La base depurada y completada
+#
+# Todavía **no** se criba: aquí solo se ve la base que entra al cribado, ya completa. El curso usa una **copia congelada**: los 754 de OpenAlex más los registros de Scopus que se completaron con OpenAlex. En la copia, además del DOI, se buscó por título exacto: se completaron **100**. Los otros **18** no están en OpenAlex y se quedan fuera del repositorio, porque los registros de Scopus no se pueden publicar. En tu propia revisión, esos 18 siguen con lo que trae Scopus.
+#
+# La columna `busqueda` dice de dónde viene cada registro: `en` y `es` son las búsquedas de OpenAlex; `scopus`, los completados.
+#
+# **Qué deberías ver.** `en 654`, `es 100` y `scopus 100`: **854 registros**, y cuántos de cada origen traen resumen, autores y referencias. Los de Scopus ya no llegan vacíos.
+# %%
+corpus <- read.csv(paste0(BASE, "corpus_limpio.csv"))
+lleno <- function(x) !is.na(x) & x != ""   # TRUE si la celda tiene algo
+# summarise(): una fila por grupo con los conteos que le pidas.
+corpus |> group_by(busqueda) |>
+  summarise(registros = n(), con_resumen = sum(lleno(resumen)), con_autores = sum(lleno(autores)), con_referencias = sum(lleno(referencias)))
+cat("Registros en la base depurada y completada:", nrow(corpus), "\n")
+# %% [md]
+# Así se ven los que vinieron de Scopus, ya con los datos de OpenAlex.
+# %%
+corpus |> filter(busqueda == "scopus") |> select(id, titulo, anio, tipo, idioma) |> head()
 # %% [md]
 # ## En resumen
 #
@@ -205,12 +244,14 @@ cat("A cribado sin resumen:", sum(limpio$resumen == ""), "\n")
 # 3. Nada se borra: cada excluido tiene su motivo y limpio + excluidos = identificados.
 # 4. Todo método de limpieza falla en algo. Revisa lo excluido.
 # 5. Los números van al diagrama de flujo.
+# 6. Lo que falta en una base se completa con otra, usando el DOI como llave.
 #
 # **Errores comunes**
 #
 # | Lo que pasa | Qué hacer |
 # |---|---|
 # | `cannot open file 'scopus.csv'` | Sube el archivo al panel de archivos de Colab, con ese nombre exacto. |
+# | Error de OpenAlex con `{email}` o `429` | Falta tu clave o no la pegaste bien. Ejecuta otra vez la celda del paso 9. |
 # | `object 'd' not found` o `could not find function "normalizar"` | Ejecuta desde la primera celda. |
 # | Cambiaste el umbral y los números ya no coinciden | Es esperable. Regresa a `0.8` y ejecuta **todo** desde arriba. |
 # | Agregaste un ID a `CONFIRMADOS` y hay error | Cada ID va entre comillas y separado por comas: `c("W1", "W2")`. |
