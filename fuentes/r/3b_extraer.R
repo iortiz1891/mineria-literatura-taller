@@ -82,22 +82,33 @@ for (i in seq_len(nrow(piloto))) {
 # %% [md]
 # ## 3. Comparar tu ficha con la del modelo
 #
-# **Tu decisión.** Escribe tus números en `MI_FICHA`: una lista por campo, con 5 números, uno por estudio y en orden.
+# **Tu decisión.** `MI_FICHA` ya trae la ficha del instructor, hecha leyendo los 5 resúmenes. Si quieres comparar la tuya, cambia los números: una lista por campo, 5 números, uno por estudio y en orden.
 #
-# Se cuenta que **coinciden** si tu categoría está entre las que anotó el modelo (el modelo pudo anotar varias).
+# **La revisión del instructor:**
 #
-# **Qué deberías ver.**
+# | | sistema | respuesta | tipo de estudio | escala | Por qué |
+# |---|---|---|---|---|---|
+# | 1 | maíz/milpa | vulnerabilidad/percepción | empírico cuantitativo | nacional | Mide el efecto del clima en el maíz y en la desnutrición con datos de 2196 municipios. La adaptación solo se recomienda; no se evalúa. |
+# | 2 | pesca/acuicultura | conocimiento local/tradicional | empírico cualitativo | local/comunidad | Documenta prácticas tradicionales de pescadores en la reserva de Río Lagartos. |
+# | 3 | agricultura en general | manejo y tecnología | mixto | local/comunidad | Observación y encuesta a nueve agricultores sobre conservación de suelo. |
+# | 4 | café | política y gobernanza | otro | multinacional | El resumen no es de este estudio. Sistema y escala salen del título; el tipo no se puede saber ("otro"). Respuesta: no hay categoría "no indicado", así que se eligió la más cercana. |
+# | 5 | maíz/milpa | vulnerabilidad/percepción | empírico cuantitativo | regional/estatal | Calcula el periodo de crecimiento con datos de 13 estaciones. Recomienda semillas de ciclo corto, pero no las evalúa. |
 #
-# - Mientras falten números: cuántos llevas en cada campo.
-# - Con la ficha completa: tu ficha y la del modelo lado a lado, y cuántos de 5 coinciden en cada campo.
+# Se cuenta que **coinciden** si la categoría del instructor está entre las que anotó el modelo (el modelo pudo anotar varias).
 #
-# **Piensa:** ¿en qué campo coinciden menos? ¿Es culpa de quien lee o de cómo está definida la categoría? Y en el [4]: el modelo anotó café, política, cualitativo y multinacional. ¿Lo sacó del resumen o lo infirió del título?
+# **Qué deberías ver.** Las dos fichas lado a lado. Con la del instructor: sistema 5 de 5, respuesta 4 de 5, tipo de estudio 4 de 5 y escala 5 de 5.
+#
+# - [1], respuesta: el modelo anotó "migración/medios de vida; política y gobernanza", que el resumen solo menciona como opciones. El instructor anotó "vulnerabilidad/percepción", porque el estudio no evalúa ninguna medida.
+# - [4], tipo de estudio: el modelo anotó "empírico cualitativo" sin texto que lo respalde.
+#
+# **Piensa:** el piloto descubrió dos cosas del libro de códigos. ¿Cuándo una medida "mencionada" cuenta como respuesta? ¿Y qué se anota en respuesta cuando el texto no lo dice?
 # %%
+# La ficha del instructor: números del paso 1, uno por estudio y en orden. Cámbialos por los tuyos.
 MI_FICHA <- list(
-  sistema      = c(),   # 5 números del paso 1; por ejemplo c(1, 5, 8, 2, 1)
-  respuesta    = c(),
-  tipo_estudio = c(),
-  escala       = c())
+  sistema      = c(1, 5, 8, 2, 1),   # maíz, pesca, agricultura en general, café, maíz
+  respuesta    = c(7, 1, 3, 4, 7),   # vulnerabilidad, conocimiento local, manejo, política, vulnerabilidad
+  tipo_estudio = c(2, 1, 3, 6, 2),   # cuantitativo, cualitativo, mixto, otro, cuantitativo
+  escala       = c(3, 1, 1, 4, 2))   # nacional, local, local, multinacional, regional
 # coincide(): TRUE si tu categoría está entre las del modelo (separadas por "; ").
 coincide <- function(mia, del_modelo) mia %in% strsplit(del_modelo, "; ")[[1]]
 del_modelo <- ficha[match(PILOTO, ficha$id), ]
