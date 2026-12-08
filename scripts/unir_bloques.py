@@ -6,35 +6,25 @@ RAIZ = pathlib.Path(__file__).resolve().parent.parent
 
 # bloque: (archivo, título, [(clave, fuente, título corto, minutos)])
 BLOQUES = [
-    ("bloque1_corpus", "Bloque 1 · Construir el corpus", [("1a", "api/1a_api", "Buscar con una API", 7), ("1", "1_construir", "Explorar el corpus", 8),
-        # 1b (litsearchr) queda fuera por ahora; su fuente sigue en fuentes/r/1b_cadenas_litsearchr.R
-        ("1c", "1c_comparar_cadenas", "¿Qué deja fuera la búsqueda?", 8)]),
-    ("bloque2_depurar", "Bloque 2 · Depurar y documentar", [("2", "2_depurar", "Depurar y documentar", 18), ("2b", "2b_unir_dos_bases", "Unir OpenAlex y Scopus", 7)]),
+    ("bloque1_corpus", "Bloque 1 · Buscar y construir el corpus", [("1", "1_buscar", "Buscar y construir el corpus", 23)]),
+    # Las fuentes anteriores (api/1a_api, 1_construir, 1b, 1c, 2_depurar, 2b) siguen en fuentes/ pero ya no se usan.
+    ("bloque2_depurar", "Bloque 2 · Unir y depurar", [("2", "2_unir_depurar", "Unir y depurar", 25)]),
     ("bloque3_cribar", "Bloque 3 · Cribar con ayuda de la máquina", [("3", "3_cribar", "Cribar en pareja y auditar a la máquina", 35)]),
     ("bloque4_bibliometria", "Bloque 4 · Bibliometría y redes", [("4", "4_bibliometria", "Contar y relacionar palabras", 10), ("5", "5_redes", "Autoría, documentos y citas", 12)]),
     ("bloque5_temas_mapa", "Bloque 5 · Temas y mapa de evidencia", [("6", "6_temas", "Descubrir temas", 8), ("7", "7_mapa", "Mapa de evidencia", 10)]),
 ]
 # Tarjeta de cada práctica: (entra, tú decides, sale, datos, compara con la presentación, sigue)
 TARJETAS = {
- "1a": ("La cadena del curso (inglés)", "Los términos de la búsqueda y si consultas Scopus (con tu clave)", "El conteo de hoy en OpenAlex y en Scopus, y los datos para tu bitácora",
-        "🔴 **En vivo.** Las bases cambian cada día: tu número puede no coincidir con los del curso (OpenAlex 372, 2 de diciembre; Scopus 184, 7 de diciembre). Eso es normal y por eso se anota la fecha.",
-        "«La misma cadena, dos bases, dos números»", "La práctica 1 parte de la descarga congelada, para que todos veamos los mismos números."),
- "1": ("424 registros (372 en inglés + 52 en español)", "Tres centinelas y un sinónimo que falte", "Una descripción del corpus crudo y una mejora a la cadena",
-       "🧊 **Congelado** (descarga del 2 de diciembre de 2026). Así todo el grupo ve los mismos números; en vivo cambiarían de un día a otro.",
-       "«Dos idiomas, dos búsquedas, 424 registros» y «Primera mirada: qué tipo de documentos llegaron»", "Ampliar la cadena y medir qué trae de nuevo (práctica 1c)."),
- "1c": ("175 registros nuevos que trae la cadena ampliada", "Sí, no o duda en 20 de ellos", "Una estimación de cuántos nuevos servirían",
-        "🧊 **Congelado** (descarga del 7 de diciembre de 2026), por la misma razón que la práctica 1.",
-        "«En nuestro caso: un estudio que la cadena dejaba fuera»", "El curso adoptó la cadena ampliada: de aquí salen los 797 registros del bloque 2."),
- "1b": ("Los 372 registros en inglés", "Qué términos aceptar y cuáles descartar", "Una cadena, un término nuevo y uno descartado con su razón",
-        "🧊 **Congelado** (2 de diciembre de 2026).",
-        "«Lo que propone litsearchr, y lo que decidimos»", "Con términos como los que propone litsearchr se amplía la cadena; la práctica 1c mide qué trae de nuevo."),
- "2": ("797 registros (687 en inglés + 110 en español, 7 de diciembre)", "Qué pares casi iguales son el mismo estudio", "754 registros limpios y una lista de excluidos con su motivo",
-       "🧊 **Congelado**, para que todos partan del mismo insumo y lleguen al mismo 754.",
-       "«De 797 registros a 754 para cribar»", "Los 754 son la entrada del cribado (bloque 3)."),
- "2b": ("Los 797 de OpenAlex (congelados) y los 375 de Scopus del 7 de diciembre (`scopus.csv`, que comparte el instructor) o los de hoy por API con tu clave",
-        "Qué grupos dudosos son el mismo documento y si lo que solo trae Scopus sirve", "Un solo corpus de las dos bases, sin duplicados y más completo",
-        "🧊 **Scopus congelado, pero no público:** sus registros tienen condiciones de uso, así que el archivo se comparte aparte, solo en el curso. El 7 de diciembre: 797 + 375 → 890 documentos, 118 solo en Scopus.",
-        "«Al unir, cada base aporta algo distinto»", "Bloque 3. Ojo: el curso sigue con los 754 de OpenAlex, porque los registros de Scopus no se pueden compartir; en tu revisión, la unión es la que pasa a cribado."),
+ "1": ("La cadena del taller (inglés) y la descarga congelada: 424 registros (372 en inglés + 52 en español)",
+       "Si consultas Scopus (con tu clave) y sí, no o duda en 20 registros nuevos", "El conteo de hoy para tu bitácora, una descripción del corpus y la cadena final: 797 registros",
+       "🔴 **En vivo** los pasos 2 a 4 (tu número puede no coincidir con los del curso: OpenAlex 372, 2 de diciembre; Scopus 184, 7 de diciembre). 🧊 **Congelado** desde el paso 5, para que todos veamos los mismos números.",
+       "«La misma cadena, dos bases, dos números», «Dos idiomas, dos búsquedas, 424 registros», «Primera mirada», «En nuestro caso: un estudio que la cadena dejaba fuera» y «Ampliamos las cadenas: de 424 a 797 registros»",
+       "Práctica 2: juntar los 797 de OpenAlex con los de Scopus y depurar."),
+ "2": ("Los 797 de OpenAlex (práctica 1) y los 375 de Scopus del 7 de diciembre (`scopus.csv`, que comparte el instructor)",
+       "Qué pares casi iguales son el mismo documento", "872 registros sin duplicados (754 de OpenAlex + 118 solo de Scopus), los excluidos con su motivo y los números del diagrama de flujo",
+       "🧊 **Congelado.** OpenAlex está en el repositorio; Scopus no se puede publicar, por eso el archivo se comparte aparte, solo en el curso.",
+       "«Unir y depurar: de 1172 registros a 872 para cribar» y «El diagrama de flujo se llena desde el primer día»",
+       "Bloque 3. Ojo: el curso sigue con los 754 de OpenAlex, porque los registros de Scopus no se pueden publicar."),
  "3": ("Los 754 de la práctica 2 (copia congelada, para que el bloque arranque solo) y el cribado de los 754 por un modelo de lenguaje",
        "20 decisiones de inclusión en pareja y el umbral de la lista ordenada", "El kappa de la pareja, los errores del modelo y una lista ordenada",
        "🧊 Las etiquetas del modelo están **congeladas** (`cribado_modelo.csv`, 7 de diciembre): no hace falta clave ni pago, y un modelo no responde igual dos veces. No están validadas: por eso las auditas.",
@@ -56,8 +46,8 @@ TARJETAS = {
 }
 # De dónde viene y qué entrega cada bloque
 RELEVO = {
- "bloque1_corpus": ("la pregunta y el protocolo (PCC)", "un corpus crudo de OpenAlex (424 registros con la cadena del taller, 797 con la ampliada) y el conteo en Scopus"),
- "bloque2_depurar": ("los 797 registros de OpenAlex del bloque 1 y, en vivo, los de Scopus", "754 registros de OpenAlex sin duplicados, listos para cribar, y la unión OpenAlex + Scopus (890 documentos el 7 de diciembre)"),
+ "bloque1_corpus": ("la pregunta y el protocolo (PCC)", "un corpus crudo de OpenAlex: 797 registros con las cadenas finales"),
+ "bloque2_depurar": ("los 797 registros de OpenAlex del bloque 1 y los 375 de Scopus", "872 registros sin duplicados, listos para cribar (754 de OpenAlex, que siguen en el curso, y 118 solo de Scopus)"),
  "bloque3_cribar": ("los 754 del bloque 2", "decisiones de inclusión y una lista ordenada (416 incluidos provisionales, cribados por un modelo)"),
  "bloque4_bibliometria": ("los 754 y los 416 incluidos provisionales", "redes de palabras, autores y citas"),
  "bloque5_temas_mapa": ("los 754, los 416 incluidos provisionales y su ficha de extracción", "temas y dos mapas de evidencia"),

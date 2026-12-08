@@ -1,0 +1,216 @@
+# %% [md]
+# # 2. Unir y depurar
+#
+# **Qué vas a hacer, en orden** (el mismo de las diapositivas):
+#
+# 1. Juntar las dos bases: OpenAlex y Scopus.
+# 2. Normalizar los títulos.
+# 3. Quitar duplicados en cascada, de lo seguro a lo dudoso: mismo ID, mismo DOI, mismo título.
+# 4. Marcar los tipos de documento no elegibles.
+# 5. Revisar los títulos casi iguales: la máquina propone.
+# 6. Confirmar a mano: tú decides.
+# 7. Separar lo que pasa a cribado de lo excluido, sin borrar nada.
+# 8. Llenar el diagrama de flujo.
+#
+# **La regla:** nada se borra en silencio. Cada registro excluido queda con su **motivo**.
+#
+# **Antes de empezar: sube `scopus.csv`.** Son los 375 registros que dio Scopus el 7 de diciembre de 2026 con las cadenas finales. Descárgalo del enlace que te dio el instructor y arrástralo al panel de archivos de Colab (ícono de carpeta, a la izquierda). Debe llamarse exactamente `scopus.csv`. **No lo subas a un repositorio público ni lo compartas fuera del curso:** los registros de Scopus tienen condiciones de uso.
+# %% [md]
+# ## 1. Juntar las dos bases
+#
+# Una revisión busca en más de una base y luego **junta todo antes de depurar**. Así los duplicados se quitan una sola vez, dentro de cada base y entre las dos.
+#
+# Cada base nombra distinto sus columnas. `transmute()` deja las dos con **los mismos nombres**; `bind_rows()` pone una tabla debajo de la otra.
+#
+# **Qué deberías ver.** `OpenAlex 797` y `Scopus 375`: **1172 registros identificados**.
+#
+# El archivo de Scopus viene de la vista básica de su API: trae ID, DOI, título, año y revista, pero **no** resumen ni tipo de documento.
+# %%
+# Un paquete es un conjunto de funciones extra. Se instala solo si falta.
+#   dplyr ordena y agrega columnas; stringr trabaja con texto; stringdist mide qué tan parecidos son dos textos.
+for (p in c("dplyr", "stringr", "stringdist")) if (!requireNamespace(p, quietly = TRUE)) install.packages(p)
+suppressPackageStartupMessages({ library(dplyr); library(stringr); library(stringdist) })
+BASE <- "https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/datos/"
+# OpenAlex: los 797 de la práctica 1, desde el repositorio del curso.
+openalex <- read.csv(paste0(BASE, "corpus_mejorado_crudo.csv"), encoding = "UTF-8") |>
+  transmute(base = "OpenAlex", id, doi = str_remove(doi, "https://doi.org/"), titulo, anio, tipo, resumen, citas)
+# Scopus: el archivo que subiste. Sus columnas se renombran igual que las de OpenAlex.
+scopus <- read.csv("scopus.csv", check.names = FALSE, fileEncoding = "UTF-8-BOM") |>
+  transmute(base = "Scopus", id = EID, doi = DOI, titulo = Title, anio = Year, tipo = NA, resumen = "", citas = NA)
+# El DOI se pasa a minúsculas para que "10.1016/J.X" y "10.1016/j.x" coincidan.
+juntos <- bind_rows(openalex, scopus) |> mutate(doi = str_to_lower(doi))
+count(juntos, base)
+cat("Registros identificados:", nrow(juntos), "\n")
+# %% [md]
+# ## 2. Normalizar los títulos
+#
+# Para saber si dos títulos son iguales hay que escribirlos de la misma forma: minúsculas, sin acentos y sin signos. A eso se le llama **normalizar**.
+#
+# **Qué deberías ver.** Dos títulos escritos distinto que quedan iguales: `maiz y sequia en mexico`.
+# %%
+# normalizar() hace cuatro pasos, uno por línea:
+normalizar <- function(x) x |>
+  str_to_lower() |>                                  # 1. todo en minúsculas
+  stringi::stri_trans_general("Latin-ASCII") |>      # 2. quita acentos: "í" pasa a "i"
+  str_replace_all("[^a-z0-9]+", " ") |>              # 3. lo que no es letra o número pasa a espacio
+  str_trim()                                         # 4. quita espacios de las orillas
+normalizar(c("Maíz y sequía en México.", "MAIZ Y SEQUIA EN MEXICO"))
+# %% [md]
+# ## 3. Duplicados en cascada
+#
+# Un **duplicado** es el mismo documento registrado más de una vez. Se reconoce por tres pistas, de la más segura a la menos:
+#
+# 1. el mismo **ID**: sale en dos búsquedas de la misma base (la de inglés y la de español);
+# 2. el mismo **DOI** (código único de una publicación): sale en las dos bases;
+# 3. el mismo **título normalizado** (solo títulos de más de 20 caracteres: "Introducción" no basta).
+#
+# **¿Cuál se queda?** La tabla se ordena para que el registro **más completo** vaya primero: OpenAlex (trae resumen), luego con resumen, con DOI y con más citas. De cada grupo de repetidos se conserva el primero y se marcan los demás.
+#
+# **Qué deberías ver.**
+#
+# | base | motivo | n |
+# |---|---|---|
+# | OpenAlex | (vacío: sigue) | 772 |
+# | OpenAlex | duplicado: mismo ID | 10 |
+# | OpenAlex | duplicado: mismo título | 15 |
+# | Scopus | (vacío: sigue) | 118 |
+# | Scopus | duplicado: mismo DOI | 251 |
+# | Scopus | duplicado: mismo ID | 1 |
+# | Scopus | duplicado: mismo título | 5 |
+#
+# Casi todo lo de Scopus ya estaba en OpenAlex (256 de 375): sale por DOI o por título. Quedan **118 que solo trae Scopus**.
+# %%
+# arrange() ordena: primero OpenAlex, luego con resumen, con DOI y más citas (en empate, por ID).
+# mutate() agrega dos columnas: t (título normalizado) y motivo.
+# case_when() revisa las condiciones en orden y anota el primer motivo que se cumple.
+# duplicated() es TRUE cuando el valor ya apareció más arriba en la tabla.
+d <- juntos |>
+  arrange(base != "OpenAlex", desc(resumen != ""), desc(doi != ""), desc(citas), id) |>
+  mutate(t = normalizar(titulo),
+         motivo = case_when(
+           duplicated(id)                ~ "duplicado: mismo ID",
+           doi != "" & duplicated(doi)   ~ "duplicado: mismo DOI",
+           nchar(t) > 20 & duplicated(t) ~ "duplicado: mismo título",
+           .default = ""))                # "" = sigue en el corpus
+count(d, base, motivo)
+# %% [md]
+# ## 4. Tipos de documento no elegibles
+#
+# Los **criterios de elegibilidad** dicen qué entra y qué no. Aquí se marcan tipos que no son estudios: evaluaciones por pares (`peer-review`), reseñas de libros, conjuntos de datos y registros de estudios. Solo aplica a OpenAlex: el archivo de Scopus no trae tipo.
+#
+# **Qué deberías ver.** Una fila nueva: `tipo de documento no elegible`, 16.
+#
+# **Piensa:** ¿excluirías las tesis? ¿Qué podrías perder si lo haces?
+# %%
+# Puedes agregar o quitar tipos de esta lista según tus criterios de elegibilidad.
+NO_ELEGIBLES <- c("peer-review", "book-review", "dataset", "study-registration")
+# if_else(): si el registro aún no tiene motivo y su tipo está en la lista, se anota el motivo.
+d <- d |> mutate(motivo = if_else(motivo == "" & tipo %in% NO_ELEGIBLES, "tipo de documento no elegible", motivo))
+count(d, motivo)
+# %% [md]
+# ## 5. Títulos casi iguales: la máquina propone
+#
+# A veces dos registros del mismo trabajo tienen títulos **casi** iguales.
+#
+# **Cómo se mide el parecido.** Se cuenta cuántas letras hay que cambiar, agregar o quitar para pasar de un título al otro (**distancia de Levenshtein**) y se divide entre el largo del título más largo:
+#
+# similitud = 1 − cambios ÷ largo del título más largo
+#
+# De "maiz" a "maices" hay 3 cambios: 1 − 3 ÷ 6 = **0.5**. Títulos iguales dan 1.
+#
+# **Qué vamos a hacer.** Comparar todos los títulos que siguen y proponer los pares con similitud mayor que 0.8 y a lo más un año de diferencia.
+#
+# **Qué deberías ver.** Cinco pares, y ninguno es obvio:
+#
+# - dos de OpenAlex terminan en "Part 2" y "Part 1": **no** son duplicados, son dos partes;
+# - dos de OpenAlex empiezan con "impacto del cambio climatico sobre cultivos relevantes": **sí** es un duplicado;
+# - tres registros de Scopus son los volúmenes 1, 2 y 3 de las memorias de un mismo congreso: **no** son duplicados (salen tres pares).
+#
+# Los pares más parecidos son justamente los que **no** se deben quitar. Por eso decide una persona.
+# %%
+UMBRAL <- 0.8
+# Se comparan solo los registros que siguen y tienen títulos de más de 20 caracteres.
+candidatos <- d |> filter(motivo == "", nchar(t) > 20)
+# stringsimmatrix() calcula la similitud de cada título con todos los demás: una tabla de títulos × títulos.
+S <- stringsimmatrix(candidatos$t, method = "lv")   # "lv" = Levenshtein
+S[lower.tri(S, diag = TRUE)] <- 0                   # cada par una sola vez (y no contra sí mismo)
+# which(..., arr.ind = TRUE) da la fila y la columna de cada par que pasa el umbral.
+pos <- which(S > UMBRAL, arr.ind = TRUE)
+pares <- tibble(conserva          = candidatos$id[pos[, 1]],   # el primero es el más completo
+                posible_duplicado = candidatos$id[pos[, 2]],
+                similitud         = round(S[pos], 3),
+                dif_anios         = abs(candidatos$anio[pos[, 1]] - candidatos$anio[pos[, 2]]),
+                titulo_1          = str_trunc(candidatos$t[pos[, 1]], 60),
+                titulo_2          = str_trunc(candidatos$t[pos[, 2]], 60)) |>
+  filter(dif_anios <= 1)
+as.data.frame(pares)
+# %% [md]
+# ## 6. Confirmar a mano
+#
+# **Qué vamos a hacer.** Escribir en `CONFIRMADOS` solo los registros que tú consideres el mismo documento que su pareja. El ID anotado se revisó al preparar el curso; compruébalo en `https://openalex.org/` seguido del ID.
+#
+# **Un fallo a la vista.** En la misma celda se marca el "título vacío tras normalizar": un artículo con título en ucraniano. `normalizar()` solo conoce el alfabeto latino y borra las demás letras. Se deja marcado para que lo veas; en tu revisión, recupéralo o exclúyelo con un motivo real.
+#
+# **Qué deberías ver.** Dos filas nuevas en el conteo: `duplicado: título casi igual` (1) y `título vacío tras normalizar` (1).
+# %%
+# Escribe aquí SOLO los IDs que confirmes. Cada ID va entre comillas: c("W1", "W2").
+CONFIRMADOS <- c("W7203592623")
+d <- d |> mutate(motivo = case_when(
+  motivo != ""          ~ motivo,                              # los que ya tenían motivo, igual
+  id %in% CONFIRMADOS   ~ "duplicado: título casi igual",
+  t == ""               ~ "título vacío tras normalizar",      # el fallo del método
+  .default = ""))
+count(d, motivo)
+# %% [md]
+# ## 7. Separar sin borrar
+#
+# **Trazabilidad:** la tabla original no se edita. Se divide en dos: lo que pasa a **cribado** y lo excluido, con su motivo. Las dos deben sumar lo identificado; si no, algo se perdió.
+#
+# **Qué deberías ver.**
+#
+# ```
+# A cribado: 872 | excluidos: 300 | total: 1172
+# ```
+#
+# y, de los 872, cuántos vienen de cada base: **754 de OpenAlex y 118 solo de Scopus**.
+#
+# Los archivos `corpus_limpio.csv` y `excluidos.csv` aparecen en el panel de archivos de Colab.
+# %%
+# filter() se queda con las filas que cumplen la condición; select(-t, -motivo) quita las columnas de trabajo.
+limpio    <- d |> filter(motivo == "") |> select(-t, -motivo)
+excluidos <- d |> filter(motivo != "") |> select(base, id, titulo, motivo)
+cat("A cribado:", nrow(limpio), "| excluidos:", nrow(excluidos), "| total:", nrow(limpio) + nrow(excluidos), "\n")
+stopifnot(nrow(limpio) + nrow(excluidos) == nrow(juntos))   # nada se perdió
+count(limpio, base)
+write.csv(limpio, "corpus_limpio.csv", row.names = FALSE)
+write.csv(excluidos, "excluidos.csv", row.names = FALSE)
+# %% [md]
+# ## 8. El diagrama de flujo
+#
+# El **diagrama de flujo** (PRISMA o ROSES) muestra cuántos registros entran y salen en cada paso. Se llena desde el primer día.
+#
+# **Qué deberías ver.** Los números para tu diagrama y cuántos de los que pasan no tienen resumen: **221** (103 de OpenAlex y los 118 de Scopus, que vienen sin resumen). La falta de resumen **no** es motivo de exclusión: esos se criban por título.
+#
+# **Ojo, desde el bloque 3 el curso sigue solo con los 754 de OpenAlex.** Los registros de Scopus no se pueden publicar en el repositorio. En tu revisión, los 872 son los que pasan a cribado.
+# %%
+cat("Identificados:", nrow(juntos), "(OpenAlex", sum(juntos$base == "OpenAlex"), "+ Scopus", sum(juntos$base == "Scopus"), ")\n")
+cat("Excluidos antes del cribado:", nrow(excluidos), "\n")
+cat("A cribado:", nrow(limpio), "\n")
+cat("A cribado sin resumen:", sum(limpio$resumen == ""), "\n")
+# %% [md]
+# ## En resumen
+#
+# 1. Primero se juntan todas las bases; después se depura una sola vez.
+# 2. Los duplicados se quitan en cascada: ID, DOI y título exactos los decide la máquina; los casi iguales, una persona.
+# 3. Nada se borra: cada excluido tiene su motivo y limpio + excluidos = identificados.
+# 4. Todo método de limpieza falla en algo. Revisa lo excluido.
+# 5. Los números van al diagrama de flujo.
+#
+# **Errores comunes**
+#
+# | Lo que pasa | Qué hacer |
+# |---|---|
+# | `cannot open file 'scopus.csv'` | Sube el archivo al panel de archivos de Colab, con ese nombre exacto. |
+# | `object 'd' not found` o `could not find function "normalizar"` | Ejecuta desde la primera celda. |
+# | Cambiaste el umbral y los números ya no coinciden | Es esperable. Regresa a `0.8` y ejecuta **todo** desde arriba. |
+# | Agregaste un ID a `CONFIRMADOS` y hay error | Cada ID va entre comillas y separado por comas: `c("W1", "W2")`. |

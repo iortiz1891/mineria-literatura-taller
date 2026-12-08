@@ -9,13 +9,15 @@ Una aproximación desde la ciencia de datos y la IA.
 
 | Bloque | Contenido | R | Python |
 |---|---|---|---|
-| 1 | Corpus: búsqueda por API, exploración y cadenas | [R](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/r/bloque1_corpus.ipynb) | [Python](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/python/bloque1_corpus.ipynb) |
-| 2 | Depurar y unir bases | [R](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/r/bloque2_depurar.ipynb) | [Python](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/python/bloque2_depurar.ipynb) |
+| 1 | Buscar y construir el corpus: API, bitácora, exploración y cadena ampliada | [R](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/r/bloque1_corpus.ipynb) | [Python](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/python/bloque1_corpus.ipynb) |
+| 2 | Unir OpenAlex y Scopus y depurar | [R](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/r/bloque2_depurar.ipynb) | [Python](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/python/bloque2_depurar.ipynb) |
 | 3 | Cribar | [R](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/r/bloque3_cribar.ipynb) | [Python](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/python/bloque3_cribar.ipynb) |
 | 4 | Bibliometría y redes | [R](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/r/bloque4_bibliometria.ipynb) | [Python](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/python/bloque4_bibliometria.ipynb) |
 | 5 | Temas y mapa de evidencia | [R](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/r/bloque5_temas_mapa.ipynb) | [Python](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/python/bloque5_temas_mapa.ipynb) |
 
-En Python no están las prácticas 1b, 1c ni 2b.
+Los cuadernos de bloque de R siguen el orden de la presentación. En Python, los bloques 1 y 2 todavía no están armados: usa los cuadernos sueltos de abajo.
+
+La práctica 2 necesita `scopus.csv`, que el instructor comparte solo con quienes toman el curso: los registros de Scopus no se pueden publicar.
 
 ## Cómo usarlo
 1. Haz clic en **Abrir en Colab** en el cuaderno que toque (necesitas una cuenta de Google).
@@ -23,7 +25,9 @@ En Python no están las prácticas 1b, 1c ni 2b.
 3. El código tiene notas en español que explican qué hace cada parte.
 4. Para conservar tus cambios: *Archivo → Guardar una copia en Drive*.
 
-## Cuadernos
+## Cuadernos sueltos (versión anterior)
+La versión anterior, con las prácticas por separado. Para el curso, usa los cuadernos de bloque de arriba.
+
 | # | Tema | R (recomendada) | Python |
 |---|---|---|---|
 | 1 | Construir el corpus | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/r/1_construir.ipynb) | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/python/1_construir.ipynb) |
@@ -49,9 +53,9 @@ La [guía de participantes](guia_participante.md) tiene el programa, los criteri
 
 ## Sobre los datos
 - Registros descargados de [OpenAlex](https://openalex.org). Los resúmenes pertenecen a sus autores o editoriales.
-- **Hay dos corpus.** La primera búsqueda (`corpus_crudo.csv`, 424 registros, 2 de diciembre de 2026) se usa en los cuadernos 1 y 1c (y en el 1b, opcional). La búsqueda ampliada (`corpus_mejorado_crudo.csv`, 797 registros, 7 de diciembre de 2026), se usa desde el cuaderno 2; depurado quedan 754.
+- **Hay dos corpus.** La primera búsqueda (`corpus_crudo.csv`, 424 registros, 2 de diciembre de 2026) se explora en la práctica 1. La búsqueda ampliada (`corpus_mejorado_crudo.csv`, 797 registros, 7 de diciembre de 2026) es la que sale de la práctica 1 y entra a la 2. Ahí se une con los 375 registros de Scopus; quedan 872 sin duplicados, 754 de ellos de OpenAlex, que son los que siguen en el curso.
 - La búsqueda ampliada trae más material útil y también más ruido (por ejemplo, estudios de *New Mexico*): se quita en el cribado.
-- Los dos archivos `*_cadena_ampliada.csv` (cuaderno 1c) se consultaron el 7 de diciembre de 2026 y sirven solo para ese cuaderno.
+- Los dos archivos `*_cadena_ampliada.csv` (práctica 1, pasos 8 y 9) se consultaron el 7 de diciembre de 2026.
 - Se omitieron las direcciones de correo que aparecían dentro de algunos resúmenes.
 - `cribado_modelo.csv` (decisión de inclusión de los 754 registros) y `extraccion_modelo.csv` (ficha corta de los 416 incluidos: sistema, respuesta, región, tipo de estudio y escala) los produjo un modelo de lenguaje (Claude) con título y resumen el 7 de diciembre de 2026, **sin validación humana**. Los usan los cuadernos de R. Son solo para practicar.
 - `etiquetas_modelo_demo.csv` (120 registros) y `ranking_demo.csv` son etiquetas de un modelo para una muestra de 120 registros, también sin validación humana; los usan los cuadernos de Python.
