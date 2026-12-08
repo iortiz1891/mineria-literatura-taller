@@ -11,6 +11,8 @@
 #
 # **Qué necesitas:** Colab con entorno R. No hay que subir archivos.
 #
+# **Con qué datos:** todo el cuaderno usa solo los **478 incluidos por el modelo** en la práctica 3.
+#
 # **Qué tendrás al final:** cifras descriptivas, una red de palabras clave con grupos que tú vas a nombrar y una lista de obras muy citadas.
 #
 # **Cómo ejecutar:** botón de play o **Shift+Enter**, en orden.
@@ -46,28 +48,28 @@ cat(nrow(inc), "registros incluidos de forma PROVISIONAL (cribado por un modelo,
 # %% [md]
 # ## Primero, describir
 #
-# Esta parte y las tres siguientes usan el corpus depurado **completo (853), sin cribar**.
+# Desde aquí todo se calcula con los **478 incluidos** (`inc`).
 #
-# **Qué deberías ver.** 853 registros, de 1981 a 2026. Predominan los artículos (569). Los tres idiomas más frecuentes: inglés (712), español (136) y portugués (3).
+# **Qué deberías ver.** 478 registros, de 1997 a 2026. Predominan los artículos (336). Los tres idiomas más frecuentes: inglés (368), español (107) y francés (1).
 #
 # **Piensa:** 2026 aún no terminaba cuando se descargó el corpus. ¿Cómo afectaría eso a una gráfica por año?
 # %%
 # Total de registros, rango de años, tipos de documento e idiomas más frecuentes.
-cat(nrow(corpus), "registros ·", min(corpus$anio), "a", max(corpus$anio), "\n")
-print(head(sort(table(corpus$tipo), decreasing = TRUE), 5))
-print(head(sort(table(corpus$idioma), decreasing = TRUE), 3))
+cat(nrow(inc), "registros ·", min(inc$anio), "a", max(inc$anio), "\n")
+print(head(sort(table(inc$tipo), decreasing = TRUE), 5))
+print(head(sort(table(inc$idioma), decreasing = TRUE), 3))
 # %% [md]
 # ## ¿Dónde se publica?
 #
 # **Qué vamos a hacer.** Contar registros por **fuente** y graficar las 8 principales. La "fuente" mezcla revistas, repositorios y editoriales: revísala antes de hablar de revistas.
 #
-# **Qué deberías ver.** 42 registros sin fuente, 486 fuentes distintas y 349 con un solo registro. Después, una gráfica de barras horizontales.
+# **Qué deberías ver.** 18 registros sin fuente, 295 fuentes distintas y 223 con un solo registro. Después, una gráfica de barras horizontales.
 #
 # **Qué significa.** Las publicaciones están muy dispersas. Una búsqueda limitada a pocas revistas perdería mucho.
 # %%
 # Cuenta registros por fuente y grafica las 8 principales.
-fuentes <- sort(table(corpus$fuente[corpus$fuente != ""]), decreasing = TRUE)
-cat("Sin fuente:", sum(corpus$fuente == ""), "· fuentes distintas:", length(fuentes), "· con un solo registro:", sum(fuentes == 1), "\n")
+fuentes <- sort(table(inc$fuente[inc$fuente != ""]), decreasing = TRUE)
+cat("Sin fuente:", sum(inc$fuente == ""), "· fuentes distintas:", length(fuentes), "· con un solo registro:", sum(fuentes == 1), "\n")
 top8 <- rev(head(fuentes, 8)); par(mar = c(4, 20, 1, 1))
 barplot(as.numeric(top8), names.arg = substr(names(top8), 1, 40), horiz = TRUE, las = 1, xlab = "registros", cex.names = .8)
 # %% [md]
@@ -75,27 +77,27 @@ barplot(as.numeric(top8), names.arg = substr(names(top8), 1, 40), horiz = TRUE, 
 #
 # Una **cita** es la mención de un trabajo en las referencias de otro.
 #
-# **Qué deberías ver.** Los 8 documentos con más citas: número de citas, año y título. El primero tiene 1388 y trata de fósforo y eutrofización: **no responde la pregunta**. Un documento muy citado puede estar fuera de tema si el corpus no está cribado.
+# **Qué deberías ver.** Los 8 documentos con más citas: número de citas, año y título. El primero tiene 1203: AgMIP, un proyecto mundial para comparar modelos de cultivos. Toca el tema, pero no es un estudio de adaptación en México.
 #
 # El número de citas depende de la edad del documento, del campo y de la base. **No mide calidad.**
 #
-# **Piensa:** en la lista aparecen títulos sobre inundaciones y salud o sobre introducción de especies. ¿Responden la pregunta del taller? Esto pasa porque el corpus aún no está cribado.
+# **Piensa:** el modelo cribó con "ante la duda, incluir". De estos 8, ¿cuáles son estudios en México y cuáles solo lo mencionan?
 # %%
 # Los 8 documentos más citados: citas, año y título.
-mas <- head(corpus[order(-corpus$citas), ], 8)
+mas <- head(inc[order(-inc$citas), ], 8)
 cat(sprintf("%5d  %d  %s", mas$citas, mas$anio, substr(mas$titulo, 1, 70)), sep = "\n")
 # %% [md]
 # ## ¿Cuántas personas publican una sola vez?
 #
 # **Qué vamos a hacer.** Contar en cuántos registros aparece cada nombre.
 #
-# **Cómo leer la tabla.** La fila de arriba es "número de registros"; la de abajo, "cuántos nombres". Al preparar el curso, 2676 nombres aparecen en 1 registro, 240 en 2, y solo uno llega a 17.
+# **Cómo leer la tabla.** La fila de arriba es "número de registros"; la de abajo, "cuántos nombres". Al preparar el curso, 1396 nombres aparecen en 1 registro, 178 en 2, y solo uno llega a 17.
 #
 # **Cuidado:** se cuentan **nombres**, no personas. "J. Pérez" y "Juan Pérez" cuentan como dos. Dos personas distintas con el mismo nombre cuentan como una.
 # %%
 # Cuenta en cuántos registros aparece cada nombre. La tabla muestra cuántos nombres
 # aparecen en 1 registro, en 2, etc. Un mismo nombre escrito de dos formas cuenta como dos.
-nombres <- table(unlist(lapply(strsplit(corpus$autores, ";"), function(a) unique(trimws(a[nzchar(trimws(a))])))))
+nombres <- table(unlist(lapply(strsplit(inc$autores, ";"), function(a) unique(trimws(a[nzchar(trimws(a))])))))
 print(table(factor(nombres), dnn = "registros por nombre"))
 # %% [md]
 # ## Coocurrencia de palabras clave
@@ -192,7 +194,7 @@ print(data.frame(enlace = paste0("https://openalex.org/", names(top)), veces = a
 #
 # Escribe tres cifras descriptivas, cada una con su advertencia, y un nombre para cada comunidad.
 #
-# Ejemplo de cifra con advertencia: "853 registros sin cribar; incluyen documentos que no responden la pregunta".
+# Ejemplo de cifra con advertencia: "478 incluidos por un modelo; falta revisión humana".
 #
 # **Qué deberías ver.** Las 4 palabras principales de cada comunidad. Antes de poner nombre, piensa en qué documentos las usan.
 # %%
@@ -204,7 +206,7 @@ for (g in communities(com)) cat("(ponle nombre) ->", paste(head(g[order(-frec[g]
 # 1. Describir (contar) va antes de relacionar (redes).
 # 2. Citas y número de publicaciones no miden calidad ni importancia en el terreno.
 # 3. Las comunidades dependen de tus umbrales y del método. Nombrarlas es interpretar.
-# 4. Di siempre sobre qué conjunto calculaste: los 853 sin cribar o los 478 provisionales.
+# 4. Di siempre sobre qué conjunto calculaste: aquí, los 478 incluidos de forma provisional.
 #
 # **Errores comunes y cómo arreglarlos**
 #

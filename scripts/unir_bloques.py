@@ -34,7 +34,7 @@ TARJETAS = {
        "🧊 La ficha del modelo está **congelada** (`extraccion_modelo.csv`): la llenó Claude con título y resumen, sin validación humana. Por eso haces un piloto a mano.",
        "«Extraer: la ficha de cada estudio», «Cómo extraer sin inventar» y «Un prompt para extraer, parte por parte»",
        "El bloque 4 usa los 478 que incluyó el modelo; la práctica 7 usa esta ficha para el mapa."),
- "4": ("Los 853 y los 478 incluidos por el modelo", "El nombre de cada comunidad de palabras", "Una figura y los nombres de sus grupos",
+ "4": ("Los 478 incluidos por el modelo", "El nombre de cada comunidad de palabras", "Una figura y los nombres de sus grupos",
        "🧊 Los 478 son el cribado **congelado** del modelo (`cribado_modelo.csv`), sin validación humana: un cribado humano completo toma días, no minutos.",
        "«Primero, contar: la literatura está muy dispersa», «Lo más citado no es lo más pertinente», «La red de palabras de los 478 incluidos: siete comunidades», «Las comunidades se leen y se nombran a mano» y «Las referencias compartidas señalan los pilares»",
        "La práctica 5 arma tres redes más."),
