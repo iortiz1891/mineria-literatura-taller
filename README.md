@@ -27,7 +27,7 @@ En Python no están las prácticas 1b, 1c ni 2b.
 | # | Tema | R (recomendada) | Python |
 |---|---|---|---|
 | 1 | Construir el corpus | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/r/1_construir.ipynb) | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/python/1_construir.ipynb) |
-| 1b | Cadenas de búsqueda con litsearchr | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/r/1b_cadenas_litsearchr.ipynb) | — |
+| 1b | Cadenas de búsqueda con litsearchr (opcional; fuera del curso por ahora) | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/r/1b_cadenas_litsearchr.ipynb) | — |
 | 1c | ¿Qué deja fuera la búsqueda? Comparar cadenas | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/r/1c_comparar_cadenas.ipynb) | — |
 | 2 | Depurar y documentar | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/r/2_depurar.ipynb) | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/python/2_depurar.ipynb) |
 | 2b | Unir OpenAlex y Scopus, duplicados y registros completos | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/r/2b_unir_dos_bases.ipynb) | — |
@@ -49,7 +49,7 @@ La [guía de participantes](guia_participante.md) tiene el programa, los criteri
 
 ## Sobre los datos
 - Registros descargados de [OpenAlex](https://openalex.org). Los resúmenes pertenecen a sus autores o editoriales.
-- **Hay dos corpus.** La primera búsqueda (`corpus_crudo.csv`, 424 registros, 2 de diciembre de 2026) se usa en los cuadernos 1, 1b y 1c. La búsqueda ampliada (`corpus_mejorado_crudo.csv`, 797 registros, 7 de diciembre de 2026), se usa desde el cuaderno 2; depurado quedan 754.
+- **Hay dos corpus.** La primera búsqueda (`corpus_crudo.csv`, 424 registros, 2 de diciembre de 2026) se usa en los cuadernos 1 y 1c (y en el 1b, opcional). La búsqueda ampliada (`corpus_mejorado_crudo.csv`, 797 registros, 7 de diciembre de 2026), se usa desde el cuaderno 2; depurado quedan 754.
 - La búsqueda ampliada trae más material útil y también más ruido (por ejemplo, estudios de *New Mexico*): se quita en el cribado.
 - Los dos archivos `*_cadena_ampliada.csv` (cuaderno 1c) se consultaron el 7 de diciembre de 2026 y sirven solo para ese cuaderno.
 - Se omitieron las direcciones de correo que aparecían dentro de algunos resúmenes.

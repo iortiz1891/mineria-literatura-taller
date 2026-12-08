@@ -7,7 +7,8 @@ RAIZ = pathlib.Path(__file__).resolve().parent.parent
 # bloque: (archivo, título, [(clave, fuente, título corto, minutos)])
 BLOQUES = [
     ("bloque1_corpus", "Bloque 1 · Construir el corpus", [("1a", "api/1a_api", "Buscar con una API", 7), ("1", "1_construir", "Explorar el corpus", 8),
-        ("1b", "1b_cadenas_litsearchr", "Armar la cadena con litsearchr", 10), ("1c", "1c_comparar_cadenas", "¿Qué deja fuera la búsqueda?", 8)]),
+        # 1b (litsearchr) queda fuera por ahora; su fuente sigue en fuentes/r/1b_cadenas_litsearchr.R
+        ("1c", "1c_comparar_cadenas", "¿Qué deja fuera la búsqueda?", 8)]),
     ("bloque2_depurar", "Bloque 2 · Depurar y documentar", [("2", "2_depurar", "Depurar y documentar", 18), ("2b", "2b_unir_dos_bases", "Unir OpenAlex y Scopus", 7)]),
     ("bloque3_cribar", "Bloque 3 · Cribar con ayuda de la máquina", [("3", "3_cribar", "Cribar en pareja y auditar a la máquina", 35)]),
     ("bloque4_bibliometria", "Bloque 4 · Bibliometría y redes", [("4", "4_bibliometria", "Contar y relacionar palabras", 10), ("5", "5_redes", "Autoría, documentos y citas", 12)]),
@@ -20,7 +21,7 @@ TARJETAS = {
         "«La misma cadena, dos bases, dos números»", "La práctica 1 parte de la descarga congelada, para que todos veamos los mismos números."),
  "1": ("424 registros (372 en inglés + 52 en español)", "Tres centinelas y un sinónimo que falte", "Una descripción del corpus crudo y una mejora a la cadena",
        "🧊 **Congelado** (descarga del 2 de diciembre de 2026). Así todo el grupo ve los mismos números; en vivo cambiarían de un día a otro.",
-       "«Dos idiomas, dos búsquedas, 424 registros» y «Primera mirada: qué tipo de documentos llegaron»", "Buscar términos que le falten a la cadena con litsearchr (práctica 1b)."),
+       "«Dos idiomas, dos búsquedas, 424 registros» y «Primera mirada: qué tipo de documentos llegaron»", "Ampliar la cadena y medir qué trae de nuevo (práctica 1c)."),
  "1c": ("175 registros nuevos que trae la cadena ampliada", "Sí, no o duda en 20 de ellos", "Una estimación de cuántos nuevos servirían",
         "🧊 **Congelado** (descarga del 7 de diciembre de 2026), por la misma razón que la práctica 1.",
         "«En nuestro caso: un estudio que la cadena dejaba fuera»", "El curso adoptó la cadena ampliada: de aquí salen los 797 registros del bloque 2."),

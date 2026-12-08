@@ -161,28 +161,31 @@ print(propuestos)
 # %% [md]
 # ## 4. Agrupar en conceptos (trabajo de las personas)
 #
-# Ahora decides tú. Lee la lista y pregunta, para cada término: ¿es de población, de concepto, de contexto o no sirve?
+# Ahora decides tú. Lee la lista y pregunta, para cada término: ¿es del fenómeno, de la población, del concepto, del contexto o no sirve?
 #
-# **Qué vamos a hacer.** Guardar la lista en `terminos_para_agrupar.csv` y definir tres listas, una por concepto.
+# La pregunta tiene **cuatro conceptos**: el fenómeno (cambio climático), la población (agricultura), el concepto (adaptación) y el contexto (México). Si falta uno, la cadena deja de exigirlo y trae muchos documentos que no son del tema: sin la lista del fenómeno, esta cadena encontraba en OpenAlex 1777 registros.
+#
+# **Qué vamos a hacer.** Guardar la lista en `terminos_para_agrupar.csv` y definir cuatro listas, una por concepto.
 #
 # Las listas del código son un punto de partida **propuesto a mano, no producido por el programa**. Edítalas.
 #
 # **Cómo editar sin romper nada.** Cada término va entre comillas y se separa con comas:
 # `c("adaptation", "resilience")`
 #
-# **Qué deberías ver.** Tus tres listas. En el panel de archivos de Colab (icono de carpeta) aparece `terminos_para_agrupar.csv`. Es solo para tu revisión: el programa no lo vuelve a leer.
+# **Qué deberías ver.** Tus cuatro listas. En el panel de archivos de Colab (icono de carpeta) aparece `terminos_para_agrupar.csv`. Es solo para tu revisión: el programa no lo vuelve a leer.
 #
 # **Piensa:** ¿qué términos en inglés usaría alguien que estudia pesca? ¿Están en la lista de población?
 # %%
 # Guarda los términos propuestos con una columna "concepto" vacía, para que puedas clasificarlos.
-# El programa no vuelve a leer ese archivo: tus decisiones se escriben en las tres listas de abajo.
+# El programa no vuelve a leer ese archivo: tus decisiones se escriben en las cuatro listas de abajo.
 write.csv(data.frame(termino = propuestos, concepto = ""), "terminos_para_agrupar.csv", row.names = FALSE)
 # Edita estas listas (en inglés): una por cada concepto de la pregunta.
+fenomeno  <- c("climate change")
 poblacion <- c("agriculture", "agricultural", "farmers", "food security", "food system", "maize", "coffee")
 concepto  <- c("adaptation", "adaptive capacity", "resilience", "coping strategies")
 contexto  <- c("Mexico", "Mexican")
-grupos <- list(poblacion, concepto, contexto)
-cat("Población:", paste(poblacion, collapse = ", "), "\nConcepto: ", paste(concepto, collapse = ", "),
+grupos <- list(fenomeno, poblacion, concepto, contexto)
+cat("Fenómeno: ", paste(fenomeno, collapse = ", "), "\nPoblación:", paste(poblacion, collapse = ", "), "\nConcepto: ", paste(concepto, collapse = ", "),
     "\nContexto: ", paste(contexto, collapse = ", "), "\n")
 # %% [md]
 # ## 5. Escribir la cadena
@@ -190,14 +193,14 @@ cat("Población:", paste(poblacion, collapse = ", "), "\nConcepto: ", paste(conc
 # **Qué vamos a hacer.** Unir tus listas: `OR` dentro de cada concepto y `AND` entre conceptos. Las frases de varias palabras van entre comillas.
 #
 # Con listas cortas, la forma sería:
-# `(maize OR coffee) AND (adaptation OR resilience) AND (Mexico OR Mexican)`
+# `"climate change" AND (maize OR coffee) AND (adaptation OR resilience) AND (Mexico OR Mexican)`
 #
 # Lo que imprima el programa puede diferir en detalles de formato.
 #
 # **Qué deberías ver.** Tu cadena completa. También se guarda en `cadena.txt`.
 # %%
-# Arma la cadena con tus tres listas y pone entre comillas las frases exactas.
-# write_search() une cada lista con OR y las tres listas con AND. exactphrase = TRUE pone las frases
+# Arma la cadena con tus cuatro listas y pone entre comillas las frases exactas.
+# write_search() une cada lista con OR y las cuatro listas con AND. exactphrase = TRUE pone las frases
 # entre comillas; stemming = FALSE no recorta palabras a su raíz; writesearch = FALSE no escribe archivo.
 cadena <- litsearchr::write_search(groupdata = grupos, languages = "English", stemming = FALSE,
                                    closure = "none", exactphrase = TRUE, writesearch = FALSE, verbose = FALSE)
@@ -213,7 +216,7 @@ writeLines(cadena_limpia, "cadena.txt")
 #
 # **Un detalle que importa.** La función busca desde el **inicio** de la palabra. `farm` encuentra "farm", "farmer" y "farmers". `farmers` no encuentra "farmer".
 #
-# **Qué deberías ver.** Cuántos documentos cumplen cada concepto y cuántos cumplen los tres a la vez. El último número nunca es mayor que los anteriores, por el `AND`.
+# **Qué deberías ver.** Cuántos documentos cumplen cada concepto y cuántos cumplen los cuatro a la vez. El último número nunca es mayor que los anteriores, por el `AND`.
 #
 # **Prueba tú:** agrega un término a `poblacion` en la celda del paso 4. Vuelve a ejecutar desde ahí. ¿Cambia el total?
 # %%
@@ -225,15 +228,15 @@ tiene <- function(docs, lista) {
   patron <- paste0("\\b(", paste(lista, collapse = "|"), ")")
   str_detect(docs, regex(patron, ignore_case = TRUE))   # ignore_case = TRUE: sin distinguir mayúsculas
 }
-# Para cada documento revisa los tres conceptos. "Recuperado" significa que cumple los tres.
+# Para cada documento revisa los cuatro conceptos. "Recuperado" significa que cumple los cuatro.
 # Verás cuántos documentos cumplen cada concepto y cuántos cumplen todos.
 # sapply() aplica tiene() a cada concepto: sale una tabla con un documento por fila y un concepto
 # por columna (TRUE/FALSE). rowSums() cuenta cuántos conceptos cumple cada documento.
 cumple <- sapply(grupos, function(g) tiene(texto, g))
-colnames(cumple) <- c("poblacion", "concepto", "contexto")
+colnames(cumple) <- c("fenomeno", "poblacion", "concepto", "contexto")
 recuperados <- rowSums(cumple) == length(grupos)
 print(colSums(cumple))
-cat("Cumplen los tres conceptos:", sum(recuperados), "de", length(texto), "\n")
+cat("Cumplen los cuatro conceptos:", sum(recuperados), "de", length(texto), "\n")
 # %% [md]
 # ## 7. Comprobar con artículos conocidos
 #
@@ -292,4 +295,4 @@ cat("Registros en OpenAlex con tu cadena hoy:", n$count, "\n")
 # | `could not find function` | No se ejecutó la celda 0 (o se reinició Colab). Ejecuta desde arriba. |
 # | `object 'texto' not found` | Te saltaste una celda. Ejecuta en orden. |
 # | Error al editar las listas | Falta una comilla o una coma. |
-# | 0 documentos cumplen los tres | Revisa que los términos estén en inglés y bien escritos. |
+# | 0 documentos cumplen los cuatro | Revisa que los términos estén en inglés y bien escritos. |

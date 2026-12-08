@@ -186,7 +186,7 @@ cat(en_titulos(SINONIMO), "títulos contienen", SINONIMO, "\n")
 #
 # 1. Una pregunta clara (PCC) se traduce en bloques de búsqueda: `OR` dentro de cada bloque y `AND` entre bloques.
 # 2. La búsqueda se documenta: base, cadena, fecha y número de registros.
-# 3. Esta primera búsqueda tiene 424 registros y todavía no está depurada ni cribada. Después de ampliar la cadena (prácticas 1b y 1c), desde el cuaderno 2 se usa la **búsqueda ampliada** (797 registros).
+# 3. Esta primera búsqueda tiene 424 registros y todavía no está depurada ni cribada. Después de ampliar la cadena (práctica 1c), desde el cuaderno 2 se usa la **búsqueda ampliada** (797 registros).
 # 4. Siempre prueba tu cadena con estudios o términos que ya conoces.
 #
 # **Errores comunes y cómo arreglarlos**
