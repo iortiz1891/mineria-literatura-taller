@@ -28,6 +28,12 @@
 #
 # El paquete **openalexR** arma la dirección de la API por ti. `oa_query()` la muestra, para que veas qué se le pide a OpenAlex. `oa_fetch()` **descarga** los registros: una línea por cadena. `title_and_abstract.search` dice que se busca en título y resumen.
 #
+# **Necesitas una clave de OpenAlex (gratis).** Sin clave, OpenAlex da un presupuesto diario muy chico que comparten todos los que usan la misma red, y en Colab ya está agotado. Para sacar la tuya:
+#
+# 1. Entra a [openalex.org](https://openalex.org), crea una cuenta con tu correo y confírmala.
+# 2. En tu perfil, copia tu **API key** (más detalles en [help.openalex.org/api/authentication](https://help.openalex.org/api/authentication/)).
+# 3. Al ejecutar la celda, pégala en el recuadro que aparece y presiona Enter. La clave no se escribe en el código, así que no queda guardada en el cuaderno. No la compartas.
+#
 # **Qué deberías ver.** La dirección, y después cuántos registros bajaste con cada cadena (el 2 de diciembre de 2026 eran 372 en inglés y 52 en español). Tu número puede ser otro: la base cambia cada día. Anótalo en tu **bitácora** con la base, la cadena, los campos y la fecha. Tarda unos segundos.
 # %%
 # Un paquete es un conjunto de funciones extra. Se instala solo si falta.
@@ -37,6 +43,8 @@ CADENA_EN <- '("climate change" AND adaptation) AND (agriculture OR "food securi
 CADENA_ES <- '("cambio climático" AND adaptación) AND (agricultura OR "seguridad alimentaria" OR campesinos OR agricultores) AND México'
 # oa_query(): arma la dirección de la API sin descargar. entity = "works": documentos; title_and_abstract.search: busca la cadena en título y resumen.
 oa_query(entity = "works", title_and_abstract.search = CADENA_EN)
+# readline(): pide un texto en un recuadro. options(openalexR.apikey = ...): openalexR usará esa clave en cada consulta.
+options(openalexR.apikey = readline("Pega tu clave de OpenAlex y presiona Enter: "))
 # oa_fetch(): descarga los registros (mismos parámetros que oa_query; verbose = FALSE no imprime el avance).
 # bind_rows(): pone una tabla debajo de otra; .id = "cadena" guarda de qué cadena (en/es) viene cada fila.
 mi_descarga <- bind_rows(
@@ -97,7 +105,10 @@ de_scopus <- function(busqueda) scopus |> filter(Busqueda == busqueda) |>
   transmute(base = "Scopus", cadena = Cadena, id = EID, doi = DOI, titulo = Title, anio = Year)
 oa_taller <- de_openalex("corpus_crudo.csv")
 sc_taller <- de_scopus("taller")
-cat("OpenAlex hoy:", nrow(mi_descarga), "| OpenAlex congelado:", nrow(oa_taller), "| Scopus:", nrow(sc_taller), "\n")
+cat("OpenAlex congelado:", nrow(oa_taller), "| Scopus:", nrow(sc_taller), "\n")
+# %%
+# Tu descarga de hoy contra la copia congelada del 2 de diciembre.
+cat("OpenAlex hoy:", nrow(mi_descarga), "| OpenAlex congelado:", nrow(oa_taller), "\n")
 # %% [md]
 # ## 4. Juntarlas en una sola tabla
 #
@@ -203,7 +214,7 @@ count(oa_ampliada, idioma, sort = TRUE)
 #
 # | Lo que pasa | Qué hacer |
 # |---|---|
-# | La descarga de OpenAlex falla o tarda (error 429) | Mucha gente consulta a la vez: espera un minuto y vuelve a ejecutar la celda. |
+# | La descarga de OpenAlex falla: `HTTP 429`, `Rate limit exceeded` o un error raro que menciona `"email"` | OpenAlex rechazó la consulta por falta de clave o porque la clave es incorrecta. Vuelve a ejecutar la celda y pega tu clave completa, sin espacios. |
 # | `cannot open file 'scopus.csv'` | Sube el archivo al panel de archivos de Colab, con ese nombre exacto. |
 # | `could not find function` u `object not found` | No ejecutaste una celda anterior. Ejecuta desde arriba. |
 # | La celda habla de Python | Cambia el entorno de ejecución a R. |
