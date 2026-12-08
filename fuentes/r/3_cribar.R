@@ -63,13 +63,13 @@ corpus <- leer("corpus_limpio.csv"); modelo <- leer("cribado_modelo.csv")
 # 2. Cada quien, **sin hablar**, decide 1 (incluir) o 0 (excluir) en cada uno, en una hoja de papel o en el cuaderno.
 # 3. En la celda siguiente escribe tus 20 decisiones en `MIS_DECISIONES`, en orden. Tu pareja te dicta las suyas y las copias en `DECISIONES_PAREJA`.
 #
-# **Qué deberías ver.** Los 20 títulos con el inicio de su resumen.
+# **Qué deberías ver.** Los 20 títulos, cada uno con su resumen completo.
 # %%
 # Los mismos 20 registros para todas las parejas: los primeros de muestra_cribado.csv.
 muestra <- head(leer("muestra_cribado.csv"), 20)
 for (i in seq_len(nrow(muestra))) {
   r <- gsub("\\s+", " ", muestra$resumen[i])
-  r <- if (is.na(r) || r == "") "(sin resumen)" else paste0(substr(r, 1, 300), "…")
+  if (is.na(r) || r == "") r <- "(sin resumen)"
   # strwrap(): corta el texto en líneas de 90 caracteres para que no se salga de la pantalla.
   cat("\n", strrep("─", 90), "\n", sep = "")
   cat(strwrap(sprintf("[%d] %s (%s)", i, muestra$titulo[i], muestra$anio[i]), 90, exdent = 5), sep = "\n")
