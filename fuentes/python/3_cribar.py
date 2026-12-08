@@ -63,25 +63,19 @@ modelo = pd.read_csv(f"{DATOS}/etiquetas_modelo_demo.csv")
 #
 # **Por qué dos personas.** Una sola se cansa, interpreta a su manera y se equivoca. Si dos deciden por separado, los desacuerdos muestran dónde los criterios no son claros.
 #
-# **Pasos:**
+# **Qué hacer.** No hay archivos que bajar ni subir.
 #
-# 1. Cada integrante de la pareja crea su hoja con los **mismos 20 primeros** registros.
-# 2. Decide cada uno **sin hablar**: en la columna `decision` escribe 1 (incluir) o 0 (excluir).
-# 3. Junten los dos archivos, midan el acuerdo y discutan cada desacuerdo.
-# %% [md]
-# **Qué vamos a hacer.** Crear tu hoja. Cambia `PERSONA` a `"B"` si eres la segunda persona. Si la hoja ya existe, no se sobrescribe.
+# 1. Ejecuta la celda de abajo: muestra los mismos 20 registros, numerados, a toda la sala.
+# 2. Cada quien, **sin hablar**, decide 1 (incluir) o 0 (excluir) en cada uno, en papel o en el cuaderno.
+# 3. En la celda siguiente escribe tus 20 decisiones en `MIS_DECISIONES`, en orden. Tu pareja te dicta las suyas y las copias en `DECISIONES_PAREJA`.
 #
-# **Qué deberías ver.** Un mensaje con el nombre del archivo, por ejemplo `datos/persona_A.csv`.
-#
-# **En Colab**, abre el panel de archivos (icono de carpeta), descarga tu archivo, llénalo y guárdalo como **CSV separado por comas**. Súbelo a la carpeta `datos` con el mismo nombre. Si cada quien usa su computadora, una persona debe enviar su archivo a la otra para que ambos estén en la misma carpeta `datos`.
+# **Qué deberías ver.** Los 20 títulos con el inicio de su resumen.
 # %%
-# Crea tu hoja con 20 registros; si ya existe, no la sobrescribe. Puedes cambiar el 20.
-# En Colab: descarga el archivo, llénalo, guárdalo como CSV y súbelo a datos con el mismo nombre.
-PERSONA = "A"   # cada integrante pone su letra: "A" o "B"
-destino = f"{DATOS}/persona_{PERSONA}.csv"
-if not os.path.exists(destino):
-    pd.read_csv(f"{DATOS}/muestra_cribado.csv").head(20).to_csv(destino, index=False, encoding="utf-8-sig")
-print("Llena la columna decision (1/0) en", destino, "y vuelve a ejecutar lo de abajo.")
+# Los mismos 20 registros para todas las parejas: los primeros de muestra_cribado.csv.
+muestra = pd.read_csv(f"{DATOS}/muestra_cribado.csv").head(20).fillna({"resumen": ""})
+for i, r in enumerate(muestra.itertuples(), 1):
+    res = " ".join(str(r.resumen).split())
+    print(f"\n[{i}] {r.titulo} ({r.anio})\n     {res[:300] + '…' if res else '(sin resumen)'}")
 # %% [md]
 # ## Medir el acuerdo: kappa
 #
@@ -100,40 +94,51 @@ print("Llena la columna decision (1/0) en", destino, "y vuelve a ejecutar lo de 
 #
 # Así, un 75 % de coincidencia es bastante menos impresionante de lo que parece.
 #
-# **Qué vamos a hacer.** Si ya están los dos archivos, mostrar la tabla cruzada, kappa y los desacuerdos, y crear un borrador de consenso.
+# **Tu decisión.** Escribe las dos listas de 20 números (solo 1 y 0) y ejecuta.
 #
-# **Qué deberías ver.** Mientras falte un archivo, solo un aviso y `kappa = 0.47` del ejemplo inventado.
-#
-# **Después.** Discutan cada desacuerdo. Llenen las celdas vacías de la columna `decision` en `salidas/consenso_borrador.csv` y guárdenlo como `datos/consenso.csv`. El **consenso** es la decisión acordada entre las dos personas.
+# **Qué deberías ver.** Mientras falten decisiones, cuántas llevan y el ejemplo inventado, `kappa = 0.47`. Con las dos listas, la tabla cruzada (filas, tú; columnas, tu pareja), su kappa y los registros en que no coincidieron.
 #
 # **Para pensar.** Cuando no coincidieron, ¿falló una persona o el criterio estaba mal escrito?
 # %%
+MIS_DECISIONES    = []   # tus 20 decisiones, en orden; por ejemplo [1, 0, 0, 1, ...]
+DECISIONES_PAREJA = []   # las 20 de tu pareja, en el mismo orden
 # tabla cruza las decisiones de dos personas (cuántas veces coinciden y cuántas no).
 # kappa mide el acuerdo descontando el que se esperaría por azar: 1 = total, 0 = como al azar.
 def tabla(a, b):
-    return pd.crosstab(pd.Series(a, name="A"), pd.Series(b, name="B")).reindex(index=[0, 1], columns=[0, 1], fill_value=0)
+    return pd.crosstab(pd.Series(a, name="yo"), pd.Series(b, name="pareja")).reindex(index=[0, 1], columns=[0, 1], fill_value=0)
 def kappa(a, b):
     t = tabla(a, b).values; n = t.sum()
     po = np.trace(t) / n; pe = (t.sum(0) * t.sum(1)).sum() / n**2
     return (po - pe) / (1 - pe) if pe < 1 else float("nan")
-# leer abre un archivo de decisiones e ignora las filas sin decisión. Si no hay nada, devuelve None.
-def leer(nombre):
-    f = f"{DATOS}/{nombre}"
-    if not os.path.exists(f): return None
-    x = pd.read_csv(f).dropna(subset=["decision"])
-    return x[["id", "decision"]].astype({"decision": int}) if len(x) else None
-# Si están los archivos de A y B: muestra la tabla, kappa y los desacuerdos, y crea un borrador
-# de consenso (deja vacías las celdas en desacuerdo). Si falta alguno, muestra un ejemplo inventado.
-A, B = leer("persona_A.csv"), leer("persona_B.csv")
-if A is not None and B is not None:
-    ab = A.merge(B, on="id", suffixes=("_A", "_B"))
-    display(tabla(ab.decision_A.values, ab.decision_B.values)); print("kappa:", round(kappa(ab.decision_A.values, ab.decision_B.values), 2))
-    display(ab[ab.decision_A != ab.decision_B].merge(corpus[["id", "titulo"]]))
-    borrador = ab.assign(decision=ab.decision_A.where(ab.decision_A == ab.decision_B)).merge(corpus[["id", "titulo"]])
-    borrador.to_csv(f"{SAL}/consenso_borrador.csv", index=False, encoding="utf-8-sig")
-    print(f"Resuelvan las celdas vacías de {SAL}/consenso_borrador.csv y guárdenlo como {DATOS}/consenso.csv")
+listo = len(MIS_DECISIONES) == 20 and len(DECISIONES_PAREJA) == 20 and set(MIS_DECISIONES + DECISIONES_PAREJA) <= {0, 1}
+if listo:
+    display(tabla(MIS_DECISIONES, DECISIONES_PAREJA)); print("kappa:", round(kappa(MIS_DECISIONES, DECISIONES_PAREJA), 2))
+    dif = [i for i in range(20) if MIS_DECISIONES[i] != DECISIONES_PAREJA[i]]
+    print(f"\nNo coincidieron en {len(dif)} registros:"); [print(f"[{i + 1}] {muestra.titulo[i]}") for i in dif]
 else:
-    print("Aún no están persona_A.csv y persona_B.csv; ejemplo inventado: kappa =", round(kappa([1,1,0,0,0,1,0,0], [1,0,0,0,0,1,0,1]), 2))
+    print(f"Llevan {len(MIS_DECISIONES)} y {len(DECISIONES_PAREJA)} de 20 decisiones (solo 1 y 0).",
+          "Ejemplo inventado: kappa =", round(kappa([1,1,0,0,0,1,0,0], [1,0,0,0,0,1,0,1]), 2))
+# %% [md]
+# ## El consenso
+#
+# El **consenso** es la decisión acordada. Conversen cada desacuerdo.
+#
+# - Donde coincidieron, se queda su decisión.
+# - Donde no, se **incluye** por omisión: ante la duda, incluir.
+# - Si acuerdan otra cosa, anótenla en `ACUERDO` con el número del registro: `{3: 0, 17: 1}`.
+#
+# **Qué deberías ver.** Cuántos de los 20 incluye el consenso. Se guarda en `salidas/consenso.csv`, y la práctica 3b lo usa para auditar al modelo.
+# %%
+ACUERDO = {}   # por ejemplo {3: 0}: el registro 3 se excluye
+consenso = None
+if listo:
+    dec = [a if a == b else 1 for a, b in zip(MIS_DECISIONES, DECISIONES_PAREJA)]
+    for k, v in ACUERDO.items(): dec[k - 1] = v
+    consenso = pd.DataFrame({"id": muestra.id, "decision": dec})
+    consenso.merge(muestra[["id", "titulo"]]).to_csv(f"{SAL}/consenso.csv", index=False, encoding="utf-8-sig")
+    print(f"El consenso incluye {sum(dec)} de 20. Guardado en {SAL}/consenso.csv")
+else:
+    print("Sin consenso todavía: la práctica 3b solo mostrará el total del modelo.")
 # %% [md]
 # ## 3b. ¿Qué tanto se equivoca un modelo de lenguaje?
 #
@@ -154,7 +159,7 @@ else:
 #
 # **Qué vamos a hacer.** Calcular esas medidas contra tu consenso, si existe, y listar lo que el modelo perdió.
 #
-# **Qué deberías ver.** Sin `datos/consenso.csv`, un recordatorio para guardarlo. Siempre aparece: el modelo incluyó 49 de 120 y marcó 44 como dudosos.
+# **Qué deberías ver.** Sin consenso (práctica 3a), un recordatorio. Siempre aparece: el modelo incluyó 49 de 120 y marcó 44 como dudosos.
 #
 # Con solo 20 registros, un cambio de una decisión mueve mucho las cifras. No concluyas demasiado.
 # %%
@@ -167,15 +172,14 @@ def desempeno(ref, pred):
     vn = ((ref == 0) & (pred == 0)).sum(); fp = ((ref == 0) & (pred == 1)).sum()
     return pd.Series({"n": len(ref), "sensibilidad": vp / max(vp + fn, 1), "especificidad": vn / max(vn + fp, 1),
                       "precision": vp / max(vp + fp, 1), "relevantes_perdidos": fn, "kappa": kappa(ref, pred)}).round(2)
-# Si existe consenso.csv, evalúa al modelo contra él y lista los estudios que perdió.
+# Si ya hay consenso (práctica 3a), evalúa al modelo contra él y lista los estudios que perdió.
 # Al final siempre dice cuántos incluyó el modelo y cuántos marcó como dudosos.
-consenso = leer("consenso.csv")
 if consenso is not None:
     c = consenso.merge(modelo, on="id"); display(desempeno(c.decision, c.decision_modelo))
     perdidos = c[(c.decision == 1) & (c.decision_modelo == 0)].merge(corpus[["id", "titulo", "resumen"]])
     print("Estudios que el modelo perdió:", len(perdidos)); display(perdidos[["titulo", "resumen"]])
 else:
-    print("Guarda el consenso de tu pareja en datos/consenso.csv (columnas id, decision).")
+    print("Aún no hay consenso: llenen las dos listas en la práctica 3a.")
 print("Incluidos por el modelo:", modelo.decision_modelo.sum(), "de", len(modelo), "| marcados como dudosos:", modelo.dudoso.sum())
 # %% [md]
 # ## 3c. Aprendizaje activo (simulación)
@@ -251,7 +255,7 @@ for n, c in curvas.items():
 #
 # **Cómo leerlo.** La probabilidad sirve para **ordenar la lectura**, no para decidir. En la salida guardada, el primero de la lista trata, según su título, de Jamaica: no cumpliría el criterio de México. Léelo antes de decidir.
 #
-# Necesitas haber ejecutado la celda de 3b, porque ahí se lee `consenso`.
+# Necesitas haber ejecutado la celda del consenso (3a).
 # %%
 # Junta las etiquetas: las del modelo, reemplazadas por tu consenso donde exista.
 etiq = modelo.set_index("id").decision_modelo.copy()
@@ -354,8 +358,6 @@ if USAR_API:
 #
 # **Errores comunes y cómo resolverlos**
 #
-# - Sigue apareciendo «Aún no están persona_A.csv y persona_B.csv»: revisa que ambos estén en `datos`, con ese nombre exacto, y que la columna `decision` tenga valores.
-# - `KeyError: 'decision'`: la hoja se guardó con otro separador (por ejemplo `;`) o cambiaste el nombre de la columna. Guarda como CSV separado por comas.
-# - `ValueError` al leer decisiones: escribiste texto como «sí». Usa solo 1 o 0.
-# - `NameError: name 'consenso' is not defined`: ejecuta la celda de 3b antes de priorizar.
-# - Perdiste tus archivos en Colab: se borran al terminar la sesión. Descárgalos.
+# - Sigue apareciendo «Llevan … de 20 decisiones»: cada lista debe tener exactamente 20 números, separados por comas, solo 1 y 0.
+# - `NameError: name 'consenso' is not defined`: ejecuta la celda del consenso (3a) antes de priorizar.
+# - Colab se reinició: tus decisiones siguen escritas en la celda. Vuelve a ejecutar todo en orden.

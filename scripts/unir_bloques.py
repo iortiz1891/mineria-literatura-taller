@@ -13,6 +13,62 @@ BLOQUES = [
     ("bloque4_bibliometria", "Bloque 4 · Bibliometría y redes", [("4", "4_bibliometria", "Contar y relacionar palabras", 10), ("5", "5_redes", "Autoría, documentos y citas", 12)]),
     ("bloque5_temas_mapa", "Bloque 5 · Temas y mapa de evidencia", [("6", "6_temas", "Descubrir temas", 8), ("7", "7_mapa", "Mapa de evidencia", 10)]),
 ]
+# Tarjeta de cada práctica: (entra, tú decides, sale, datos, compara con la presentación, sigue)
+TARJETAS = {
+ "1a": ("La cadena del curso (inglés)", "Los términos de la búsqueda", "El conteo de hoy y una línea en `bitacora_api.csv`",
+        "🔴 **En vivo.** OpenAlex cambia cada día: tu número puede no coincidir con los 372 del 2 de diciembre. Eso es normal y por eso se anota la fecha.",
+        "«Busca con una API» (el resultado lo ves tú: es en vivo)", "La práctica 1 parte de la descarga congelada, para que todos veamos los mismos números."),
+ "1": ("424 registros (372 en inglés + 52 en español)", "Tres centinelas y un sinónimo que falte", "Una descripción del corpus crudo y una mejora a la cadena",
+       "🧊 **Congelado** (descarga del 2 de diciembre de 2026). Así todo el grupo ve los mismos números; en vivo cambiarían de un día a otro.",
+       "«Dos idiomas, dos búsquedas, 424 registros» y «Primera mirada: qué tipo de documentos llegaron»", "Probar qué deja fuera esta cadena (práctica 1c, en el cuaderno de R) y depurar en el bloque 2."),
+ "1c": ("175 registros nuevos que trae la cadena ampliada", "Sí, no o duda en 20 de ellos", "Una estimación de cuántos nuevos servirían",
+        "🧊 **Congelado** (descarga del 7 de diciembre de 2026), por la misma razón que la práctica 1.",
+        "«En nuestro caso: un estudio que la cadena dejaba fuera»", "El curso adoptó la cadena ampliada: de aquí salen los 797 registros del bloque 2."),
+ "1b": ("Los 372 registros en inglés", "Qué términos aceptar y cuáles descartar", "Una cadena, un término nuevo y uno descartado con su razón",
+        "🧊 **Congelado** (2 de diciembre de 2026).",
+        "«Lo que propone litsearchr, y lo que decidimos»", "Bloque 2: depurar los 797 registros de la cadena ampliada."),
+ "2": ("797 registros (687 en inglés + 110 en español, 7 de diciembre)", "Qué pares casi iguales son el mismo estudio", "754 registros limpios y una lista de excluidos con su motivo",
+       "🧊 **Congelado**, para que todos partan del mismo insumo y lleguen al mismo 754.",
+       "«De 797 registros a 754 para cribar»", "Los 754 son la entrada del cribado (bloque 3)."),
+ "2b": ("Los 797 registros y tu `scopus.csv`, o una base simulada", "Qué grupos dudosos son el mismo registro", "Un solo corpus, sin duplicados y más completo",
+        "🧊 Los registros de Scopus no se publican (tienen términos de uso): sin tu archivo, se usa una base simulada.",
+        "«Al unir, un registro completa a otro»", "Bloque 3: cribar."),
+ "3": ("Los 754 de la práctica 2 (copia congelada, para que el bloque arranque solo) y 120 etiquetas de un modelo de lenguaje",
+       "20 decisiones de inclusión en pareja y el umbral de la lista ordenada", "El kappa de la pareja, los errores del modelo y una lista ordenada",
+       "🧊 Las etiquetas del modelo están **congeladas**: no hace falta clave ni pago, y un modelo no responde igual dos veces. No están validadas: por eso las auditas.",
+       "«El modelo cribó 120 registros», «Con aprendizaje activo se lee menos, pero no tanto» y «El umbral es una decisión tuya»",
+       "El bloque 4 usa 256 incluidos provisionales."),
+ "4": ("Los 754 y 256 incluidos provisionales", "El nombre de cada comunidad de palabras", "Una figura y los nombres de sus grupos",
+       "🧊 Los 256 son una lista **congelada** (`ranking_demo.csv`, probabilidad ≥ 0.5): un cribado completo toma días, no minutos.",
+       "«Primero, contar: la literatura está muy dispersa», «Lo más citado no es lo más pertinente», «La red de palabras de los 256 incluidos provisionales» y «Las referencias compartidas señalan los pilares»",
+       "La práctica 5 arma tres redes más."),
+ "5": ("Los 754 (incluye literatura que no responde la pregunta)", "El nombre de un grupo y cuál habría que sacar", "Un grupo nombrado y uno fuera de tema",
+       "🧊 **Congelado**: el mismo corpus de la práctica 2.",
+       "«Coautoría: muchos grupos separados», «Acoplamiento: documentos que comparten base» y «Co-citación: la base intelectual del conjunto»", "Bloque 5: temas y mapa de evidencia."),
+ "6": ("Los 754", "Cuántos temas (K) y su nombre", "Los temas que sí sostendrías en un artículo",
+       "🧊 **Congelado**: el mismo corpus de la práctica 2.",
+       "«Una trampa: un «tema» puede ser un idioma»", "La práctica 7 ordena los incluidos en un mapa."),
+ "7": ("Los 256 incluidos provisionales", "Las categorías (listas de palabras) de cada eje", "Un mapa y una frase prudente",
+       "🧊 Los mismos 256 **congelados** del bloque 4. El mapa cuenta palabras: no es una extracción de datos.",
+       "«Cómo se llenó cada celda» y «Mapa de evidencia: sistema productivo × respuesta»", "Fin del recorrido: de una pregunta a un mapa."),
+}
+# De dónde viene y qué entrega cada bloque
+RELEVO = {
+ "bloque1_corpus": ("la pregunta y el protocolo (PCC)", "un corpus crudo: 424 registros con la cadena del taller, 797 con la ampliada"),
+ "bloque2_depurar": ("los 797 registros del bloque 1", "754 registros sin duplicados, listos para cribar"),
+ "bloque3_cribar": ("los 754 del bloque 2", "decisiones de inclusión y una lista ordenada (256 incluidos provisionales)"),
+ "bloque4_bibliometria": ("los 754 y los 256 incluidos provisionales", "redes de palabras, autores y citas"),
+ "bloque5_temas_mapa": ("los 754 y los 256 incluidos provisionales", "temas y un mapa de evidencia"),
+}
+
+def tarjeta(clave):
+    e, d, s, dat, _, _ = TARJETAS[clave]
+    return f"| | |\n|---|---|\n| **Entra** | {e} |\n| **Tú decides** | {d} |\n| **Sale** | {s} |\n\n{dat}"
+
+def cierre(clave):
+    _, _, _, _, comp, sig = TARJETAS[clave]
+    return f"### Compara y sigue\n\n**En la presentación:** {comp}.\n\n**Sigue:** {sig}"
+
 SOBRA = re.compile(r"^\*\*(Pregunta del curso|La pregunta del taller|Qué necesitas|En Colab|Cómo ejecutar en Colab|Dónde estamos|Dónde estás|Sigue|\d\. Buscar)")
 
 def leer(ruta):
@@ -47,6 +103,8 @@ for leng, ext, kernel, nombre in [("r", "R", "ir", "R"), ("python", "py", "pytho
                 hay.append((clave, f, corto, minutos))
         tabla = "\n".join(f"| {c} | {t} | {m} min |" for c, _, t, m in hay)
         portada = (f"# {titulo}\n\n**Pregunta del curso:** ¿qué se sabe sobre la adaptación al cambio climático de la agricultura, la pesca y los sistemas alimentarios en México?\n\n"
+                   f"**Viene de:** {RELEVO[archivo][0]}. **Entrega:** {RELEVO[archivo][1]}.\n\n"
+                   "Cada práctica abre con una tarjeta: qué **entra**, qué **decides** tú, qué **sale** y si los datos están 🧊 **congelados** (y por qué) o 🔴 **en vivo**. Cierra con la diapositiva con la que comparar.\n\n"
                    f"## En este cuaderno\n\n| Práctica | Qué se hace | Tiempo |\n|---|---|---|\n{tabla}\n\n"
                    "## Antes de empezar\n\n1. *Archivo → Guardar una copia en Drive*.\n"
                    f"2. *Entorno de ejecución → Cambiar tipo de entorno*: debe decir **{nombre.split()[0]}**.\n"
@@ -56,6 +114,7 @@ for leng, ext, kernel, nombre in [("r", "R", "ir", "R"), ("python", "py", "pytho
         celdas = [new_markdown_cell(portada)]
         for clave, f, corto, minutos in hay:
             celdas.append(new_markdown_cell(f"---\n\n# Práctica {clave} · {corto} ({minutos} min)"))
+            celdas.append(new_markdown_cell(tarjeta(clave)))
             for md, cuerpo in leer(f):
                 if not md:
                     celdas.append(new_code_cell(cuerpo))
@@ -67,6 +126,7 @@ for leng, ext, kernel, nombre in [("r", "R", "ir", "R"), ("python", "py", "pytho
                 cuerpo = limpiar(cuerpo)
                 if cuerpo:
                     celdas.append(new_markdown_cell(cuerpo))
+            celdas.append(new_markdown_cell(cierre(clave)))
         nb = new_notebook(cells=celdas, metadata={"kernelspec": {"name": kernel, "display_name": nombre, "language": leng}, "language_info": {"name": leng}})
         nbformat.write(nb, dest / (archivo + ".ipynb"))
         print(leng, archivo, [c for c, *_ in hay], len(celdas))

@@ -1,7 +1,7 @@
 # %% [md]
 # # 1b. Construir cadenas de búsqueda con litsearchr
 #
-# **Pregunta:** ¿qué se sabe sobre la adaptación al cambio climático de la agricultura y los sistemas alimentarios en México?
+# **Pregunta:** ¿qué se sabe sobre la adaptación al cambio climático de la agricultura, la pesca y los sistemas alimentarios en México?
 #
 # **Para qué sirve.** Cuando escribes una búsqueda, usas las palabras que conoces. Otras personas usan otras: "resilience", "coping strategies", "milpa". Este cuaderno te ayuda a descubrir términos que aparecen en los documentos y a armar con ellos una cadena mejor.
 #

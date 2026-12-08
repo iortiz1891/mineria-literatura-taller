@@ -3,12 +3,12 @@
 #
 # **Para qué sirve este cuaderno.** Imagina que quieres saber qué se ha escrito sobre un tema. No basta con leer los tres primeros resultados de un buscador. Aquí vas a ver cómo se arma, de forma ordenada y repetible, el conjunto de documentos que después se revisa.
 #
-# **La pregunta del taller:** ¿qué se sabe sobre la adaptación al cambio climático de la agricultura y los sistemas alimentarios en México?
+# **La pregunta del taller:** ¿qué se sabe sobre la adaptación al cambio climático de la agricultura, la pesca y los sistemas alimentarios en México?
 #
 # **Dos ideas de partida**
 #
 # - **Síntesis de evidencia:** reunir y resumir los estudios sobre una pregunta con un método escrito, para que otra persona pueda repetirlo.
-# - **PCC:** una forma de partir la pregunta en tres piezas. **Población:** agricultura y sistemas alimentarios. **Concepto:** adaptación. **Contexto:** México.
+# - **PCC:** una forma de partir la pregunta en tres piezas. **Población:** agricultura, pesca y sistemas alimentarios. **Concepto:** adaptación. **Contexto:** México.
 #
 # **Dónde estamos en la revisión**
 #
@@ -80,20 +80,7 @@ leer <- function(f) read.csv(file.path(DATOS, f), encoding = "UTF-8", check.name
 #
 # Ejemplo: existen 10 estudios relevantes. Tu búsqueda trae 50 documentos y 8 de ellos son relevantes. Sensibilidad = 8/10 (80 %). Precisión = 8/50 (16 %). En una revisión se suele cuidar primero la sensibilidad.
 #
-# **Qué vamos a hacer.** Guardar la cadena en una variable llamada `BUSQUEDA`. Una **variable** es un nombre que guarda un valor; `<-` significa "guarda esto aquí".
-#
-# **Qué deberías ver.** Nada, porque `EN_VIVO` está en `FALSE` (apagado). Si lo cambias a `TRUE`, la celda pregunta a OpenAlex cuántos documentos hay hoy. Eso requiere una **clave**: un código personal que identifica a quien consulta. No la escribas en un cuaderno que vayas a compartir.
-# %%
-# BUSQUEDA es la cadena de búsqueda. Puedes cambiar sus términos.
-# Solo se usa si EN_VIVO es TRUE: entonces pregunta a OpenAlex (base abierta de literatura científica)
-# cuántos documentos encuentra. No cambia el corpus guardado que usas abajo.
-BUSQUEDA <- '("climate change" AND adaptation) AND (agriculture OR "food security" OR farmers) AND Mexico'
-EN_VIVO <- FALSE   # TRUE si tienes tu clave gratuita en la variable OPENALEX_API_KEY
-if (EN_VIVO) {
-  if (!requireNamespace("openalexR", quietly = TRUE)) install.packages("openalexR")
-  options(openalexR.apikey = Sys.getenv("OPENALEX_API_KEY"))
-  print(openalexR::oa_fetch(entity = "works", title_and_abstract.search = BUSQUEDA, count_only = TRUE))
-}
+# **La búsqueda en vivo ya la hiciste en la práctica 1a.** Aquí no se consulta internet: se trabaja con la descarga congelada, para que todo el grupo vea los mismos números.
 # %% [md]
 # ## El corpus congelado
 #

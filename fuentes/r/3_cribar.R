@@ -23,7 +23,7 @@
 # - **3b.** Cómo se mide el error de un modelo de lenguaje.
 # - **3c.** Simulación de aprendizaje activo.
 #
-# **Qué necesitas:** Colab con entorno R, una pareja de trabajo y algún programa de hoja de cálculo.
+# **Qué necesitas:** Colab con entorno R y una pareja de trabajo.
 #
 # **Qué tendrás al final:** tus decisiones, una medida de acuerdo con tu pareja, una lista de registros ordenados para seguir cribando y una ficha de uso de IA.
 #
@@ -55,25 +55,21 @@ corpus <- leer("corpus_limpio.csv"); modelo <- leer("etiquetas_modelo_demo.csv")
 #
 # **Por qué dos personas.** Cualquiera se equivoca o interpreta distinto. Si dos deciden por separado, los desacuerdos muestran errores y criterios poco claros.
 #
-# **Qué hacer**
+# **Qué hacer.** No hay archivos que bajar ni subir.
 #
-# 1. Cambia `PERSONA` a tu letra, `"A"` o `"B"`, y ejecuta.
-# 2. En el panel de archivos de Colab (icono de carpeta), entra en `datos` y descarga tu archivo `persona_A.csv` o `persona_B.csv`.
-# 3. Ábrelo en una hoja de cálculo. Llena la columna `decision` con 1 o 0 en los 20 registros. **No hablen entre ustedes.**
-# 4. Guarda como CSV (UTF-8, separado por comas), con el mismo nombre.
-# 5. En **un mismo cuaderno**, sube los dos archivos a la carpeta `datos`, reemplazando los vacíos.
+# 1. Ejecuta la celda de abajo: muestra los mismos 20 registros, numerados, a toda la sala.
+# 2. Cada quien, **sin hablar**, decide 1 (incluir) o 0 (excluir) en cada uno, en una hoja de papel o en el cuaderno.
+# 3. En la celda siguiente escribe tus 20 decisiones en `MIS_DECISIONES`, en orden. Tu pareja te dicta las suyas y las copias en `DECISIONES_PAREJA`.
 #
-# Los dos reciben los mismos 20 registros: los primeros de `muestra_cribado.csv`. La celda no sobrescribe un archivo que ya existe.
-#
-# **Cuidado:** Colab borra los archivos cuando se cierra la sesión. Conserva tu copia descargada.
-#
-# **Qué deberías ver.** Un mensaje que te pide llenar la columna `decision`.
+# **Qué deberías ver.** Los 20 títulos con el inicio de su resumen.
 # %%
-PERSONA <- "A"   # cada integrante pone su letra: "A" o "B"
-# Crea tu archivo con 20 registros. Si ya existe, no se sobrescribe, así no pierdes tus decisiones.
-destino <- file.path(DATOS, paste0("persona_", PERSONA, ".csv"))
-if (!file.exists(destino)) write.csv(head(leer("muestra_cribado.csv"), 20), destino, row.names = FALSE, na = "", fileEncoding = "UTF-8")
-cat("Llena la columna decision (1/0) en", destino, "y vuelve a ejecutar lo de abajo.\n")
+# Los mismos 20 registros para todas las parejas: los primeros de muestra_cribado.csv.
+muestra <- head(leer("muestra_cribado.csv"), 20)
+for (i in seq_len(nrow(muestra))) {
+  r <- gsub("\\s+", " ", muestra$resumen[i])
+  cat(sprintf("\n[%d] %s (%s)\n     %s\n", i, muestra$titulo[i], muestra$anio[i],
+              if (is.na(r) || r == "") "(sin resumen)" else paste0(substr(r, 1, 300), "…")))
+}
 # %% [md]
 # ## Medir el acuerdo: kappa
 #
@@ -92,36 +88,53 @@ cat("Llena la columna decision (1/0) en", destino, "y vuelve a ejecutar lo de ab
 #
 # 1 es acuerdo total. 0 es igual que al azar.
 #
+# **Tu decisión.** Escribe las dos listas de 20 números (solo 1 y 0) y ejecuta.
+#
 # **Qué deberías ver.**
 #
-# - Sin archivos llenos: `Aún no hay archivos; ejemplo inventado: kappa = 0.47`.
-# - Con los dos: una tabla de 2 × 2 (filas, persona A; columnas, persona B), el kappa y los títulos en que no coincidieron.
-#
-# **Después.** Se crea `consenso_borrador.csv` en `salidas_r`. Conversen cada desacuerdo, llenen las celdas vacías de la columna `decision` y guarden el resultado como `consenso.csv` en `datos`. El **consenso** es la decisión acordada.
+# - Mientras falten decisiones: cuántas llevan y el ejemplo inventado, `kappa = 0.47`.
+# - Con las dos listas: una tabla de 2 × 2 (filas, tú; columnas, tu pareja), su kappa y los registros en que no coincidieron.
 #
 # **Piensa:** si su kappa es bajo, ¿el problema es de las personas o de cómo está escrito el criterio?
 # %%
+MIS_DECISIONES    <- c()   # tus 20 decisiones, en orden; por ejemplo c(1, 0, 0, 1, ...)
+DECISIONES_PAREJA <- c()   # las 20 de tu pareja, en el mismo orden
 # tabla() cruza las decisiones de dos personas. kappa (de Cohen) mide su acuerdo descontando
 # el que se esperaría por azar: 1 es acuerdo total y 0 es como al azar.
-# opcional() abre un archivo solo si existe y ya tiene alguna decisión.
 tabla <- function(a, b) table(factor(a, 0:1), factor(b, 0:1))
 kappa <- function(a, b) { t <- tabla(a, b); n <- sum(t); po <- sum(diag(t)) / n; pe <- sum(rowSums(t) * colSums(t)) / n^2; (po - pe) / (1 - pe) }
-opcional <- function(f) if (file.exists(file.path(DATOS, f))) { x <- leer(f); x <- x[!is.na(x$decision), c("id", "decision")]; if (nrow(x)) x }
-A <- opcional("persona_A.csv"); B <- opcional("persona_B.csv")
-# Si están los archivos de A y B, verás su tabla, el kappa y los títulos en que no coinciden.
-# Si falta alguno, verás un kappa calculado con datos inventados.
-if (!is.null(A) && !is.null(B)) {
-  ab <- merge(A, B, by = "id", suffixes = c("_A", "_B"))
-  print(tabla(ab$decision_A, ab$decision_B)); cat("kappa:", round(kappa(ab$decision_A, ab$decision_B), 2), "\n")
-  print(merge(ab[ab$decision_A != ab$decision_B, ], corpus[, c("id", "titulo")]))
-  ab$decision <- ifelse(ab$decision_A == ab$decision_B, ab$decision_A, NA)
-  write.csv(merge(ab, corpus[, c("id", "titulo")]), file.path(SAL, "consenso_borrador.csv"), row.names = FALSE, na = "")
-  cat("Resuelvan las celdas vacías de consenso_borrador.csv y guárdenlo como", file.path(DATOS, "consenso.csv"), "\n")
-} else cat("Aún no hay archivos; ejemplo inventado: kappa =", round(kappa(c(1,1,0,0,0,1,0,0), c(1,0,0,0,0,1,0,1)), 2), "\n")
+listo <- length(MIS_DECISIONES) == 20 && length(DECISIONES_PAREJA) == 20 && all(c(MIS_DECISIONES, DECISIONES_PAREJA) %in% 0:1)
+if (listo) {
+  t <- tabla(MIS_DECISIONES, DECISIONES_PAREJA); names(dimnames(t)) <- c("yo", "pareja"); print(t)
+  cat("kappa:", round(kappa(MIS_DECISIONES, DECISIONES_PAREJA), 2), "\n")
+  dif <- which(MIS_DECISIONES != DECISIONES_PAREJA)
+  cat("\nNo coincidieron en", length(dif), "registros:\n"); cat(sprintf("[%d] %s\n", dif, muestra$titulo[dif]), sep = "")
+} else cat("Llevan", length(MIS_DECISIONES), "y", length(DECISIONES_PAREJA), "de 20 decisiones (solo 1 y 0).",
+           "Ejemplo inventado: kappa =", round(kappa(c(1,1,0,0,0,1,0,0), c(1,0,0,0,0,1,0,1)), 2), "\n")
+# %% [md]
+# ## El consenso
+#
+# El **consenso** es la decisión acordada. Conversen cada desacuerdo.
+#
+# - Donde coincidieron, se queda su decisión.
+# - Donde no, se **incluye** por omisión: ante la duda, incluir.
+# - Si acuerdan otra cosa, anótenla en `ACUERDO` con el número del registro: `c("3" = 0, "17" = 1)`.
+#
+# **Qué deberías ver.** Cuántos de los 20 incluye el consenso. Se guarda en `salidas_r/consenso.csv`, y la práctica 3b lo usa para auditar al modelo.
+# %%
+ACUERDO <- c()   # por ejemplo c("3" = 0): el registro 3 se excluye
+consenso <- NULL
+if (listo) {
+  dec <- ifelse(MIS_DECISIONES == DECISIONES_PAREJA, MIS_DECISIONES, 1)
+  if (length(ACUERDO)) dec[as.integer(names(ACUERDO))] <- ACUERDO
+  consenso <- data.frame(id = muestra$id, decision = dec)
+  write.csv(merge(consenso, muestra[, c("id", "titulo")]), file.path(SAL, "consenso.csv"), row.names = FALSE, fileEncoding = "UTF-8")
+  cat("El consenso incluye", sum(dec), "de 20. Guardado en", file.path(SAL, "consenso.csv"), "\n")
+} else cat("Sin consenso todavía: la práctica 3b solo mostrará el total del modelo.\n")
 # %% [md]
 # ## 3b. Errores de un modelo de lenguaje
 #
-# Un **modelo de lenguaje** es un programa que genera texto; se le puede pedir que decida si incluir un registro. Para saber si lo hace bien se compara con una **referencia**. Aquí la referencia es tu consenso humano (`consenso.csv`).
+# Un **modelo de lenguaje** es un programa que genera texto; se le puede pedir que decida si incluir un registro. Para saber si lo hace bien se compara con una **referencia**. Aquí la referencia es el consenso de tu pareja (práctica 3a).
 #
 # Hay cuatro resultados posibles:
 #
@@ -138,7 +151,7 @@ if (!is.null(A) && !is.null(B)) {
 #
 # En cribado, un falso negativo suele ser el error más grave: ese estudio ya no se vuelve a ver.
 #
-# **Qué deberías ver.** Si no existe `consenso.csv`, solo `Incluidos por el modelo: 49 de 120`. Si existe, además las medidas y los títulos que el modelo perdió.
+# **Qué deberías ver.** Si aún no hay consenso, solo `Incluidos por el modelo: 49 de 120`. Si existe, además las medidas y los títulos que el modelo perdió.
 #
 # **Ojo:** con 20 registros, un solo error cambia mucho los porcentajes. No generalices.
 # %%
@@ -151,8 +164,7 @@ desempeno <- function(ref, pred) {
   round(c(n = length(ref), sensibilidad = vp / max(vp + fn, 1), especificidad = vn / max(vn + fp, 1),
           precision = vp / max(vp + fp, 1), relevantes_perdidos = fn, kappa = kappa(ref, pred)), 2)
 }
-# Solo se evalúa si ya guardaste consenso.csv en "datos". La última línea se muestra siempre.
-consenso <- opcional("consenso.csv")
+# Solo se evalúa si ya hay consenso (práctica 3a). La última línea se muestra siempre.
 if (!is.null(consenso)) {
   m <- merge(consenso, modelo); print(desempeno(m$decision, m$decision_modelo))
   perdidos <- merge(m[m$decision == 1 & m$decision_modelo == 0, ], corpus[, c("id", "titulo")])
@@ -296,11 +308,10 @@ if (USAR_API) {
 #
 # | Lo que pasa | Qué hacer |
 # |---|---|
-# | Sigue diciendo "Aún no hay archivos" | Los dos archivos deben estar en `datos`, llamarse exactamente `persona_A.csv` y `persona_B.csv` y tener la columna `decision` llena. |
-# | Error al leer tu CSV | La hoja de cálculo pudo guardarlo con punto y coma. Guárdalo de nuevo como CSV separado por comas, UTF-8. |
+# | Sigue diciendo "Llevan … de 20 decisiones" | Cada lista debe tener exactamente 20 números, separados por comas, solo 1 y 0. |
 # | La tabla o el kappa salen raros | Usa solo 1 y 0. No escribas "sí" o "no". |
-# | kappa sale `NaN` | Ocurre cuando todas las decisiones son iguales. Revisa los archivos. |
-# | `object 'consenso' not found` | Ejecuta la celda de 3b antes de la de priorizar. |
+# | kappa sale `NaN` | Ocurre cuando todas las decisiones son iguales. Revisa las dos listas. |
+# | `object 'consenso' not found` | Ejecuta la celda del consenso (3a) antes de la de priorizar. |
 # | `object 'base' not found` o similar al usar la API | Ejecuta antes todas las celdas anteriores. |
 #
 # **Sigue:** cuaderno 4, bibliometría.

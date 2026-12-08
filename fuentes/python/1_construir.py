@@ -3,13 +3,13 @@
 #
 # **Para qué sirve.** Una **síntesis de evidencia** reúne y resume, con un método explícito, lo que se ha publicado sobre una pregunta. Antes de resumir hay que juntar los textos. A ese conjunto le llamamos **corpus**: aquí, una tabla donde cada fila es un **registro** (los datos de una publicación: título, año, resumen, etcétera).
 #
-# **Pregunta del caso:** ¿qué se sabe sobre la adaptación al cambio climático de la agricultura y los sistemas alimentarios en México?
+# **Pregunta del caso:** ¿qué se sabe sobre la adaptación al cambio climático de la agricultura, la pesca y los sistemas alimentarios en México?
 #
 # Para ordenar la pregunta usamos **PCC**: Población, Concepto y Contexto.
 #
 # | PCC | En este caso |
 # |---|---|
-# | Población | agricultura, sistemas alimentarios, personas productoras |
+# | Población | agricultura, pesca, sistemas alimentarios, personas productoras |
 # | Concepto | adaptación al cambio climático |
 # | Contexto | México |
 #
@@ -78,41 +78,7 @@ DATOS = "datos" if os.path.isdir("datos") else "../datos"
 #
 # Casi siempre, al ganar una pierdes algo de la otra.
 # %% [md]
-# **Qué vamos a hacer.** Escribir la cadena y definir una función (un conjunto de instrucciones con nombre) llamada `contar`. Esa función le pregunta a **OpenAlex**, una base abierta de literatura académica, cuántos trabajos cumplen la cadena en el título o el resumen.
-#
-# **Por qué.** El número de resultados te ayuda a calibrar la cadena antes de descargar nada.
-#
-# **Qué deberías ver.** Nada, porque `EN_VIVO` está en `False` (falso, apagado). Si lo cambias a `True`, verás un número, o un aviso de que no hay conexión o se acabó la cuota. Sin clave, la cuota es pequeña y se comparte entre quienes usan la misma red.
-#
-# Si tienes tu clave gratuita, no la escribas en el cuaderno. Antes de la celda siguiente, crea una celda de código nueva, pega esto, ejecútala y escribe la clave cuando la pida:
-#
-# `import os, getpass; os.environ["OPENALEX_API_KEY"] = getpass.getpass("Clave: ")`
-# %%
-# Tu cadena de búsqueda. Puedes cambiar los términos; respeta las comillas y los paréntesis.
-# La función contar pregunta a OpenAlex (base abierta de literatura académica) cuántos trabajos
-# tienen esa cadena en el título o el resumen. No descarga los trabajos.
-BUSQUEDA = '("climate change" AND adaptation) AND (agriculture OR "food security" OR farmers) AND Mexico'
-def contar(q):
-    p = {"filter": "title_and_abstract.search:" + q, "per-page": 1}
-    # Si definiste la variable de entorno OPENALEX_API_KEY (tu clave), se usa.
-    if os.environ.get("OPENALEX_API_KEY"): p["api_key"] = os.environ["OPENALEX_API_KEY"]
-    try:
-        with urllib.request.urlopen("https://api.openalex.org/works?" + urllib.parse.urlencode(p), timeout=30) as r:
-            return json.load(r)["meta"]["count"]
-    except Exception as e:
-        return f"sin conexión o sin cuota ({e})"
-# Con False no se consulta internet y esta celda no muestra nada. Con True verás un número
-# (o un aviso si no hay conexión o se acabó la cuota).
-EN_VIVO = False   # cambia a True si tienes tu clave gratuita de OpenAlex
-if EN_VIVO:
-    print(contar(BUSQUEDA))
-# %% [md]
-# **Prueba tú** (con `EN_VIVO = True`). Cambia una cosa a la vez y vuelve a ejecutar la celda de arriba:
-#
-# 1. Quita el bloque de agricultura.
-# 2. Añade `OR maize OR coffee` dentro del paréntesis de agricultura.
-#
-# ¿Cuánto cambia el número? ¿Qué ganas y qué pierdes? Anota la cadena original para poder regresar a ella.
+# **La búsqueda en vivo ya la hiciste en la práctica 1a.** Aquí no se consulta internet: se trabaja con la descarga congelada, para que todo el grupo vea los mismos números.
 # %% [md]
 # ## El corpus congelado
 #
@@ -204,5 +170,4 @@ print(crudo["titulo"].str.contains(SINONIMO, case=False, na=False).sum(), "títu
 # - `NameError: name ... is not defined`: te saltaste una celda. Ejecuta desde la primera, en orden.
 # - `SyntaxError` al cambiar la cadena o una lista: falta o sobra una comilla, una coma o un paréntesis. Compara con el original.
 # - Un error al bajar los datos: revisa tu internet y vuelve a ejecutar el paso 0.
-# - `contar` devuelve «sin conexión o sin cuota»: puedes seguir sin eso. El resto del cuaderno usa la descarga congelada.
 # - Un conteo de 0 en la prueba centinela: revisa la ortografía y el idioma antes de culpar a la cadena.

@@ -1,7 +1,7 @@
 # %% [md]
 # # 1c. ¿Qué está dejando fuera nuestra búsqueda?
 #
-# **Pregunta del curso:** ¿qué se sabe sobre la adaptación al cambio climático de la agricultura y los sistemas alimentarios en México?
+# **Pregunta del curso:** ¿qué se sabe sobre la adaptación al cambio climático de la agricultura, la pesca y los sistemas alimentarios en México?
 #
 # **El problema.** La cadena del taller no recupera un estudio sobre caficultores del Soconusco, Chiapas, que sí es del tema. El estudio dice *adaptive capacity* (capacidad adaptativa), pero no *adaptation*.
 #

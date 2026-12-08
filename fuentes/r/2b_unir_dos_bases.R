@@ -1,7 +1,7 @@
 # %% [md]
 # # 2b. Buscar en dos bases, unirlas y completar los registros
 #
-# **Pregunta del curso:** ¿qué se sabe sobre la adaptación al cambio climático de la agricultura y los sistemas alimentarios en México?
+# **Pregunta del curso:** ¿qué se sabe sobre la adaptación al cambio climático de la agricultura, la pesca y los sistemas alimentarios en México?
 #
 # **Qué vas a hacer**
 #
