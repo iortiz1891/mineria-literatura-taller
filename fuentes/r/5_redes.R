@@ -23,7 +23,7 @@
 #
 # **Cómo ejecutar:** botón de play o **Shift+Enter**, en orden.
 #
-# Se usa el corpus depurado completo, **sin cribar**. Las comunidades pueden diferir de las del cuaderno de Python.
+**Con qué datos:** solo los **478 incluidos por el modelo** en la práctica 3, de forma provisional. Las comunidades pueden diferir de las del cuaderno de Python.
 # %% [md]
 # **Qué vamos a hacer.** Abrir los datos y definir herramientas que se usarán tres veces: una resume una red, otra la dibuja y otra forma pares.
 #
@@ -34,7 +34,7 @@
 # - **Modularidad:** qué tan separadas quedan las comunidades. Más alta, más separadas.
 # - **ARI** (índice de Rand ajustado): compara dos formas de agrupar. 1 = iguales; cerca de 0 = parecido como al azar. Aquí se repite el agrupamiento con 20 semillas distintas y se reporta el ARI mediano. La **semilla** fija el azar.
 #
-# **Qué deberías ver.** Nada, salvo avisos normales sobre objetos `masked` al cargar `igraph`.
+# **Qué deberías ver.** `478 registros incluidos de forma PROVISIONAL`. Los avisos sobre objetos `masked` al cargar `igraph` son normales.
 # %%
 # igraph es el paquete para trabajar con redes. Se instala solo si falta.
 if (!requireNamespace("igraph", quietly = TRUE)) install.packages("igraph")
@@ -48,14 +48,18 @@ if (!dir.exists("../datos")) {
     if (!file.exists(file.path("datos", archivo)))   # solo baja lo que falta
       download.file(paste0(BASE, archivo), file.path("datos", archivo), mode = "wb", quiet = TRUE)
 }
-# Se abren el corpus depurado y una tabla con los datos de las obras más citadas.
+# Se abren el corpus depurado, el cribado del modelo y una tabla con los datos de las obras más citadas.
 DATOS <- if (dir.exists("datos")) "datos" else "../datos"
 SAL <- "salidas_r"; dir.create(SAL, showWarnings = FALSE)
 corpus <- read.csv(file.path(DATOS, "corpus_limpio.csv"), encoding = "UTF-8")
+# Solo se usan los registros que el modelo incluyó en la práctica 3: "inc".
+cribado <- read.csv(file.path(DATOS, "cribado_modelo.csv"), encoding = "UTF-8")
+inc <- corpus[corpus$id %in% cribado$id[cribado$decision_modelo == 1], ]
+cat(nrow(inc), "registros incluidos de forma PROVISIONAL (cribado por un modelo, falta revisión humana)\n")
 titulos <- read.csv(file.path(DATOS, "referencias_cocitadas.csv"), encoding = "UTF-8")
 # lista() separa los textos con ";" en listas sin repetidos. "refs": referencias de cada documento.
 lista <- function(s) lapply(strsplit(ifelse(is.na(s), "", s), ";"), function(x) sort(unique(trimws(x[nzchar(trimws(x))]))))
-refs <- setNames(lista(corpus$referencias), corpus$id)
+refs <- setNames(lista(inc$referencias), inc$id)
 # En una red, los nodos son los puntos y los enlaces las líneas que los unen.
 # Comunidad: grupo de nodos más conectados entre sí que con el resto (método de Louvain).
 # resumir() imprime el tamaño de la red; "componente mayor" es el grupo conectado más grande.
@@ -100,15 +104,15 @@ enlaces <- function(listas) do.call(rbind, lapply(listas, function(l) if (length
 #
 # **Cuidado:** la unión es por nombre. Hay riesgo con homónimos (dos personas, un nombre) y con variantes (una persona, dos nombres).
 #
-# **Qué deberías ver.** 322 nodos, 1102 enlaces, componente mayor de 166, 45 comunidades, modularidad 0.81 y ARI mediano 1. Y el dibujo, con etiqueta en algunos nodos.
+# **Qué deberías ver.** 260 nodos, 907 enlaces, componente mayor de 146, 34 comunidades, modularidad 0.79 y ARI mediano 0.92. Y el dibujo, con etiqueta en algunos nodos.
 #
-# **Qué significa.** El componente mayor junta a la mitad de los nodos (166 de 322): la otra mitad son grupos que no publican con el resto, al menos en este corpus.
+# **Qué significa.** El componente mayor junta a poco más de la mitad de los nodos (146 de 260): el resto son grupos que no publican con los demás, al menos entre los incluidos.
 #
 # **Prueba tú:** cambia `>= 2` por `>= 3`. La red se hará más pequeña.
 # %%
 # Coautoría: dos personas se unen si firman juntas. Solo entran nombres con 2 documentos o más
 # (puedes cambiar ese 2). El peso del enlace es el número de documentos que comparten.
-aut <- lista(corpus$autores); n_doc <- table(unlist(aut)); frecuentes <- names(n_doc)[n_doc >= 2]
+aut <- lista(inc$autores); n_doc <- table(unlist(aut)); frecuentes <- names(n_doc)[n_doc >= 2]
 p <- enlaces(lapply(aut, function(l) l[l %in% frecuentes]))
 e <- aggregate(weight ~ a + b, data.frame(a = p[, 1], b = p[, 2], weight = 1), sum)
 A <- graph_from_data_frame(e, directed = FALSE)
@@ -125,7 +129,9 @@ dibujar(A, com_a, V(A)$name, as.numeric(n_doc[V(A)$name]) * 4, "red_coautoria")
 #
 # **Qué vamos a hacer.** Usar documentos con 5 referencias o más y unir los pares con 3 o más en común.
 #
-# **Qué deberías ver.** 328 nodos, 1172 enlaces, componente mayor de 308, 29 comunidades, modularidad 0.65 y ARI mediano 0.72. Luego, 3 títulos de cada uno de los 6 grupos más grandes y el dibujo. En los títulos se asoman temas como pesca de pequeña escala, pequeños productores, maíz, café o sequía y migración. Un grupo trata del agua en **New Mexico** (Estados Unidos): la búsqueda de "Mexico" también lo atrapa. Hay que quitarlo en el cribado.
+# **Qué deberías ver.** 228 nodos, 892 enlaces, componente mayor de 209, 19 comunidades, modularidad 0.63 y ARI mediano 0.75. Luego, 3 títulos de cada uno de los 6 grupos más grandes y el dibujo. En los títulos se asoman temas como maíz y semillas, pesca de pequeña escala, pequeños productores, café, sequía y migración, y la Mixteca de Oaxaca.
+#
+# Sin cribar salía un grupo sobre el agua en **New Mexico** (Estados Unidos), porque la búsqueda de "Mexico" también lo atrapa. Entre los 478 ya no está: el cribado lo quitó.
 #
 # **Piensa:** lee los títulos de un grupo. ¿Qué nombre le pondrías? ¿Hay alguno que no encaje?
 # %%
@@ -142,10 +148,10 @@ B <- graph_from_data_frame(data.frame(a = docs[i[, 1]], b = docs[i[, 2]], weight
 com_b <- resumir(B, "acoplamiento")
 # Muestra 3 títulos de cada uno de los 6 grupos más grandes y dibuja la red.
 # Las etiquetas son la última palabra del nombre de quien firma primero y el año.
-m <- match(V(B)$name, corpus$id)
-for (g in head(communities(com_b)[order(-sizes(com_b))], 6)) { cat("\nGrupo de", length(g), "documentos\n"); cat(paste(" -", substr(corpus$titulo[match(head(g[order(-strength(B)[g])], 3), corpus$id)], 1, 100)), sep = "\n") }
-ap <- sapply(strsplit(corpus$autores[m], ";"), function(x) if (length(x)) tail(strsplit(trimws(x[1]), " ")[[1]], 1) else "")
-dibujar(B, com_b, paste(ap, corpus$anio[m]), strength(B) * 8, "red_acoplamiento")
+m <- match(V(B)$name, inc$id)
+for (g in head(communities(com_b)[order(-sizes(com_b))], 6)) { cat("\nGrupo de", length(g), "documentos\n"); cat(paste(" -", substr(inc$titulo[match(head(g[order(-strength(B)[g])], 3), inc$id)], 1, 100)), sep = "\n") }
+ap <- sapply(strsplit(inc$autores[m], ";"), function(x) if (length(x)) tail(strsplit(trimws(x[1]), " ")[[1]], 1) else "")
+dibujar(B, com_b, paste(ap, inc$anio[m]), strength(B) * 8, "red_acoplamiento")
 # %% [md]
 # ## Co-citación (Small, 1973)
 #
@@ -155,7 +161,7 @@ dibujar(B, com_b, paste(ap, corpus$anio[m]), strength(B) * 8, "red_acoplamiento"
 #
 # **Qué vamos a hacer.** Usar obras citadas 5 veces o más, y pares citados juntos al menos 3 veces.
 #
-# **Qué deberías ver.** 231 nodos, 869 enlaces, componente mayor de 223, 14 comunidades, modularidad 0.64 y ARI mediano 0.71. Después, hasta 5 obras por comunidad con las veces que se citan. Una comunidad reúne obras sobre café; otra, varias sobre maíz.
+# **Qué deberías ver.** 183 nodos, 728 enlaces, componente mayor de 172, 12 comunidades, modularidad 0.62 y ARI mediano 0.91. Después, hasta 5 obras por comunidad con las veces que se citan. Una comunidad reúne obras sobre café; otra, varias sobre maíz.
 #
 # Se guarda `red_cocitacion.graphml`, que puedes abrir en Gephi (un programa para explorar redes).
 #

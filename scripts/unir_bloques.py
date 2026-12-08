@@ -38,8 +38,8 @@ TARJETAS = {
        "🧊 Los 478 son el cribado **congelado** del modelo (`cribado_modelo.csv`), sin validación humana: un cribado humano completo toma días, no minutos.",
        "«Primero, contar: la literatura está muy dispersa», «Lo más citado no es lo más pertinente», «La red de palabras de los 478 incluidos: siete comunidades», «Las comunidades se leen y se nombran a mano» y «Las referencias compartidas señalan los pilares»",
        "La práctica 5 arma tres redes más."),
- "5": ("Los 853 (incluye literatura que no responde la pregunta)", "El nombre de un grupo y cuál habría que sacar", "Un grupo nombrado y uno fuera de tema",
-       "🧊 **Congelado**: el mismo corpus de la práctica 2.",
+ "5": ("Los 478 incluidos por el modelo", "El nombre de un grupo y si alguno no encaja", "Un grupo nombrado y lo que lo sostiene",
+       "🧊 Los 478 son el cribado **congelado** del modelo (`cribado_modelo.csv`), sin validación humana.",
        "«Coautoría: un núcleo y muchos grupos sueltos», «Acoplamiento: documentos que comparten base» y «Co-citación: la base intelectual del conjunto»", "Bloque 5: temas y mapa de evidencia."),
  "6": ("Los 853", "Cuántos temas (K) y su nombre", "Los temas que sí sostendrías en un artículo",
        "🧊 **Congelado**: el mismo corpus de la práctica 2.",
@@ -53,7 +53,7 @@ RELEVO = {
  "bloque1_corpus": ("la pregunta y el protocolo (PCC)", "la base completa de la búsqueda ampliada: 1172 registros de OpenAlex y Scopus, todavía con duplicados"),
  "bloque2_depurar": ("la base completa del bloque 1: 797 registros de OpenAlex y 375 de Scopus", "869 registros sin duplicados y la base completada: 853 (753 de OpenAlex y 100 de Scopus completados con OpenAlex)"),
  "bloque3_cribar": ("los 853 del bloque 2", "decisiones de inclusión (478 incluidos provisionales, cribados por un modelo) y su ficha de extracción"),
- "bloque4_bibliometria": ("los 853 y los 478 incluidos provisionales", "redes de palabras, autores y citas"),
+ "bloque4_bibliometria": ("los 478 incluidos provisionales", "redes de palabras, autores y citas"),
  "bloque5_temas_mapa": ("los 853, los 478 incluidos provisionales y su ficha de extracción", "temas y dos mapas de evidencia"),
 }
 
