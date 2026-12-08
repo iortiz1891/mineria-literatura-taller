@@ -1,9 +1,9 @@
 # %% [md]
-# # 2. Unir y depurar
+# # 2. Depurar la base completa
 #
 # **Qué vas a hacer, en orden** (el mismo de las diapositivas):
 #
-# 1. Juntar las dos bases: OpenAlex y Scopus.
+# 1. Abrir la base completa de la práctica 1: OpenAlex + Scopus, búsqueda ampliada (1172 registros).
 # 2. Normalizar los títulos.
 # 3. Quitar duplicados en cascada, de lo seguro a lo dudoso: mismo ID, mismo DOI, mismo título.
 # 4. Marcar los tipos de documento no elegibles.
@@ -14,30 +14,26 @@
 #
 # **La regla:** nada se borra en silencio. Cada registro excluido queda con su **motivo**.
 #
-# **Antes de empezar: sube `scopus.csv`.** Son los 375 registros que dio Scopus el 7 de diciembre de 2026 con las cadenas finales. Descárgalo del enlace que te dio el instructor y arrástralo al panel de archivos de Colab (ícono de carpeta, a la izquierda). Debe llamarse exactamente `scopus.csv`. **No lo subas a un repositorio público ni lo compartas fuera del curso:** los registros de Scopus tienen condiciones de uso.
+# **Antes de empezar: sube otra vez `scopus.csv`** (el mismo de la práctica 1) al panel de archivos de Colab: cada cuaderno abre una sesión nueva. **No lo subas a un repositorio público ni lo compartas fuera del curso.**
 # %% [md]
-# ## 1. Juntar las dos bases
+# ## 1. Abrir la base completa
 #
-# Una revisión busca en más de una base y luego **junta todo antes de depurar**. Así los duplicados se quitan una sola vez, dentro de cada base y entre las dos.
-#
-# Cada base nombra distinto sus columnas. `transmute()` deja las dos con **los mismos nombres**; `bind_rows()` pone una tabla debajo de la otra.
+# Es la misma base con la que terminó la práctica 1: las dos bases, con la búsqueda ampliada, juntas en una tabla. Ahora se **depura una sola vez**: los duplicados se quitan dentro de cada base y entre las dos.
 #
 # **Qué deberías ver.** `OpenAlex 797` y `Scopus 375`: **1172 registros identificados**.
 #
-# El archivo de Scopus viene de la vista básica de su API: trae ID, DOI, título, año y revista, pero **no** resumen ni tipo de documento.
+# El archivo de Scopus trae ID, DOI, título, año y revista, pero **no** resumen ni tipo de documento.
 # %%
 # Un paquete es un conjunto de funciones extra. Se instala solo si falta.
 #   dplyr ordena y agrega columnas; stringr trabaja con texto; stringdist mide qué tan parecidos son dos textos.
 for (p in c("dplyr", "stringr", "stringdist")) if (!requireNamespace(p, quietly = TRUE)) install.packages(p)
 suppressPackageStartupMessages({ library(dplyr); library(stringr); library(stringdist) })
 BASE <- "https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/datos/"
-# OpenAlex: los 797 de la práctica 1, desde el repositorio del curso.
-openalex <- read.csv(paste0(BASE, "corpus_mejorado_crudo.csv"), encoding = "UTF-8") |>
+# Las mismas líneas de la práctica 1: cada base con los mismos nombres de columna, una debajo de la otra.
+openalex <- read.csv(paste0(BASE, "corpus_mejorado_crudo.csv")) |>
   transmute(base = "OpenAlex", id, doi = str_remove(doi, "https://doi.org/"), titulo, anio, tipo, resumen, citas)
-# Scopus: el archivo que subiste. Sus columnas se renombran igual que las de OpenAlex.
-scopus <- read.csv("scopus.csv", check.names = FALSE, fileEncoding = "UTF-8-BOM") |>
-  transmute(base = "Scopus", id = EID, doi = DOI, titulo = Title, anio = Year, tipo = NA, resumen = "", citas = NA)
-# El DOI se pasa a minúsculas para que "10.1016/J.X" y "10.1016/j.x" coincidan.
+scopus <- read.csv("scopus.csv", check.names = FALSE) |> filter(Busqueda == "ampliada") |>
+  transmute(base = "Scopus", id = EID, doi = DOI, titulo = Title, anio = Year, resumen = "")
 juntos <- bind_rows(openalex, scopus) |> mutate(doi = str_to_lower(doi))
 count(juntos, base)
 cat("Registros identificados:", nrow(juntos), "\n")

@@ -9,15 +9,15 @@ Una aproximación desde la ciencia de datos y la IA.
 
 | Bloque | Contenido | R | Python |
 |---|---|---|---|
-| 1 | Buscar y construir el corpus: API, bitácora, exploración y cadena ampliada | [R](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/r/bloque1_corpus.ipynb) | [Python](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/python/bloque1_corpus.ipynb) |
-| 2 | Unir OpenAlex y Scopus y depurar | [R](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/r/bloque2_depurar.ipynb) | [Python](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/python/bloque2_depurar.ipynb) |
+| 1 | Buscar en OpenAlex y Scopus, juntar y comparar (cadena del taller y ampliada) | [R](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/r/bloque1_corpus.ipynb) | [Python](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/python/bloque1_corpus.ipynb) |
+| 2 | Depurar la base completa (OpenAlex + Scopus) | [R](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/r/bloque2_depurar.ipynb) | [Python](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/python/bloque2_depurar.ipynb) |
 | 3 | Cribar | [R](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/r/bloque3_cribar.ipynb) | [Python](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/python/bloque3_cribar.ipynb) |
 | 4 | Bibliometría y redes | [R](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/r/bloque4_bibliometria.ipynb) | [Python](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/python/bloque4_bibliometria.ipynb) |
 | 5 | Temas y mapa de evidencia | [R](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/r/bloque5_temas_mapa.ipynb) | [Python](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/python/bloque5_temas_mapa.ipynb) |
 
-Los cuadernos de bloque de R siguen el orden de la presentación. En Python, los bloques 1 y 2 todavía no están armados: usa los cuadernos sueltos de abajo.
+Los cuadernos de bloque de R siguen el orden de la presentación. En Python, los bloques 1 y 2 siguen la versión anterior, sin Scopus.
 
-La práctica 2 necesita `scopus.csv`, que el instructor comparte solo con quienes toman el curso: los registros de Scopus no se pueden publicar.
+Las prácticas 1 y 2 necesitan `scopus.csv`, que el instructor comparte solo con quienes toman el curso: los registros de Scopus no se pueden publicar.
 
 ## Cómo usarlo
 1. Haz clic en **Abrir en Colab** en el cuaderno que toque (necesitas una cuenta de Google).
@@ -53,7 +53,7 @@ La [guía de participantes](guia_participante.md) tiene el programa, los criteri
 
 ## Sobre los datos
 - Registros descargados de [OpenAlex](https://openalex.org). Los resúmenes pertenecen a sus autores o editoriales.
-- **Hay dos corpus.** La primera búsqueda (`corpus_crudo.csv`, 424 registros, 2 de diciembre de 2026) se explora en la práctica 1. La búsqueda ampliada (`corpus_mejorado_crudo.csv`, 797 registros, 7 de diciembre de 2026) es la que sale de la práctica 1 y entra a la 2. Ahí se une con los 375 registros de Scopus; quedan 872 sin duplicados, 754 de ellos de OpenAlex, que son los que siguen en el curso.
+- **Hay dos corpus.** La primera búsqueda (`corpus_crudo.csv`, 424 registros, 2 de diciembre de 2026) y la búsqueda ampliada (`corpus_mejorado_crudo.csv`, 797 registros, 7 de diciembre de 2026) se comparan en la práctica 1 con lo que trae Scopus (184 y 375 registros). En la práctica 2 se depura la base ampliada completa, OpenAlex + Scopus: quedan 872 sin duplicados, 754 de ellos de OpenAlex, que son los que siguen en el curso.
 - La búsqueda ampliada trae más material útil y también más ruido (por ejemplo, estudios de *New Mexico*): se quita en el cribado.
 - Los dos archivos `*_cadena_ampliada.csv` (práctica 1, pasos 8 y 9) se consultaron el 7 de diciembre de 2026.
 - Se omitieron las direcciones de correo que aparecían dentro de algunos resúmenes.
