@@ -43,7 +43,7 @@ TARJETAS = {
        "🧊 Los 478 son el cribado **congelado** del modelo (`cribado_modelo.csv`), sin validación humana.",
        "«Coautoría: un núcleo y muchos grupos sueltos», «Acoplamiento: documentos que comparten base» y «Co-citación: la base intelectual del conjunto»", "Bloque 5: temas y mapa de evidencia."),
  "6": ("Los 478 incluidos por el modelo, sus temas de BERTopic y su ficha de extracción", "Qué nombres de la IA se sostienen, qué temas son un idioma y qué celda del mapa investigarías", "Una tabla de temas con nombre, un mapa de temas, dos mapas de evidencia y una frase prudente",
-       "🧊 **Congelado**: BERTopic se calculó en Python al preparar el curso (nombres puestos por Claude); los 478 y la ficha son del mismo modelo, sin validación humana.",
+       "En R, 🧊 **congelado**: BERTopic se calculó en Python al preparar el curso. En Python, 🔴 **en vivo**: BERTopic se calcula en el cuaderno. En los dos, los nombres de los temas los puso Claude y los 478 y la ficha son del mismo modelo, sin validación humana.",
        "«BERTopic por dentro», «Mapa de temas: BERTopic agrupa, la IA pone nombre», «Mapa A» y «Mapa B»", "Fin del recorrido: de una pregunta a un mapa."),
 }
 # De dónde viene y qué entrega cada bloque

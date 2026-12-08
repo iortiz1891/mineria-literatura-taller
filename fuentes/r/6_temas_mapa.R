@@ -109,6 +109,8 @@ print(temas_bt[, c("tema", "documentos", "nombre_ia", "terminos")], row.names = 
 #
 # **Cada número de arriba es una decisión:** 15 vecinos, 5 dimensiones, grupos de 6, método `leaf`, semilla 42. Con otros valores salen otros temas.
 #
+# **Verlo correr paso a paso:** la misma práctica en Python calcula BERTopic en vivo, celda por celda: [abrir en Colab](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/python/bloque5_temas_mapa.ipynb).
+#
 # **Correrlo tú (opcional).** La celda de abajo instala BERTopic en Colab, baja el programa, lo ejecuta y compara con el resultado congelado. Tarda unos **5 minutos** (instalación y descarga del modelo). Hoy déjala en `FALSE`.
 #
 # **Qué deberías ver** con `TRUE`: `19 temas · 204 sin tema` y el porcentaje de documentos con el mismo tema que el congelado. Con otra versión de las librerías puede no ser 100 %.
