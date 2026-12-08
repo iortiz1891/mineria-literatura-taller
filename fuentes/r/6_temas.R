@@ -11,7 +11,7 @@
 #
 # **Cómo ejecutar:** botón de play o **Shift+Enter**, en orden. Algunas celdas tardan.
 #
-# BERTopic, otro método, se trabaja en el cuaderno 6 de Python. Aquí se construye un modelo basado en palabras (NMF), escrito con R base para ver cada paso. Se pone a prueba con dos preguntas: ¿separa por idioma? ¿resiste a la semilla? Solo se usa `igraph` para comparar agrupaciones.
+# Al final, la sección 6 muestra un mapa de temas hecho con **BERTopic** sobre los 478 incluidos, con nombres puestos por una IA (resultado congelado). Antes, aquí se construye un modelo basado en palabras (NMF), escrito con R base para ver cada paso. Se pone a prueba con dos preguntas: ¿separa por idioma? ¿resiste a la semilla? Solo se usa `igraph` para comparar agrupaciones.
 # %% [md]
 # **Qué vamos a hacer.** Abrir el corpus y pegar el título con el resumen de cada documento.
 #
@@ -25,7 +25,7 @@ library(igraph)
 if (!dir.exists("../datos")) {
   BASE <- "https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/datos/"
   dir.create("datos", showWarnings = FALSE)
-  for (archivo in c("corpus_limpio.csv"))
+  for (archivo in c("corpus_limpio.csv", "temas_mapa.csv", "temas_bertopic.csv"))
     if (!file.exists(file.path("datos", archivo)))   # solo baja lo que falta
       download.file(paste0(BASE, archivo), file.path("datos", archivo), mode = "wb", quiet = TRUE)
 }
@@ -197,6 +197,112 @@ porK <- do.call(rbind, lapply(3:8, function(k) {
 print(porK, row.names = FALSE)
 write.csv(data.frame(id = corpus$id, tema = tema), file.path(SAL, "temas_nmf.csv"), row.names = FALSE)
 write.csv(estab, file.path(SAL, "temas_nmf_estabilidad.csv"), row.names = FALSE)
+# %% [md]
+# ## 6. Un mapa de temas con nombres: BERTopic + IA
+#
+# **Para qué sirve.** NMF agrupa por palabras. **BERTopic** (Grootendorst, 2022) agrupa por **significado**: un modelo de lenguaje convierte cada texto en un vector, y textos parecidos quedan cerca aunque estén en distinto idioma. Encadena cuatro piezas:
+#
+# | Paso | Qué hace |
+# |---|---|
+# | 1. Representar | Un modelo de lenguaje convierte cada título + resumen en un vector (*embedding*). Aquí, `paraphrase-multilingual-MiniLM-L12-v2`. |
+# | 2. Reducir (UMAP) | Pasa de 384 números a 5, conservando quién está cerca de quién. |
+# | 3. Agrupar (HDBSCAN) | Forma grupos donde hay muchos textos juntos. Lo que no cae en ningún grupo queda como tema **-1, sin tema**. |
+# | 4. Describir (c-TF-IDF) | Busca las palabras más propias de cada grupo. |
+#
+# Después, **un modelo de lenguaje (Claude) le pone nombre a cada tema** a partir de sus palabras y de cuatro títulos representativos.
+#
+# **Con qué datos:** los **478 incluidos** por el modelo en la práctica 3.
+#
+# **Los datos están congelados.** BERTopic solo existe en Python y tarda en instalarse en Colab. Se calculó al preparar el curso y aquí se abre el resultado: el tema de cada documento, su posición en el mapa y el nombre que le puso la IA. Ajustes usados: UMAP con 15 vecinos y semilla 42; HDBSCAN con grupos de 6 documentos o más, método `leaf`.
+#
+# **Qué deberías ver.** 19 temas y 204 documentos sin tema (43%). La tabla trae, por tema: documentos, nombre puesto por la IA y palabras principales.
+# %%
+# Se abren los dos resultados congelados de BERTopic: el tema y la posición de cada documento, y la tabla de temas.
+mapa <- read.csv(file.path(DATOS, "temas_mapa.csv"), encoding = "UTF-8")
+temas_bt <- read.csv(file.path(DATOS, "temas_bertopic.csv"), encoding = "UTF-8")
+cat(nrow(temas_bt), "temas ·", sum(mapa$tema == -1), "documentos sin tema de", nrow(mapa), "\n")
+print(temas_bt[, c("tema", "documentos", "nombre_ia", "terminos")], row.names = FALSE, right = FALSE)
+# %% [md]
+# ### El prompt que puso los nombres
+#
+# Para cada tema se armó un texto con sus palabras principales y sus cuatro títulos más cercanos al centro del grupo, y se le dio a Claude con la instrucción de abajo.
+#
+# Se envía por API: necesita **tu clave** y **puede tener costo**. Hoy no hace falta: con `USAR_API <- FALSE` solo se ve el prompt del primer tema.
+#
+# **Qué deberías ver.** La instrucción y, debajo, lo que se envía para el tema 0.
+# %%
+MODELO <- "claude-haiku-5-5"
+# La instrucción para nombrar temas.
+INSTRUCCION_TEMAS <- paste(c(
+  "Ayudas en una revisión de literatura sobre adaptación al cambio climático de la agricultura, la pesca y los sistemas alimentarios en México.",
+  "Te doy las palabras principales y cuatro títulos representativos de un tema que formó un algoritmo.",
+  "Propón un nombre corto en español, de 2 a 5 palabras, que diga de qué trata el tema.",
+  "Si los títulos comparten idioma pero no asunto, dilo en el nombre.",
+  "Responde solo con el nombre."), collapse = "\n")
+armar_tema <- function(k) paste0(INSTRUCCION_TEMAS, "\n\nPalabras: ", temas_bt$terminos[k], "\nTítulos:\n- ", gsub(" \\| ", "\n- ", temas_bt$titulos[k]))
+# nombrar(): envía el prompt de un tema a la API de Anthropic y devuelve el nombre.
+nombrar <- function(k, clave) {
+  r <- httr2::request("https://api.anthropic.com/v1/messages") |>
+    httr2::req_headers(`x-api-key` = clave, `anthropic-version` = "2023-06-01") |>
+    httr2::req_body_json(list(model = MODELO, max_tokens = 50, messages = list(list(role = "user", content = armar_tema(k))))) |>
+    httr2::req_perform() |> httr2::resp_body_json()
+  trimws(paste(unlist(lapply(r$content, function(b) b$text)), collapse = ""))
+}
+cat(armar_tema(1), "\n")
+# %% [md]
+# El envío. Con `USAR_API <- TRUE`, la celda pide tu clave en un recuadro, pide un nombre para cada tema y los pone junto a los del curso. Con `FALSE` (lo normal hoy) avisa que no se envió nada.
+#
+# Un modelo no nombra igual dos veces: compara los dos nombres y quédate con el que diga mejor lo que leíste.
+# %%
+# Déjalo en FALSE si no quieres usar la API. Con TRUE se envían a Anthropic las palabras y 4 títulos de cada tema, y puede tener costo.
+USAR_API <- FALSE
+if (USAR_API) {
+  for (p in c("httr2", "askpass")) if (!requireNamespace(p, quietly = TRUE)) install.packages(p)
+  clave <- askpass::askpass("Clave API de Anthropic")
+  tu_nombre <- sapply(seq_len(nrow(temas_bt)), nombrar, clave = clave)
+  print(data.frame(tema = temas_bt$tema, del_curso = temas_bt$nombre_ia, tu_corrida = tu_nombre), row.names = FALSE, right = FALSE)
+} else cat("USAR_API es FALSE: no se envió nada a la API.\n")
+# %% [md]
+# ### El mapa
+#
+# **Qué vamos a hacer.** Dibujar cada documento en el plano (UMAP a 2 dimensiones). Los documentos sin tema van en gris; los de cada tema, en su color, con el nombre que puso la IA y una línea hasta el centro del grupo. Se guarda `mapa_temas.png`.
+#
+# **Cómo leerlo.** Puntos cercanos tienen textos de significado parecido. Las distancias largas y la forma general no se interpretan: UMAP conserva sobre todo a los vecinos cercanos.
+#
+# **Qué deberías ver.** Los grupos grandes: pesca de pequeña escala (45) y agua y riego (36). Dos temas se llaman "(textos en español)": juntan documentos por su **idioma**, no por su asunto. Es la misma trampa que con NMF, aunque el modelo sea multilingüe.
+#
+# **Piensa:** elige un tema y lee sus cuatro títulos (`temas_bt$titulos`). ¿El nombre de la IA lo describe? ¿Qué nombre le pondrías tú?
+# %%
+# Centro de cada tema (mediana de sus puntos) y su nombre. Los documentos sin tema (-1) van en gris.
+sin <- mapa$tema == -1
+centro <- aggregate(cbind(x, y) ~ tema, mapa[!sin, ], median)
+centro$nombre <- temas_bt$nombre_ia[match(centro$tema, temas_bt$tema)]
+# Las etiquetas van en un círculo por fuera de la nube, repartidas a distancias iguales
+# y en el mismo orden (ángulo) que los temas, para que no se encimen.
+cx <- mean(centro$x); cy <- mean(centro$y); radio <- 1.12 * max(sqrt((mapa$x - cx)^2 + (mapa$y - cy)^2))
+n <- nrow(centro); angulo <- atan2(centro$y - cy, centro$x - cx); orden <- order(angulo)
+paso <- 2 * pi * (seq_len(n) - 1) / n
+inicio <- atan2(mean(sin(angulo[orden] - paso)), mean(cos(angulo[orden] - paso)))   # giro que deja cada etiqueta cerca de su tema
+centro$a[orden] <- inicio + paso
+centro$ex <- cx + radio * cos(centro$a); centro$ey <- cy + radio * sin(centro$a)
+# Un color por tema; los vecinos en el círculo reciben colores distintos.
+paleta <- c("#1b9e77", "#d95f02", "#7570b3", "#e7298a", "#66a61e", "#e6ab02", "#a6761d", "#1f78b4", "#b2182b", "#6a3d9a",
+            "#33a02c", "#ff7f00", "#00a6d6", "#01665e", "#8c510a", "#2166ac", "#999933", "#5d6785", "#d6604d")
+color <- setNames(character(n), centro$tema); color[orden] <- paleta[(seq_len(n) * 7) %% length(paleta) + 1]
+dibujar_mapa <- function() {
+  par(mar = c(0, 0, 0, 0), bg = "white")
+  plot(NA, xlim = cx + c(-1.6, 1.6) * radio, ylim = cy + c(-1.08, 1.08) * radio, asp = 1, axes = FALSE, xlab = "", ylab = "")
+  points(mapa$x[sin], mapa$y[sin], pch = 16, cex = 0.5, col = "grey80")
+  col <- color[as.character(mapa$tema[!sin])]
+  points(mapa$x[!sin], mapa$y[!sin], pch = 16, cex = 2.6, col = adjustcolor(col, 0.15))   # halo
+  points(mapa$x[!sin], mapa$y[!sin], pch = 16, cex = 0.8, col = col)
+  segments(centro$ex, centro$ey, centro$x, centro$y, col = "grey35", lwd = 0.7)
+  text(centro$ex, centro$ey, sapply(centro$nombre, function(s) paste(strwrap(s, 22), collapse = "\n")),
+       col = color[as.character(centro$tema)], cex = 0.85, font = 2, pos = ifelse(cos(centro$a) < 0, 2, 4), offset = 0.3)
+}
+options(repr.plot.width = 12, repr.plot.height = 9)
+dibujar_mapa()
+png(file.path(SAL, "mapa_temas.png"), 2400, 1800, res = 200); dibujar_mapa(); invisible(dev.off())
 # %% [md]
 # ## Tu entregable
 #
