@@ -90,6 +90,18 @@ tabla_scopus |> select(any_of(c("eid", "dc:title", "prism:coverDate", "subtypeDe
 # subtypeDescription: el tipo de documento. El idioma no viene en la vista STANDARD.
 count(tabla_scopus, subtypeDescription, sort = TRUE)
 # %% [md]
+# **Opcional: idioma, con la vista completa.** `view = "COMPLETE"` trae todos los campos que Scopus tiene de cada registro, también el resumen. Scopus suele darla solo desde la red de tu institución: si responde `Unauthorized (HTTP 401)`, tu clave no tiene ese permiso desde aquí.
+#
+# **Qué deberías ver.** Los nombres de las columnas que llegaron y, si viene el campo `language`, cuántos registros hay en cada idioma.
+# %%
+# Mismos parámetros que arriba; solo cambia view = "COMPLETE".
+mi_scopus_c <- scopus_search(paste0("TITLE-ABS-KEY(", CADENA_EN, ")"), api_key = CLAVE_SCOPUS,
+                             view = "COMPLETE", count = 25, max_count = Inf, verbose = FALSE)
+tabla_scopus_c <- gen_entries_to_df(mi_scopus_c$entries)$df
+# names(): los nombres de las columnas que llegaron.
+names(tabla_scopus_c)
+count(tabla_scopus_c, language, sort = TRUE)
+# %% [md]
 # ## 3. Abrir las copias congeladas y comparar
 #
 # Para que todo el grupo vea los mismos números, desde aquí se usan descargas **congeladas** (hechas en una fecha fija):
