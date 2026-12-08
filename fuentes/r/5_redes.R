@@ -11,7 +11,7 @@
 #
 # **Dónde estamos en la revisión:** describir y relacionar, después del cuaderno 4. Es material para después del taller.
 #
-# **Verlas en VOSviewer, sin instalar nada.** Mapas del curso ya preparados (calculados con este mismo cuaderno): [coautoría](https://app.vosviewer.com/?json=https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/vosviewer/coautoria.json) · [acoplamiento](https://app.vosviewer.com/?json=https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/vosviewer/acoplamiento.json) · [co-citación](https://app.vosviewer.com/?json=https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/vosviewer/cocitacion.json). Este cuaderno guarda además tus propios archivos `.json`.
+# **Verlas en VOSviewer, sin instalar nada.** Mapas del curso ya preparados (calculados con este mismo cuaderno): [coautoría](https://app.vosviewer.com/?json=https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/vosviewer/coautoria.json) · [acoplamiento](https://app.vosviewer.com/?json=https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/vosviewer/acoplamiento.json) · [co-citación](https://app.vosviewer.com/?json=https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/vosviewer/cocitacion.json). Tus propios archivos `.json` se guardan en la sección final del cuaderno, "Las tres redes en VOSviewer".
 #
 # **Cómo abrir tu archivo.** En Colab, abre el panel de archivos (icono de carpeta), descarga el `.json` de la carpeta `salidas_r`, entra a [app.vosviewer.com](https://app.vosviewer.com), usa el botón **Open** y elige tu archivo.
 #
@@ -91,7 +91,6 @@ dibujar <- function(G, com, etiquetas, tam, archivo, n = 20) {
   set.seed(3); pos <- layout_with_fr(G)
   f <- function() plot(G, layout = pos, vertex.size = 2 + sqrt(tam), vertex.color = membership(com), vertex.label = e, vertex.label.cex = .6, vertex.label.color = "black", edge.color = "grey85")
   f(); png(file.path(SAL, paste0(archivo, ".png")), 1800, 1300, res = 150); f(); invisible(dev.off())
-  a_vosviewer(G, pos, etiquetas, com, tam, "Tamaño", sub("red_", "vos_", archivo))
 }
 # enlaces() forma todos los pares posibles dentro de cada lista.
 enlaces <- function(listas) do.call(rbind, lapply(listas, function(l) if (length(l) > 1) t(combn(l, 2))))

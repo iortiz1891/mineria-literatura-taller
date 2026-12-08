@@ -88,6 +88,19 @@ def limpiar(texto):
     texto = "\n\n".join(parrafos).strip()
     return re.sub(r"\b([Cc])uaderno (\d[abc]?)\b", lambda m: ("P" if m[1] == "C" else "p") + "ráctica " + m[2], texto).replace("el práctica", "la práctica").replace("del práctica", "de la práctica").replace("El práctica", "La práctica").replace("al práctica", "a la práctica").replace("este práctica", "esta práctica").replace("Este práctica", "Esta práctica")
 
+def agregar(celdas, f):
+    for md, cuerpo in leer(f):
+        if not md:
+            celdas.append(new_code_cell(cuerpo))
+            continue
+        if cuerpo.startswith("# "):      # el título original ya está en el separador
+            cuerpo = cuerpo.partition("\n")[2].strip()
+        else:
+            cuerpo = re.sub(r"(?m)^(##+) ", r"\1 ", cuerpo)
+        cuerpo = limpiar(cuerpo)
+        if cuerpo:
+            celdas.append(new_markdown_cell(cuerpo))
+
 for leng, ext, kernel, nombre in [("r", "R", "ir", "R"), ("python", "py", "python3", "Python 3")]:
     dest = RAIZ / "cuadernos" / "bloques" / leng
     dest.mkdir(parents=True, exist_ok=True)
@@ -115,18 +128,11 @@ for leng, ext, kernel, nombre in [("r", "R", "ir", "R"), ("python", "py", "pytho
         for clave, f, corto, minutos in hay:
             celdas.append(new_markdown_cell(f"---\n\n# Práctica {clave} · {corto} ({minutos} min)"))
             celdas.append(new_markdown_cell(tarjeta(clave)))
-            for md, cuerpo in leer(f):
-                if not md:
-                    celdas.append(new_code_cell(cuerpo))
-                    continue
-                if cuerpo.startswith("# "):      # el título original ya está en el separador
-                    cuerpo = cuerpo.partition("\n")[2].strip()
-                else:
-                    cuerpo = re.sub(r"(?m)^(##+) ", r"\1 ", cuerpo)
-                cuerpo = limpiar(cuerpo)
-                if cuerpo:
-                    celdas.append(new_markdown_cell(cuerpo))
+            agregar(celdas, f)
             celdas.append(new_markdown_cell(cierre(clave)))
+        final = RAIZ / "fuentes" / leng / f"{archivo}_final.{ext}"   # sección opcional al final del cuaderno
+        if final.exists():
+            agregar(celdas, final)
         nb = new_notebook(cells=celdas, metadata={"kernelspec": {"name": kernel, "display_name": nombre, "language": leng}, "language_info": {"name": leng}})
         nbformat.write(nb, dest / (archivo + ".ipynb"))
         print(leng, archivo, [c for c, *_ in hay], len(celdas))
