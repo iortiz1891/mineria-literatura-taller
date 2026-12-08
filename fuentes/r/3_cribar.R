@@ -63,7 +63,7 @@ corpus <- leer("corpus_limpio.csv"); modelo <- leer("cribado_modelo.csv")
 # 2. Cada quien, **sin hablar**, decide 1 (incluir) o 0 (excluir) en cada uno, en una hoja de papel o en el cuaderno.
 # 3. En la celda siguiente escribe tus 20 decisiones en `MIS_DECISIONES`, en orden. Tu pareja te dicta las suyas y las copias en `DECISIONES_PAREJA`.
 #
-# **Qué deberías ver.** Los 20 títulos, cada uno con su resumen completo.
+# **Qué deberías ver.** Los 20 títulos, cada uno con su resumen completo. El [12] dice `(sin resumen)`: OpenAlex no lo trae. No se excluye por eso: se decide por el título y, ante la duda, se incluye.
 # %%
 # Los mismos 20 registros para todas las parejas: los primeros de muestra_cribado.csv.
 muestra <- head(leer("muestra_cribado.csv"), 20)
