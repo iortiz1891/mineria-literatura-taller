@@ -43,20 +43,6 @@ if (!requireNamespace("litsearchr", quietly = TRUE))
 library(litsearchr)
 packageVersion("litsearchr")
 # %% [md]
-# ### Datos del curso
-#
-# La siguiente celda baja las tablas del curso desde GitHub. No imprime nada si todo sale bien.
-# %%
-# Los datos del curso se bajan solos desde GitHub (sirve en Colab y en tu computadora)
-# Si no existe la carpeta "datos", se crea y se bajan los archivos CSV (tablas de texto) del curso.
-if (!dir.exists("../datos")) {
-  BASE <- "https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/datos/"
-  dir.create("datos", showWarnings = FALSE)
-  for (archivo in c("bitacora_busqueda.csv", "corpus_crudo.csv", "corpus_mejorado_crudo.csv", "bitacora_busqueda_mejorada.csv", "corpus_limpio.csv", "etiquetas_modelo_demo.csv", "cribado_modelo.csv", "extraccion_modelo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv", "ranking_demo.csv", "referencias_cocitadas.csv"))
-    if (!file.exists(file.path("datos", archivo)))   # solo baja lo que falta
-      download.file(paste0(BASE, archivo), file.path("datos", archivo), mode = "wb", quiet = TRUE)
-}
-# %% [md]
 # ## 1. Búsqueda inicial
 #
 # Partimos de una búsqueda sencilla ya hecha en OpenAlex. El **corpus** es el conjunto de documentos que salió de ella. Usamos solo los registros de la búsqueda en inglés.
@@ -70,8 +56,7 @@ if (!dir.exists("../datos")) {
 # Se abre el corpus (conjunto de documentos) y se dejan los de la búsqueda en inglés.
 # Se arma una tabla con título, resumen y palabras clave, y se quitan títulos repetidos o casi iguales.
 # Verás cuántos registros había y cuántos quedan.
-DATOS <- if (dir.exists("datos")) "datos" else "../datos"
-crudo <- read.csv(file.path(DATOS, "corpus_crudo.csv"), encoding = "UTF-8", check.names = FALSE)
+crudo <- leer("corpus_crudo.csv")   # leer() se preparó al inicio del cuaderno
 ingles <- crudo[crudo$busqueda == "en", ]
 inicial <- data.frame(title = ingles$titulo, abstract = ingles$resumen, keywords = ingles$palabras_clave)
 # remove_duplicates() quita títulos repetidos. "string_osa" mide cuántas letras hay que cambiar
@@ -255,21 +240,16 @@ litsearchr::check_recall(true_hits = conocidos, retrieved = inicial$title[recupe
 #
 # Copia el contenido de `cadena.txt` en la búsqueda avanzada de tu base y revisa la sintaxis. Cada base tiene sus reglas. En Scopus, por ejemplo, la cadena va dentro de `TITLE-ABS-KEY( ... )`.
 #
-# **Opcional, en OpenAlex.** Requiere **tu propia** clave gratuita (https://help.openalex.org/guides/authentication). Una **clave** es un código personal. No la escribas en un cuaderno que vayas a compartir.
+# **En OpenAlex, directo desde R.** La celda cuenta cuántos documentos encuentra OpenAlex con tu cadena, con el mismo paquete `openalexR` del inicio. No necesita clave.
 #
-# **Qué deberías ver.** Con `EN_VIVO <- FALSE`, nada. Con `TRUE`, R pide la clave y muestra cuántos documentos encuentra.
+# **Qué deberías ver.** Un número: los registros que trae tu cadena hoy. Si la API no responde, aparece un aviso y puedes seguir.
 # %%
-# Déjalo en FALSE si no tienes clave. Con TRUE, R te pide la clave y muestra cuántos documentos
-# encuentra OpenAlex con tu cadena. Solo los cuenta, no los descarga.
-EN_VIVO <- FALSE
-if (EN_VIVO) {
-  if (!requireNamespace("openalexR", quietly = TRUE)) install.packages("openalexR")
-  options(openalexR.apikey = readline("Clave de OpenAlex: "))   # readline() pide la clave al ejecutar
-  # gsub() junta en una sola línea la cadena, que litsearchr escribió en varias.
-  # count_only = TRUE: solo cuenta, no descarga.
-  una_linea <- gsub("[\r\n]+", " ", paste(cadena_limpia, collapse = " "))
-  print(openalexR::oa_fetch(entity = "works", title_and_abstract.search = una_linea, count_only = TRUE))
-}
+# gsub() junta en una sola línea la cadena, que litsearchr escribió en varias.
+# count_only = TRUE: solo cuenta, no descarga.
+una_linea <- gsub("[\r\n]+", " ", paste(cadena_limpia, collapse = " "))
+n <- tryCatch(openalexR::oa_fetch(entity = "works", title_and_abstract.search = una_linea, count_only = TRUE, verbose = FALSE),
+              error = function(e) { cat("La API no respondió.\n"); NULL })
+if (!is.null(n)) cat("Registros en OpenAlex con tu cadena hoy:", n$count, "\n")
 # %% [md]
 # ## Tu entregable
 #

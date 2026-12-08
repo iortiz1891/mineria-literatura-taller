@@ -33,27 +33,16 @@
 # %% [md]
 # ## Traer los datos
 #
-# **Qué vamos a hacer.** Bajar las tablas del curso y dejar listo un atajo, `leer()`, para abrirlas.
+# **Qué vamos a hacer.** Dejar listo un atajo, `leer()`, que abre las tablas del curso directo desde GitHub.
 #
 # **Por qué.** Sin datos no hay nada que analizar. Un archivo **CSV** es una tabla guardada como texto: filas y columnas, como una hoja de cálculo.
 #
 # **Qué deberías ver.** Nada. Si la celda termina sin la palabra `Error`, salió bien.
 # %%
-# Los datos del curso se bajan solos desde GitHub (sirve en Colab y en tu computadora)
-# Si no existe la carpeta "datos", se crea y se bajan los archivos CSV (tablas de texto) del curso.
-# No tienes que cambiar nada aquí.
-if (!dir.exists("../datos")) {
-  BASE <- "https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/datos/"
-  dir.create("datos", showWarnings = FALSE)
-  for (archivo in c("bitacora_busqueda.csv", "corpus_crudo.csv", "corpus_mejorado_crudo.csv", "bitacora_busqueda_mejorada.csv", "corpus_limpio.csv", "etiquetas_modelo_demo.csv", "cribado_modelo.csv", "extraccion_modelo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv", "ranking_demo.csv", "referencias_cocitadas.csv"))
-    if (!file.exists(file.path("datos", archivo)))   # solo baja lo que falta
-      # download.file() baja un archivo de internet; paste0() pega la dirección base y el nombre.
-      download.file(paste0(BASE, archivo), file.path("datos", archivo), mode = "wb", quiet = TRUE)
-}
-# DATOS guarda dónde quedaron los archivos. leer() es un atajo para abrir una tabla de esa carpeta.
-DATOS <- if (dir.exists("datos")) "datos" else "../datos"
-# file.path() une carpeta y archivo con la barra correcta. encoding = "UTF-8" conserva acentos y eñes.
-leer <- function(f) read.csv(file.path(DATOS, f), encoding = "UTF-8", check.names = FALSE)
+# Las tablas del curso están en GitHub. leer() abre una directo desde ahí: no hay que bajar ni subir
+# archivos (sirve en Colab y en tu computadora). encoding = "UTF-8" conserva acentos y eñes.
+BASE <- "https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/datos/"
+leer <- function(f) read.csv(paste0(BASE, f), encoding = "UTF-8", check.names = FALSE)
 # %% [md]
 # ## La cadena de búsqueda
 #

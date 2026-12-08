@@ -13,26 +13,12 @@
 #
 # **Ojo:** esta práctica **no cambia** el corpus de los demás cuadernos. Los registros nuevos se descargaron de OpenAlex el 7 de diciembre de 2026; el corpus del taller, el 2 de diciembre.
 # %% [md]
-# ## 0. Bajar los datos
-#
-# Se bajan dos tablas desde GitHub. No imprime nada si todo sale bien.
-# %%
-# Si no existe la carpeta "../datos" (por ejemplo, en Colab), se bajan los dos archivos a "datos".
-if (!dir.exists("../datos")) {
-  BASE <- "https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/datos/"
-  dir.create("datos", showWarnings = FALSE)
-  for (archivo in c("bitacora_cadena_ampliada.csv", "nuevos_cadena_ampliada.csv"))
-    if (!file.exists(file.path("datos", archivo)))   # solo baja lo que falta
-      download.file(paste0(BASE, archivo), file.path("datos", archivo), mode = "wb", quiet = TRUE)
-}
-DATOS <- if (file.exists("datos/nuevos_cadena_ampliada.csv")) "datos" else "../datos"
-# %% [md]
 # ## 1. Las dos cadenas
 #
 # La **bitácora** guarda qué se buscó, cuándo y cuántos registros salieron. Fíjate en las palabras que se agregaron en la vuelta 2: `resilience`, `coping`, `smallholders` y `maize`.
 # %%
-# read.csv abre una tabla; el ciclo "for" imprime cada vuelta en líneas separadas para leerla mejor.
-bitacora <- read.csv(file.path(DATOS, "bitacora_cadena_ampliada.csv"), encoding = "UTF-8")
+# El ciclo "for" imprime cada vuelta en líneas separadas para leerla mejor.
+bitacora <- leer("bitacora_cadena_ampliada.csv")   # leer() se preparó al inicio del cuaderno
 for (i in seq_len(nrow(bitacora))) {
   cat("VUELTA", bitacora$vuelta[i], "·", bitacora$registros[i], "registros ·", bitacora$fecha[i], "\n")
   # sub() quita el prefijo técnico del filtro de OpenAlex y deja solo la cadena.
@@ -44,7 +30,7 @@ for (i in seq_len(nrow(bitacora))) {
 # La vuelta 2 trae 176 registros más que la vuelta 1. Aquí hay **175**: se quitó uno que el corpus ya tenía por la búsqueda en español.
 # %%
 # Cada fila es un documento que la cadena del taller no encontró.
-nuevos <- read.csv(file.path(DATOS, "nuevos_cadena_ampliada.csv"), encoding = "UTF-8")
+nuevos <- leer("nuevos_cadena_ampliada.csv")
 nuevos$texto <- tolower(paste(nuevos$titulo, nuevos$resumen))   # título y resumen juntos, en minúsculas
 cat("Registros nuevos:", nrow(nuevos), "\n\n")
 cat("El estudio del Soconusco:\n")
