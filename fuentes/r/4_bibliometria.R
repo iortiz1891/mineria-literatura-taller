@@ -116,7 +116,7 @@ print(table(factor(nombres), dnn = "registros por nombre"))
 #
 # **Qué deberías ver.** Un dibujo de la red, con un color por comunidad, y siete listas de palabras. También se guarda `red_palabras.png`. Por ejemplo, una comunidad junta "drought" (sequía), "climate variability" y "water scarcity" (escasez de agua); otra, "milpa", "agroecology" y "food sovereignty".
 #
-# **Cómo leer el dibujo.** El tamaño del punto depende de la frecuencia de la palabra. La posición solo ayuda a ver; las distancias no son una medida exacta.
+# **Cómo leer el dibujo.** La red completa tiene 241 palabras y no se lee; el dibujo muestra solo las 50 más frecuentes, con el color de su comunidad. El tamaño del punto depende de la frecuencia de la palabra y el grosor de la línea, de cuántas veces coinciden. La posición solo ayuda a ver; las distancias no son una medida exacta.
 #
 # **Prueba tú:** cambia `>= 4` por `>= 3`. Entran más palabras. ¿Siguen los mismos grupos?
 # %%
@@ -135,11 +135,18 @@ names(e)[3] <- "weight"
 # set.seed() fija la semilla del azar para que el resultado se pueda repetir.
 G <- graph_from_data_frame(e, directed = FALSE)
 set.seed(1); com <- cluster_louvain(G)
-# Dibuja la red (el color indica la comunidad), la guarda como red_palabras.png
-# y lista hasta 6 palabras principales de cada comunidad.
-dibujar <- function() plot(G, vertex.size = 2 + sqrt(as.numeric(frec[V(G)$name])) * 2, vertex.color = membership(com), vertex.label.cex = .7, vertex.label.color = "black", edge.color = "grey85", layout = layout_with_fr(G))
-dibujar()
-png(file.path(SAL, "red_palabras.png"), 1800, 1300, res = 150); dibujar(); invisible(dev.off())
+# Con todas las palabras el dibujo no se lee. Se dibujan solo las 50 más frecuentes,
+# cada una con el color de la comunidad que le tocó en la red completa.
+V(G)$comunidad <- membership(com)
+top <- names(sort(frec[V(G)$name], decreasing = TRUE))[1:50]
+H <- induced_subgraph(G, top)
+# Tamaño del punto: frecuencia de la palabra. Grosor de la línea: número de coincidencias.
+set.seed(1); pos <- layout_with_fr(H)
+dibujar <- function() plot(H, layout = pos, vertex.size = 2 + sqrt(as.numeric(frec[V(H)$name])) * 1.2, vertex.color = V(H)$comunidad, vertex.frame.color = "white", vertex.label.cex = .75, vertex.label.color = "black", vertex.label.family = "sans", vertex.label.dist = 1, edge.color = adjustcolor("grey50", .3), edge.width = E(H)$weight / 3)
+# Lo dibuja (más ancho que alto), lo guarda como red_palabras.png y lista hasta 6 palabras principales de cada comunidad.
+options(repr.plot.width = 10, repr.plot.height = 7)
+par(mar = c(0, 0, 0, 0), bg = "white"); dibujar()
+png(file.path(SAL, "red_palabras.png"), 1800, 1300, res = 150); par(mar = c(0, 0, 0, 0), bg = "white"); dibujar(); invisible(dev.off())
 for (g in communities(com)) cat("-", paste(head(g[order(-frec[g])], 6), collapse = ", "), "\n")
 # %% [md]
 # ## La misma red en VOSviewer
