@@ -32,7 +32,7 @@
 #
 # 1. Entra a [openalex.org](https://openalex.org), crea una cuenta con tu correo y confírmala.
 # 2. En tu perfil, copia tu **API key** (más detalles en [help.openalex.org/api/authentication](https://help.openalex.org/api/authentication/)).
-# 3. Al ejecutar la celda, pégala en el recuadro que aparece y presiona Enter. La clave no se escribe en el código, así que no queda guardada en el cuaderno. No la compartas.
+# 3. Pégala en la celda de abajo, entre las comillas, en lugar de `PEGA_AQUI_TU_CLAVE`. Queda guardada en tu copia del cuaderno: no compartas esa copia.
 #
 # **Qué deberías ver.** La dirección, y después cuántos registros bajaste con cada cadena (el 2 de diciembre de 2026 eran 372 en inglés y 52 en español). Tu número puede ser otro: la base cambia cada día. Anótalo en tu **bitácora** con la base, la cadena, los campos y la fecha. Tarda unos segundos.
 # %%
@@ -43,8 +43,8 @@ CADENA_EN <- '("climate change" AND adaptation) AND (agriculture OR "food securi
 CADENA_ES <- '("cambio climático" AND adaptación) AND (agricultura OR "seguridad alimentaria" OR campesinos OR agricultores) AND México'
 # oa_query(): arma la dirección de la API sin descargar. entity = "works": documentos; title_and_abstract.search: busca la cadena en título y resumen.
 oa_query(entity = "works", title_and_abstract.search = CADENA_EN)
-# readline(): pide un texto en un recuadro. options(openalexR.apikey = ...): openalexR usará esa clave en cada consulta.
-options(openalexR.apikey = readline("Pega tu clave de OpenAlex y presiona Enter: "))
+# Pega tu clave entre las comillas. options(openalexR.apikey = ...): openalexR la usará en cada consulta.
+options(openalexR.apikey = "PEGA_AQUI_TU_CLAVE")
 # oa_fetch(): descarga los registros (mismos parámetros que oa_query; verbose = FALSE no imprime el avance).
 # bind_rows(): pone una tabla debajo de otra; .id = "cadena" guarda de qué cadena (en/es) viene cada fila.
 mi_descarga <- bind_rows(
@@ -214,7 +214,7 @@ count(oa_ampliada, idioma, sort = TRUE)
 #
 # | Lo que pasa | Qué hacer |
 # |---|---|
-# | La descarga de OpenAlex falla: `HTTP 429`, `Rate limit exceeded` o un error raro que menciona `"email"` | OpenAlex rechazó la consulta por falta de clave o porque la clave es incorrecta. Vuelve a ejecutar la celda y pega tu clave completa, sin espacios. |
+# | La descarga de OpenAlex falla: `HTTP 429`, `Rate limit exceeded` o un error raro que menciona `"email"` | OpenAlex rechazó la consulta por falta de clave o porque la clave es incorrecta. Revisa que pegaste tu clave completa entre las comillas, sin espacios, y vuelve a ejecutar la celda. |
 # | `cannot open file 'scopus.csv'` | Sube el archivo al panel de archivos de Colab, con ese nombre exacto. |
 # | `could not find function` u `object not found` | No ejecutaste una celda anterior. Ejecuta desde arriba. |
 # | La celda habla de Python | Cambia el entorno de ejecución a R. |
