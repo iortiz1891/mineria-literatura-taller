@@ -1,25 +1,38 @@
 # %% [md]
-# # 6. Modelos de temas en R: TF-IDF y NMF
+# # 6. Temas con BERTopic y nombres puestos por IA
 #
-# **Para qué sirve.** Tienes cientos de resúmenes. Un **modelo de temas** agrupa los que usan palabras parecidas, para ver de qué se habla sin leerlos todos primero. El modelo no entiende los textos: cuenta palabras.
+# **Para qué sirve.** Tienes cientos de resúmenes. Un **modelo de temas** los agrupa para ver de qué se habla sin leerlos todos primero. **BERTopic** (Grootendorst, 2022) agrupa por **significado**: un modelo de lenguaje convierte cada texto en un vector, y textos parecidos quedan cerca aunque estén en distinto idioma. Después, una IA le pone nombre a cada grupo.
 #
-# **Dónde estamos en la revisión:** describir el campo. Es material para después del taller.
+# **Dónde estamos en la revisión:** describir el campo, ya con los estudios incluidos.
 #
-# **Qué necesitas:** Colab con entorno R. No hay que subir archivos. Se usa el corpus depurado, **sin cribar**.
+# **Con qué datos:** solo los **478 incluidos** en el cribado de la práctica 3. Ese cribado lo hizo un modelo, **sin validación humana**.
 #
-# **Qué tendrás al final:** una propuesta de temas, con una prueba de qué tan estable es.
+# **Qué necesitas:** Colab con entorno R. No hay que subir archivos.
 #
-# **Cómo ejecutar:** botón de play o **Shift+Enter**, en orden. Algunas celdas tardan.
+# **Qué tendrás al final:** una tabla de temas con nombre, un mapa de temas y tu juicio sobre qué nombres se sostienen.
 #
-# Al final, la sección 6 muestra un mapa de temas hecho con **BERTopic** sobre los 478 incluidos, con nombres puestos por una IA (resultado congelado). Antes, aquí se construye un modelo basado en palabras (NMF), escrito con R base para ver cada paso. Se pone a prueba con dos preguntas: ¿separa por idioma? ¿resiste a la semilla? Solo se usa `igraph` para comparar agrupaciones.
+# **Cómo ejecutar:** botón de play o **Shift+Enter**, en orden.
 # %% [md]
-# **Qué vamos a hacer.** Abrir el corpus y pegar el título con el resumen de cada documento.
+# ## 1. Cómo trabaja BERTopic
 #
-# **Qué deberías ver.** `853 registros`. Los avisos sobre objetos `masked` son normales.
+# | Paso | Qué hace |
+# |---|---|
+# | 1. Representar | Un modelo de lenguaje convierte cada título + resumen en un vector (*embedding*). Aquí, `paraphrase-multilingual-MiniLM-L12-v2`. |
+# | 2. Reducir (UMAP) | Pasa de 384 números a 5, conservando quién está cerca de quién. |
+# | 3. Agrupar (HDBSCAN) | Forma grupos donde hay muchos textos juntos. Lo que no cae en ningún grupo queda como tema **-1, sin tema**. |
+# | 4. Describir (c-TF-IDF) | Busca las palabras más propias de cada grupo. |
+# | 5. Nombrar (IA) | Un modelo de lenguaje (Claude) lee las palabras y cuatro títulos de cada tema y propone un nombre. |
+#
+# Cada paso tiene ajustes, y cada ajuste es una decisión que se reporta.
+#
+# **Los datos están congelados.** BERTopic solo existe en Python y tarda en instalarse en Colab. Se calculó al preparar el curso y aquí se abre el resultado: el tema de cada documento, su posición en el mapa y el nombre que le puso la IA. Ajustes usados: UMAP con 15 vecinos y semilla 42; HDBSCAN con grupos de 6 documentos o más, método `leaf`.
+# %% [md]
+# ## 2. Abrir los temas
+#
+# **Qué vamos a hacer.** Bajar los resultados de BERTopic y el corpus (para saber el idioma de cada documento).
+#
+# **Qué deberías ver.** `19 temas · 204 documentos sin tema de 478` y una tabla: por tema, documentos, nombre puesto por la IA y palabras principales. Casi la mitad (43 %) quedó **sin tema**: HDBSCAN prefiere dejar fuera lo que no forma un grupo claro.
 # %%
-# igraph se usa aquí para comparar agrupaciones. Se instala solo si falta.
-if (!requireNamespace("igraph", quietly = TRUE)) install.packages("igraph")
-library(igraph)
 # Los datos del curso se bajan solos desde GitHub (sirve en Colab y en tu computadora)
 # Si no existe la carpeta "datos", se crea y se bajan solo los archivos CSV (tablas de texto) que usa esta práctica.
 if (!dir.exists("../datos")) {
@@ -29,201 +42,31 @@ if (!dir.exists("../datos")) {
     if (!file.exists(file.path("datos", archivo)))   # solo baja lo que falta
       download.file(paste0(BASE, archivo), file.path("datos", archivo), mode = "wb", quiet = TRUE)
 }
-# Se abre el corpus depurado y se junta el título con el resumen de cada documento.
 DATOS <- if (dir.exists("datos")) "datos" else "../datos"
 SAL <- "salidas_r"; dir.create(SAL, showWarnings = FALSE)
-corpus <- read.csv(file.path(DATOS, "corpus_limpio.csv"), encoding = "UTF-8")
-textos <- paste(corpus$titulo, corpus$resumen)
-cat(length(textos), "registros\n")
-# %% [md]
-# ## 1. De texto a tabla de números
-#
-# La computadora necesita números. Se arma una **matriz documento-término**: una fila por documento, una columna por palabra, y en cada celda cuántas veces aparece.
-#
-# | | maiz | sequia | pesca |
-# |---|---|---|---|
-# | Documento 1 | 2 | 1 | 0 |
-# | Documento 2 | 0 | 0 | 3 |
-#
-# **Palabras vacías:** palabras muy comunes que no distinguen temas, como "de", "the" o "para". También se quitan las propias de la búsqueda ("mexico", "adaptation"), porque están en casi todo. La lista está a la vista: cámbiala y observa qué pasa.
-#
-# **TF-IDF** da más peso a una palabra que se repite en un documento pero es rara en el conjunto. Con la fórmula de este código y 853 documentos:
-#
-# - una palabra presente en 3 documentos se multiplica por cerca de 6.4;
-# - una presente en 200, por cerca de 2.4.
-#
-# Así, "milpa" (si es rara) pesaría más que una palabra que está en medio corpus.
-#
-# **Qué deberías ver.** `853 documentos x 8259 términos`.
-#
-# **Prueba tú:** agrega `food` al final de la última línea de palabras vacías, antes de la comilla, separado por un espacio. Ejecuta lo que sigue y compara. Luego quítala.
-# %%
-# Palabras vacías: palabras muy comunes que no ayudan a distinguir temas. Se incluyen en inglés,
-# en español y las propias de la búsqueda (por ejemplo "mexico"). Puedes agregar o quitar.
-vacias <- strsplit(paste(
-  "the and for with that this from are was were has have had been its their these those which who whom into than then also such can may more most between among within without about over under through during after before while where when how what there here other others some each both only not but all any our they them his her will would could should being does did using used use based new two one",
-  "de la el en y los las del que un una por con para se su al es como mas sus este esta estos estas entre sobre lo no son ha han fue ser pero sin tambien desde hasta donde cuando cual cuales asi muy entre ante bajo cada porque",
-  "climate change adaptation mexico mexican cambio climatico adaptacion study results"), " ")[[1]]
-# Pasa a minúsculas, quita acentos y separa en palabras de 3 letras o más.
-limpiar <- function(x) iconv(chartr("áéíóúüñàèìòùâêîôûãõçäëïö", "aeiouunaeiouaeiouaocaeio", tolower(x)), "UTF-8", "ASCII", sub = "")
-docs <- lapply(strsplit(limpiar(textos), "[^a-z]+"), function(w) w[nchar(w) > 2 & !w %in% vacias])
-# Vocabulario: palabras que están en al menos 3 documentos y en no más del 60 %. Puedes cambiarlo.
-df <- table(unlist(lapply(docs, unique)))
-voc <- names(df)[df >= 3 & df <= 0.6 * length(docs)]
-# Matriz documento-término: una fila por documento, una columna por palabra, con las veces que aparece.
-TF <- t(vapply(docs, function(w) as.numeric(table(factor(w, voc))), numeric(length(voc))))
-# TF-IDF: da más peso a las palabras frecuentes en un documento pero raras en el conjunto.
-idf <- log((1 + nrow(TF)) / (1 + colSums(TF > 0))) + 1
-X <- sweep(TF, 2, idf, "*")
-X <- X / pmax(sqrt(rowSums(X^2)), 1e-12)   # cada documento con longitud 1
-colnames(X) <- voc
-cat(nrow(X), "documentos x", ncol(X), "términos\n")
-# %% [md]
-# ## 2. Encontrar los temas: NMF
-#
-# **NMF** (factorización de matrices no negativas) busca dos tablas más pequeñas que, multiplicadas, se parezcan a la grande:
-#
-# - **W:** cuánto pesa cada tema en cada documento.
-# - **H:** cuánto pesa cada palabra en cada tema.
-#
-# Imagina que cada resumen es una mezcla de ingredientes. Los temas son los ingredientes y W dice la proporción. "No negativas" quiere decir que no hay cantidades menores que cero.
-#
-# **Tú eliges el número de temas** (`K <- 5`). El modelo no sabe cuántos hay.
-#
-# **Qué deberías ver.** Para cada tema: documentos, cuántos en español y sus 7 palabras principales. Al preparar el curso:
-#
-# | Tema | Documentos | En español | Algunas palabras |
-# |---|---|---|---|
-# | 1 | 119 | 115 | maiz, produccion, desarrollo |
-# | 2 | 109 | 2 | water, irrigation, management |
-# | 3 | 402 | 10 | food, species, environmental |
-# | 4 | 123 | 6 | maize, landraces, crop |
-# | 5 | 100 | 3 | coffee, farmers, production |
-#
-# El tema 3 junta 402 documentos, casi la mitad del corpus, con palabras muy generales. Es un cajón de sastre más que un tema.
-#
-# Cada documento se asigna a un solo tema, el de mayor peso, aunque hable de varios.
-#
-# **Piensa:** mira el tema 1. ¿Es un tema o es un idioma?
-# %%
-# NMF (factorización de matrices no negativas) descompone la tabla en k temas.
-# Empieza con números al azar (según la semilla) y los ajusta "pasos" veces.
-# "error" mide qué tanto se aleja la aproximación de la tabla original.
-nmf <- function(X, k, semilla = 1, pasos = 200) {
-  set.seed(semilla)
-  W <- matrix(runif(nrow(X) * k), nrow(X)); H <- matrix(runif(k * ncol(X)), k)
-  for (i in seq_len(pasos)) {
-    H <- H * crossprod(W, X) / (crossprod(W) %*% H + 1e-9)
-    W <- W * tcrossprod(X, H) / (W %*% tcrossprod(H) + 1e-9)
-  }
-  escala <- sqrt(rowSums(H^2))                 # temas comparables entre sí
-  list(W = sweep(W, 2, escala, "*"), H = H / escala, error = sqrt(sum((X - W %*% H)^2)))
-}
-# K es el número de temas; puedes cambiarlo. Cada documento se asigna a su tema de mayor peso.
-# Verás, por tema, cuántos documentos tiene, cuántos en español y sus 7 palabras principales.
-K <- 5
-m <- nmf(X, K)
-tema <- max.col(m$W, ties.method = "first")
-es <- corpus$idioma == "es"
-for (j in 1:K) cat(sprintf("Tema %d | %3d docs | %2d en español | %s\n", j, sum(tema == j), sum(es[tema == j]),
-                           paste(voc[order(-m$H[j, ])][1:7], collapse = ", ")))
-# %% [md]
-# ## 3. Leer documentos, no solo palabras
-#
-# **Por qué.** Una lista de palabras se presta a inventar una historia. Los títulos muestran de qué tratan de verdad.
-#
-# **Qué deberías ver.** Los 3 títulos con más peso en cada tema. En el tema 3 los títulos van de sistemas agroalimentarios periurbanos a conservación de biodiversidad y alimentación en la pesca: demasiado distintos para un solo nombre. El corpus no está cribado.
-# %%
-# Muestra los 3 títulos con más peso en cada tema.
-for (j in 1:K) { cat("\nTema", j, "\n"); cat(paste(" -", substr(corpus$titulo[order(-m$W[, j])][1:3], 1, 80)), sep = "\n") }
-# %% [md]
-# ## 4. ¿Separa por idioma?
-#
-# La **información mutua normalizada (NMI)** mide cuánto te dice una agrupación sobre otra. 0: saber el tema no dice nada del idioma. 1: coinciden por completo. Solo se comparan inglés y español.
-#
-# **Qué deberías ver.**
-#
-# - NMI entre tema e idioma: 0.34.
-# - Máxima proporción de español en un tema: 0.97 (un tema es casi todo en español).
-# - Proporción de español en el corpus: 0.16.
-#
-# **Qué significa.** Si el idioma no influyera, cada tema tendría una proporción de español parecida a 0.16. No es así. Parte de la agrupación refleja el idioma.
-# %%
-# Información mutua normalizada (NMI): cuánto dice el tema sobre el idioma.
-# 0 = nada (son independientes); 1 = coinciden por completo. Solo se comparan inglés y español.
-entropia <- function(x) { p <- table(x) / length(x); p <- p[p > 0]; -sum(p * log(p)) }
-nmi <- function(a, b) { i <- entropia(a) + entropia(b) - entropia(paste(a, b)); i / ((entropia(a) + entropia(b)) / 2) }
-dos <- corpus$idioma %in% c("en", "es")
-cat("Información mutua normalizada tema-idioma:", round(nmi(es[dos], tema[dos]), 2), "\n")
-cat("Máxima proporción de español en un tema:", round(max(tapply(es[dos], tema[dos], mean)), 2), "\n")
-cat("Proporción de español en el corpus:", round(mean(es[dos]), 2), "\n")
-# %% [md]
-# ## 5. ¿Resiste a la semilla?
-#
-# El modelo empieza con números al azar. La **semilla** fija ese azar. Si los temas son sólidos, deberían parecerse con otra semilla.
-#
-# El **ARI** compara dos agrupaciones: 1 es la misma partición que la base; cerca de 0, parecido como al azar.
-#
-# **Qué deberías ver.** Una tabla con las semillas 2 a 11. Al preparar el curso, el ARI va de 0.40 a 0.84: ninguna semilla repite exactamente la solución base. El NMI con el idioma se mantiene entre 0.31 y 0.36. Puede tardar.
-#
-# **Qué significa.** Los documentos cambian bastante de grupo según la semilla. No presentes estos temas como algo fijo.
-# %%
-# Repite el modelo con las semillas 2 a 11 y lo compara con la solución base (semilla 1).
-# ARI (índice de Rand ajustado) cercano a 0 indica un parecido como al azar. Puede tardar un poco.
-estab <- do.call(rbind, lapply(2:11, function(s) {
-  t2 <- max.col(nmf(X, K, s)$W, ties.method = "first")
-  data.frame(semilla = s, ARI = round(compare(tema, t2, method = "adjusted.rand"), 2),
-             NMI_idioma = round(nmi(es[dos], t2[dos]), 2))
-}))
-print(estab, row.names = FALSE)
-# %% [md]
-# ## ¿Y con otro número de temas?
-#
-# **Qué vamos a hacer.** Probar de 3 a 8 temas y guardar los resultados.
-#
-# **Qué deberías ver.** Para cada número: el **error** (qué tanto se aleja la aproximación de la tabla original), el NMI con el idioma y el tamaño del tema más pequeño. Al preparar el curso, el error baja de 28.38 a 27.80. Con 3 temas el NMI con el idioma cae a 0.02: el tema en español desaparece. Con 4 sube a 0.46: el idioma pesa más. Desde 6 temas, el más pequeño se queda en unos 51 documentos.
-#
-# El error suele bajar al agregar temas. Por eso no basta para decidir cuántos usar. Hay que leer y juzgar.
-#
-# Se guardan `temas_nmf.csv` y `temas_nmf_estabilidad.csv` en `salidas_r`.
-# %%
-# Prueba de 3 a 8 temas: error, relación con el idioma y tamaño del tema más pequeño.
-# El error suele bajar al agregar temas, así que no basta para elegir cuántos.
-# Se guardan el tema de cada documento (solución base) y la tabla de estabilidad.
-porK <- do.call(rbind, lapply(3:8, function(k) {
-  r <- nmf(X, k); t2 <- max.col(r$W, ties.method = "first")
-  data.frame(temas = k, error = round(r$error, 2), NMI_idioma = round(nmi(es[dos], t2[dos]), 2), menor_tema = min(table(t2)))
-}))
-print(porK, row.names = FALSE)
-write.csv(data.frame(id = corpus$id, tema = tema), file.path(SAL, "temas_nmf.csv"), row.names = FALSE)
-write.csv(estab, file.path(SAL, "temas_nmf_estabilidad.csv"), row.names = FALSE)
-# %% [md]
-# ## 6. Un mapa de temas con nombres: BERTopic + IA
-#
-# **Para qué sirve.** NMF agrupa por palabras. **BERTopic** (Grootendorst, 2022) agrupa por **significado**: un modelo de lenguaje convierte cada texto en un vector, y textos parecidos quedan cerca aunque estén en distinto idioma. Encadena cuatro piezas:
-#
-# | Paso | Qué hace |
-# |---|---|
-# | 1. Representar | Un modelo de lenguaje convierte cada título + resumen en un vector (*embedding*). Aquí, `paraphrase-multilingual-MiniLM-L12-v2`. |
-# | 2. Reducir (UMAP) | Pasa de 384 números a 5, conservando quién está cerca de quién. |
-# | 3. Agrupar (HDBSCAN) | Forma grupos donde hay muchos textos juntos. Lo que no cae en ningún grupo queda como tema **-1, sin tema**. |
-# | 4. Describir (c-TF-IDF) | Busca las palabras más propias de cada grupo. |
-#
-# Después, **un modelo de lenguaje (Claude) le pone nombre a cada tema** a partir de sus palabras y de cuatro títulos representativos.
-#
-# **Con qué datos:** los **478 incluidos** por el modelo en la práctica 3.
-#
-# **Los datos están congelados.** BERTopic solo existe en Python y tarda en instalarse en Colab. Se calculó al preparar el curso y aquí se abre el resultado: el tema de cada documento, su posición en el mapa y el nombre que le puso la IA. Ajustes usados: UMAP con 15 vecinos y semilla 42; HDBSCAN con grupos de 6 documentos o más, método `leaf`.
-#
-# **Qué deberías ver.** 19 temas y 204 documentos sin tema (43%). La tabla trae, por tema: documentos, nombre puesto por la IA y palabras principales.
-# %%
-# Se abren los dos resultados congelados de BERTopic: el tema y la posición de cada documento, y la tabla de temas.
+# mapa: el tema y la posición (x, y) de cada uno de los 478 incluidos. temas_bt: un renglón por tema.
 mapa <- read.csv(file.path(DATOS, "temas_mapa.csv"), encoding = "UTF-8")
 temas_bt <- read.csv(file.path(DATOS, "temas_bertopic.csv"), encoding = "UTF-8")
+corpus <- read.csv(file.path(DATOS, "corpus_limpio.csv"), encoding = "UTF-8")
+mapa$idioma <- corpus$idioma[match(mapa$id, corpus$id)]
 cat(nrow(temas_bt), "temas ·", sum(mapa$tema == -1), "documentos sin tema de", nrow(mapa), "\n")
 print(temas_bt[, c("tema", "documentos", "nombre_ia", "terminos")], row.names = FALSE, right = FALSE)
 # %% [md]
-# ### El prompt que puso los nombres
+# ## 3. Leer títulos antes de creer un nombre
+#
+# **Por qué.** Un nombre corto se presta a contar una historia. Los títulos muestran de qué tratan de verdad.
+#
+# **Qué deberías ver.** Cada tema con su nombre y sus cuatro títulos más cercanos al centro del grupo.
+#
+# **Piensa:** elige dos temas. ¿El nombre de la IA los describe? ¿Qué nombre les pondrías tú?
+# %%
+# Para cada tema: su nombre y sus cuatro títulos representativos.
+for (k in seq_len(nrow(temas_bt))) {
+  cat("\nTema", temas_bt$tema[k], "·", temas_bt$nombre_ia[k], "·", temas_bt$documentos[k], "documentos\n")
+  cat(paste(" -", substr(strsplit(temas_bt$titulos[k], " | ", fixed = TRUE)[[1]], 1, 90)), sep = "\n")
+}
+# %% [md]
+# ## 4. El prompt que puso los nombres
 #
 # Para cada tema se armó un texto con sus palabras principales y sus cuatro títulos más cercanos al centro del grupo, y se le dio a Claude con la instrucción de abajo.
 #
@@ -263,15 +106,31 @@ if (USAR_API) {
   print(data.frame(tema = temas_bt$tema, del_curso = temas_bt$nombre_ia, tu_corrida = tu_nombre), row.names = FALSE, right = FALSE)
 } else cat("USAR_API es FALSE: no se envió nada a la API.\n")
 # %% [md]
-# ### El mapa
+# ## 5. ¿Tema o idioma?
+#
+# **Por qué.** El modelo es multilingüe, pero los textos en español pueden juntarse solo por estar en español. Si el idioma no influyera, cada tema tendría una proporción de español parecida a la del conjunto.
+#
+# **Qué deberías ver.** Los 6 temas con más español, junto al conjunto (22 %). Arriba están los dos que la IA llamó "(textos en español)", con 82 % y 71 %: agrupan por **idioma**, no por asunto. "Milpa y semillas nativas" tiene 77 %.
+#
+# **Piensa:** ¿la milpa es un tema o un idioma? Lee sus títulos en la sección 3.
+# %%
+# Porcentaje de documentos en español en cada tema y en el conjunto de los 478.
+con_tema <- mapa[mapa$tema != -1, ]
+pct_es <- round(100 * tapply(con_tema$idioma == "es", con_tema$tema, mean))
+tabla <- data.frame(tema = as.numeric(names(pct_es)), pct_espanol = as.vector(pct_es))
+tabla$nombre_ia <- temas_bt$nombre_ia[match(tabla$tema, temas_bt$tema)]
+print(head(tabla[order(-tabla$pct_espanol), ], 6), row.names = FALSE, right = FALSE)
+cat("En el conjunto de los 478:", round(100 * mean(mapa$idioma == "es")), "% en español\n")
+# %% [md]
+# ## 6. El mapa de temas
 #
 # **Qué vamos a hacer.** Dibujar cada documento en el plano (UMAP a 2 dimensiones). Los documentos sin tema van en gris; los de cada tema, en su color con un brillo suave, y el nombre que puso la IA alrededor, con una línea hasta el centro del grupo (las líneas no se cruzan). Se guarda `mapa_temas.png`.
 #
 # **Cómo leerlo.** Puntos cercanos tienen textos de significado parecido. Las distancias largas y la forma general no se interpretan: UMAP conserva sobre todo a los vecinos cercanos.
 #
-# **Qué deberías ver.** Los grupos grandes: pesca de pequeña escala (45) y agua y riego (36). Dos temas se llaman "(textos en español)": juntan documentos por su **idioma**, no por su asunto. Es la misma trampa que con NMF, aunque el modelo sea multilingüe.
+# **Qué deberías ver.** Los grupos grandes: pesca de pequeña escala (45) y agua y riego (36). Dos temas se llaman "(textos en español)": juntan documentos por su **idioma**, no por su asunto. Es lo que viste en la sección 5.
 #
-# **Piensa:** elige un tema y lee sus cuatro títulos (`temas_bt$titulos`). ¿El nombre de la IA lo describe? ¿Qué nombre le pondrías tú?
+# **Piensa:** ¿qué temas quedan cerca entre sí? ¿Y cuáles quedan aislados, como el café?
 # %%
 # Centro de cada tema (mediana de sus puntos) y su nombre. Los documentos sin tema (-1) van en gris.
 sin <- mapa$tema == -1
@@ -318,20 +177,24 @@ png(file.path(SAL, "mapa_temas.png"), 2400, 1800, res = 200); dibujar_mapa(); in
 # %% [md]
 # ## Tu entregable
 #
-# Nombra tres temas **después** de leer sus documentos. Anota: lista de palabras vacías, número de temas, semilla y qué temas cambiaron con otra semilla. La tabla de estabilidad da un solo número por semilla. Para ver qué temas cambian, modifica la semilla en `m <- nmf(X, K)` escribiendo `m <- nmf(X, K, 2)`, ejecuta y compara las palabras. Después regresa al original.
+# 1. Tres temas con **tu** nombre, puesto después de leer sus títulos, junto al nombre de la IA.
+# 2. Qué temas agrupan por idioma y no por asunto.
+# 3. Cuántos documentos quedaron sin tema y qué harías con ellos.
+# 4. Los ajustes que reportarías: modelo de *embeddings*, vecinos de UMAP, grupo mínimo de HDBSCAN, semilla y modelo que puso los nombres.
+#
+# **Hacia la práctica 7.** Mira los nombres: maíz, café, pesca, agua y riego, políticas, percepción. Son los **sistemas productivos** y los **tipos de respuesta** de la pregunta del curso. La práctica 7 los cruza en un mapa de evidencia para ver dónde hay estudios y dónde faltan.
 # %% [md]
 # ## En resumen
 #
-# 1. Un modelo de temas agrupa por palabras compartidas; no comprende los textos.
-# 2. Las palabras vacías, el número de temas y la semilla cambian el resultado, así que se reportan.
-# 3. En este corpus el idioma influye en los temas.
-# 4. Un tema se nombra leyendo documentos, y se desconfía de él si no resiste a la semilla.
+# 1. BERTopic agrupa por significado; la IA solo propone nombres.
+# 2. Un nombre se acepta después de leer los títulos del tema.
+# 3. El idioma todavía influye: dos temas son "textos en español".
+# 4. Casi la mitad queda sin tema; los ajustes cambian el resultado, así que se reportan.
 #
 # **Errores comunes y cómo arreglarlos**
 #
 # | Lo que pasa | Qué hacer |
 # |---|---|
-# | `object 'X' not found` o `object 'm' not found` | Ejecuta en orden desde arriba. |
-# | La celda parece detenida | Las repeticiones tardan. Espera a que termine. |
-# | Cambiaste `K` y los números no coinciden | Es esperable. Regresa a 5 para comparar con este texto. |
-# | Error al editar las palabras vacías | Van separadas por espacios, dentro de las comillas. Cuida comillas y comas. |
+# | `object 'mapa' not found` o `object 'temas_bt' not found` | Ejecuta en orden desde arriba. |
+# | `cannot open file` en `temas_mapa.csv` | Vuelve a ejecutar la celda de descarga (sección 2). |
+# | El mapa sale cortado o muy chico | Es el tamaño de la ventana. Abre `salidas_r/mapa_temas.png`. |

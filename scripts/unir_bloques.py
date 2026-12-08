@@ -7,6 +7,7 @@ RAIZ = pathlib.Path(__file__).resolve().parent.parent
 # bloque: (archivo, título, [(clave, fuente, título corto, minutos)])
 BLOQUES = [
     ("bloque1_corpus", "Bloque 1 · Buscar en dos bases", [("1", "1_buscar", "Buscar en dos bases y comparar", 23)]),
+    # 6_temas_nmf.R (temas con NMF sobre los 853) queda en fuentes/ pero ya no se usa.
     # Las fuentes anteriores (api/1a_api, 1_construir, 1b, 1c, 2_depurar, 2b) siguen en fuentes/ pero ya no se usan.
     ("bloque2_depurar", "Bloque 2 · Depurar", [("2", "2_unir_depurar", "Depurar la base completa", 25)]),
     ("bloque3_cribar", "Bloque 3 · Cribar y extraer con ayuda de la máquina", [("3", "3_cribar", "Cribar en pareja y auditar a la máquina", 35), ("3b", "3b_extraer", "Extraer datos de los estudios incluidos", 15)]),
@@ -41,9 +42,9 @@ TARJETAS = {
  "5": ("Los 478 incluidos por el modelo", "El nombre de un grupo y si alguno no encaja", "Un grupo nombrado y lo que lo sostiene",
        "🧊 Los 478 son el cribado **congelado** del modelo (`cribado_modelo.csv`), sin validación humana.",
        "«Coautoría: un núcleo y muchos grupos sueltos», «Acoplamiento: documentos que comparten base» y «Co-citación: la base intelectual del conjunto»", "Bloque 5: temas y mapa de evidencia."),
- "6": ("Los 853 (NMF) y los 478 incluidos (mapa de BERTopic)", "Cuántos temas (K) y su nombre", "Los temas que sí sostendrías en un artículo y un mapa de temas con nombres",
-       "🧊 **Congelado**: el mismo corpus de la práctica 2 y el resultado de BERTopic (calculado en Python al preparar el curso, con nombres puestos por Claude).",
-       "«Una trampa: un «tema» puede ser un idioma»", "La práctica 7 ordena los incluidos en un mapa."),
+ "6": ("Los 478 incluidos por el modelo, con sus temas de BERTopic", "Qué nombres de la IA se sostienen y qué temas son en realidad un idioma", "Una tabla de temas con nombre, un mapa de temas y tus nombres",
+       "🧊 **Congelado**: BERTopic se calculó en Python al preparar el curso, sobre los 478 que incluyó el modelo (sin validación humana); los nombres los puso Claude.",
+       "«BERTopic por dentro: de textos a temas con nombre» y «Mapa de temas: BERTopic agrupa, la IA pone nombre»", "La práctica 7 cruza sistemas y respuestas en un mapa de evidencia."),
  "7": ("Los 478 incluidos por el modelo y su ficha de extracción", "Las categorías (listas de palabras) de cada eje", "Dos mapas (palabras y ficha) y una frase prudente",
        "🧊 Los mismos 478 **congelados** del bloque 4 y una ficha (`extraccion_modelo.csv`) que llenó el mismo modelo, sin validación humana.",
        "«Cómo se llenó cada celda», «Mapa A: sistema productivo × respuesta, por palabras» y «Mapa B: sistema productivo × respuesta, con la ficha»", "Fin del recorrido: de una pregunta a un mapa."),
@@ -54,7 +55,7 @@ RELEVO = {
  "bloque2_depurar": ("la base completa del bloque 1: 797 registros de OpenAlex y 375 de Scopus", "869 registros sin duplicados y la base completada: 853 (753 de OpenAlex y 100 de Scopus completados con OpenAlex)"),
  "bloque3_cribar": ("los 853 del bloque 2", "decisiones de inclusión (478 incluidos provisionales, cribados por un modelo) y su ficha de extracción"),
  "bloque4_bibliometria": ("los 478 incluidos provisionales", "redes de palabras, autores y citas"),
- "bloque5_temas_mapa": ("los 853, los 478 incluidos provisionales y su ficha de extracción", "temas y dos mapas de evidencia"),
+ "bloque5_temas_mapa": ("los 478 incluidos provisionales y su ficha de extracción", "temas con nombre y dos mapas de evidencia"),
 }
 
 def tarjeta(clave):
