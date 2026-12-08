@@ -21,7 +21,7 @@
 #
 # **Advertencia.** La inclusión es **provisional**. La lista se deriva de las etiquetas de un modelo de lenguaje, **sin validación humana**, más un clasificador. No la uses como resultado.
 #
-# **Qué deberías ver.** `65 registros incluidos de forma PROVISIONAL`.
+# **Qué deberías ver.** `256 registros incluidos de forma PROVISIONAL`.
 #
 # **Prueba tú.** Cambia `UMBRAL` a 0.7 o a 0.3 y mira cuántos quedan. Regresa a 0.5 para comparar con el texto.
 # %%
@@ -36,7 +36,7 @@ if not os.path.isdir("../datos"):
     import urllib.request
     BASE = "https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/datos/"
     os.makedirs("datos", exist_ok=True)
-    for archivo in ["bitacora_busqueda.csv", "corpus_crudo.csv", "corpus_limpio.csv", "etiquetas_modelo_demo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv", "ranking_demo.csv", "referencias_cocitadas.csv"]:
+    for archivo in ["bitacora_busqueda.csv", "bitacora_busqueda_mejorada.csv", "corpus_crudo.csv", "corpus_mejorado_crudo.csv", "corpus_limpio.csv", "etiquetas_modelo_demo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv", "ranking_demo.csv", "referencias_cocitadas.csv"]:
         if not os.path.exists("datos/" + archivo):  # solo baja lo que falta
             urllib.request.urlretrieve(BASE + archivo, "datos/" + archivo)
 DATOS = "datos" if os.path.isdir("datos") else "../datos"
@@ -52,11 +52,11 @@ print(len(inc), "registros incluidos de forma PROVISIONAL (modelo + clasificador
 # %% [md]
 # ## Primero, describir
 #
-# Aquí se usa el corpus depurado **completo** (399 registros, sin cribar).
+# Aquí se usa el corpus depurado **completo** (754 registros, sin cribar).
 #
 # **Qué vamos a hacer.** Contar registros, años, tipos de documento e idiomas.
 #
-# **Qué deberías ver.** 399 registros, de 1997 a 2026. Predominan los artículos (262) y el inglés (329); hay 68 en español y 1 en portugués.
+# **Qué deberías ver.** 754 registros, de 1981 a 2026. Predominan los artículos (488) y el inglés (623); hay 128 en español y 2 en portugués.
 # %%
 # Total de registros, rango de años, tipos de documento e idiomas más comunes.
 print(len(corpus), "registros ·", corpus.anio.min(), "a", corpus.anio.max())
@@ -69,7 +69,7 @@ print(corpus.idioma.value_counts().head(3).to_string())
 #
 # **Qué vamos a hacer.** Contar registros por fuente y graficar las 8 primeras.
 #
-# **Qué deberías ver.** 21 registros sin fuente, 263 fuentes distintas y 208 con un solo registro. Después, una gráfica de barras horizontales.
+# **Qué deberías ver.** 43 registros sin fuente, 437 fuentes distintas y 322 con un solo registro. Después, una gráfica de barras horizontales.
 #
 # **Para pensar.** Si la mayoría de las fuentes aporta un solo registro, ¿bastaría con buscar en unas cuantas revistas?
 # %%
@@ -82,7 +82,7 @@ ax = fuentes.head(8)[::-1].rename(lambda s: s[:45]).plot.barh(figsize=(9, 4)); a
 #
 # Una **cita** es cuando un trabajo menciona a otro en su lista de referencias.
 #
-# **Qué deberías ver.** Los 8 registros más citados. El primero tiene 1201 citas.
+# **Qué deberías ver.** Los 8 registros más citados. El primero tiene 1388 citas y trata de fósforo y eutrofización: **no responde la pregunta**. El corpus no está cribado.
 #
 # El número de citas depende de la edad del documento, del campo y de la base. **No mide calidad.**
 #
@@ -95,7 +95,7 @@ display(corpus.sort_values("citas", ascending=False)[["titulo", "anio", "citas"]
 #
 # **Qué vamos a hacer.** Contar en cuántos registros aparece cada nombre.
 #
-# **Qué deberías ver.** 1179 nombres aparecen en un solo registro; 83 en dos; muy pocos en más. Los máximos son 7 y 8 registros, con un nombre cada uno.
+# **Qué deberías ver.** 2343 nombres aparecen en un solo registro; 192 en dos; muy pocos en más. Los máximos son 10 y 14 registros, con un nombre cada uno.
 #
 # **Cuidado.** Se cuentan **nombres**, no personas. Dos personas con el mismo nombre se suman; una persona que firma de dos formas se separa.
 # %%
@@ -120,7 +120,7 @@ for k in sorted(prod): print(f"{k} registro(s): {prod[k]} nombres")
 #
 # Una **comunidad** es un grupo de nodos más conectados entre sí que con el resto. El código la busca con el método Louvain.
 #
-# **Qué vamos a hacer.** Usar las palabras clave que trae OpenAlex para los 65 registros incluidos de forma provisional. Se quitan algunas muy genéricas. Entran las palabras presentes en 4 registros o más, y los enlaces que se repiten al menos 2 veces.
+# **Qué vamos a hacer.** Usar las palabras clave que trae OpenAlex para los 256 registros incluidos de forma provisional. Se quitan algunas muy genéricas. Entran las palabras presentes en 4 registros o más, y los enlaces que se repiten al menos 2 veces.
 #
 # **Qué deberías ver.** Un dibujo donde el tamaño es la frecuencia y el color es la comunidad. `climate change adaptation` es el nodo más grande. Debajo, 4 grupos con sus palabras principales. También se guarda `salidas/red_palabras.png`.
 #
@@ -167,7 +167,7 @@ for i, c in enumerate(com): print(i, ", ".join(sorted(c, key=frec.get, reverse=T
 #
 # **Qué vamos a hacer.** Aquí damos solo el primer paso: contar qué obras cita más el conjunto incluido. Las parejas se analizan en el cuaderno 5.
 #
-# **Qué deberías ver.** Una tabla con 10 obras identificadas por un código de OpenAlex y un enlace. La más citada aparece en 10 registros. Además, 15 de los 65 registros no traen lista de referencias, así que no participan.
+# **Qué deberías ver.** Una tabla con 10 obras identificadas por un código de OpenAlex y un enlace. La más citada aparece en 18 registros. Además, 47 de los 256 registros no traen lista de referencias, así que no participan.
 #
 # **Prueba tú.** Abre uno o dos enlaces. ¿De qué tratan las obras? ¿Son sobre México?
 # %%
@@ -181,7 +181,7 @@ print("Registros sin lista de referencias:", (inc.referencias == "").sum(), "de"
 # %% [md]
 # ## Entregable
 #
-# Anota tres cifras descriptivas, cada una con su advertencia. Por ejemplo: «21 registros no tienen fuente, así que el conteo por fuente está incompleto». Después, ponle nombre a cada comunidad.
+# Anota tres cifras descriptivas, cada una con su advertencia. Por ejemplo: «43 registros no tienen fuente, así que el conteo por fuente está incompleto». Después, ponle nombre a cada comunidad.
 # %% [md]
 # **Qué vamos a hacer.** Escribir tus nombres para las comunidades.
 #

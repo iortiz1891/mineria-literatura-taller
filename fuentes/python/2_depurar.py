@@ -7,6 +7,8 @@
 #
 # **Dónde estás en la revisión:** pregunta → búsqueda → **depuración** → cribado → mapa y síntesis.
 #
+# **Qué corpus se usa.** El **corpus mejorado**: la búsqueda con la cadena ampliada, 797 registros (`corpus_mejorado_crudo.csv`). Los cuadernos 1, 1b y 1c usan la primera búsqueda (424).
+#
 # **Qué necesitas.** Internet para bajar los datos. Conviene haber visto el cuaderno 1.
 #
 # **Qué tendrás al final.** Una lista depurada, una lista de excluidos con motivos y los números para tu diagrama de flujo.
@@ -15,7 +17,7 @@
 # %% [md]
 # ## Paso 0. Cargar herramientas y datos
 #
-# **Qué vamos a hacer.** Cargar las herramientas, bajar los datos y leer el corpus crudo (424 registros). Añadimos una columna vacía llamada `motivo`.
+# **Qué vamos a hacer.** Cargar las herramientas, bajar los datos y leer el corpus crudo mejorado (797 registros). Añadimos una columna vacía llamada `motivo`.
 #
 # **Por qué.** `motivo` será nuestra bitácora: si queda vacía, el registro se conserva.
 #
@@ -34,7 +36,7 @@ if not os.path.isdir("../datos"):
     import urllib.request
     BASE = "https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/datos/"
     os.makedirs("datos", exist_ok=True)
-    for archivo in ["bitacora_busqueda.csv", "corpus_crudo.csv", "corpus_limpio.csv", "etiquetas_modelo_demo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv", "ranking_demo.csv", "referencias_cocitadas.csv"]:
+    for archivo in ["bitacora_busqueda.csv", "bitacora_busqueda_mejorada.csv", "corpus_crudo.csv", "corpus_mejorado_crudo.csv", "corpus_limpio.csv", "etiquetas_modelo_demo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv", "ranking_demo.csv", "referencias_cocitadas.csv"]:
         if not os.path.exists("datos/" + archivo):  # solo baja lo que falta
             urllib.request.urlretrieve(BASE + archivo, "datos/" + archivo)
 DATOS = "datos" if os.path.isdir("datos") else "../datos"
@@ -44,7 +46,7 @@ os.makedirs(SAL, exist_ok=True)
 # Lee el corpus crudo y deja como texto vacío los DOI, resúmenes y títulos faltantes.
 # DOI: identificador único y permanente de una publicación.
 # La columna "motivo" guarda por qué se excluye cada registro; vacía significa que se conserva.
-d = pd.read_csv(f"{DATOS}/corpus_crudo.csv").fillna({"doi": "", "resumen": "", "titulo": ""})
+d = pd.read_csv(f"{DATOS}/corpus_mejorado_crudo.csv").fillna({"doi": "", "resumen": "", "titulo": ""})
 d["motivo"] = ""
 # %% [md]
 # ## Duplicados exactos
@@ -62,7 +64,7 @@ d["motivo"] = ""
 #
 # **Qué vamos a hacer.** Ordenar para que quede primero la versión más completa (con resumen y DOI, y con más citas). Luego marcar como duplicado lo que repite ID, DOI o título normalizado. El primero de cada grupo se queda.
 #
-# **Qué deberías ver.** Un conteo por motivo: 10 duplicados por título y 3 por ID. El renglón sin nombre, con 411, son los registros que **aún no** tienen motivo.
+# **Qué deberías ver.** Un conteo por motivo: 15 duplicados por título y 10 por ID. El renglón sin nombre, con 772, son los registros que **aún no** tienen motivo.
 # %%
 # norm deja el título en minúsculas, sin acentos ni signos, para comparar de forma justa.
 def norm(t):
@@ -89,7 +91,7 @@ print(d["motivo"].value_counts())
 #
 # **Por qué ahora.** Un dictamen editorial o una respuesta de autoría puede tener un título muy parecido al del artículo, pero no es un duplicado. Conviene retirarla antes de comparar títulos parecidos.
 #
-# **Qué deberías ver.** Nada en pantalla. El conteo (10) aparece más abajo.
+# **Qué deberías ver.** Nada en pantalla. El conteo (16) aparece más abajo.
 #
 # **Para pensar.** ¿Excluirías las tesis? Decídelo con tus criterios y escríbelo.
 # %%
@@ -102,7 +104,7 @@ marcar(d["tipo"].isin(["peer-review", "book-review", "dataset", "study-registrat
 #
 # **Qué vamos a hacer.** Comparar los títulos de dos en dos, solo si sus años difieren en un año o menos. Cada par recibe una **similitud** de 0 a 1 (1 = idénticos). Se muestran los pares con más de 0.9.
 #
-# **Qué deberías ver.** Una tabla con un solo par, con similitud 0.929. Esta celda **no excluye nada**. Puede tardar un poco.
+# **Qué deberías ver.** Una tabla con dos pares. El más parecido es el de "Part 2" y "Part 1": **no** son duplicados, son dos partes distintas. Esta celda **no excluye nada**. Puede tardar un poco.
 #
 # **Prueba tú.** Cambia los dos `0.9` por `0.8` y ejecuta. ¿Los pares nuevos son de verdad el mismo trabajo? Antes de seguir, regresa a `0.9`.
 # %%
@@ -123,11 +125,11 @@ display(pares)
 # %% [md]
 # ## Confirmar a mano
 #
-# **Qué vamos a hacer.** Escribir en `CONFIRMADOS` solo los pares que **tú** confirmes después de leerlos. Ya viene uno, revisado al preparar el curso. Compruébalo: la tabla muestra solo el inicio de cada título, así que busca los dos ID en `corpus_crudo.csv` y compara título, año y tipo de documento.
+# **Qué vamos a hacer.** Escribir en `CONFIRMADOS` solo los pares que **tú** confirmes después de leerlos. Ya viene uno, revisado al preparar el curso. Compruébalo: la tabla muestra solo el inicio de cada título, así que busca los dos ID en `corpus_mejorado_crudo.csv` y compara título, año y tipo de documento.
 #
 # **Por qué.** Un título parecido no basta. Podrían ser, por ejemplo, la primera y la segunda parte de un estudio.
 #
-# **Qué deberías ver.** Una tabla vacía (`Empty DataFrame`): ya no quedan pares propuestos sin confirmar.
+# **Qué deberías ver.** Queda un solo par sin confirmar: el de "Part 2" y "Part 1". Se queda así a propósito, porque son documentos distintos.
 #
 # Esta celda también marca un registro cuyo título queda vacío al normalizar. Es un artículo con título en ucraniano: la normalización borra los alfabetos que no son latinos. **Es un fallo del método**, no del artículo. Se deja marcado para que lo veas. En tu revisión, recupéralo o exclúyelo con un motivo real.
 #
@@ -154,16 +156,16 @@ marcar(d["t"] == "", "título vacío tras normalizar")
 #
 # | Concepto | n |
 # |---|---|
-# | identificados | 424 |
-# | tipo de documento no elegible | 10 |
-# | duplicado: mismo título | 10 |
-# | duplicado: mismo ID | 3 |
+# | identificados | 797 |
+# | tipo de documento no elegible | 16 |
+# | duplicado: mismo título | 15 |
+# | duplicado: mismo ID | 10 |
 # | título vacío tras normalizar | 1 |
 # | duplicado: título casi igual | 1 |
-# | a cribado | 399 |
-# | a cribado sin resumen | 52 |
+# | a cribado | 754 |
+# | a cribado sin resumen | 103 |
 #
-# Los 52 sin resumen son parte de los 399, no se restan.
+# Los 103 sin resumen son parte de los 754, no se restan.
 #
 # Los cuadernos siguientes leen la copia ya preparada `datos/corpus_limpio.csv`, no la que guardas aquí. Así, tus cambios no afectan los demás cuadernos.
 #
@@ -188,7 +190,7 @@ assert len(limpio) + len(excluidos) == len(d)
 #
 # **Qué vamos a hacer.** Imprimir las tres cifras principales.
 #
-# **Qué deberías ver.** 424 identificados, 25 excluidos antes del cribado y 399 a cribado. Revisa que la resta cuadre y copia los números en tu cuaderno de trabajo.
+# **Qué deberías ver.** 797 identificados, 43 excluidos antes del cribado y 754 a cribado. Revisa que la resta cuadre y copia los números en tu cuaderno de trabajo.
 # %%
 # Imprime las tres cifras principales de tu diagrama de flujo.
 print(f"Identificados: {len(d)}\nExcluidos antes del cribado: {len(excluidos)}\nA cribado: {len(limpio)}")

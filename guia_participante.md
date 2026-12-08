@@ -38,7 +38,9 @@ IIES, UNAM · SUM 2 · 8 de diciembre de 2026
 ## Archivos de datos
 | Archivo | Contenido |
 |---|---|
-| `corpus_crudo.csv` | descarga de OpenAlex del 2 de diciembre de 2026 |
+| `corpus_crudo.csv` | primera búsqueda en OpenAlex, 2 de diciembre de 2026 (cuadernos 1, 1b y 1c) |
+| `corpus_mejorado_crudo.csv` | búsqueda con cadenas ampliadas, 7 de diciembre de 2026 (desde el cuaderno 2) |
+| `bitacora_busqueda_mejorada.csv` | cadenas ampliadas, fecha y número de registros |
 | `bitacora_busqueda.csv` | cadenas, fecha y número de registros |
 | `corpus_limpio.csv` | resultado de la depuración |
 | `muestra_cribado.csv` | 120 registros para decidir (1/0) |

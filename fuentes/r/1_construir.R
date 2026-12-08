@@ -45,7 +45,7 @@
 if (!dir.exists("../datos")) {
   BASE <- "https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/datos/"
   dir.create("datos", showWarnings = FALSE)
-  for (archivo in c("bitacora_busqueda.csv", "corpus_crudo.csv", "corpus_limpio.csv", "etiquetas_modelo_demo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv", "ranking_demo.csv", "referencias_cocitadas.csv"))
+  for (archivo in c("bitacora_busqueda.csv", "corpus_crudo.csv", "corpus_mejorado_crudo.csv", "bitacora_busqueda_mejorada.csv", "corpus_limpio.csv", "etiquetas_modelo_demo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv", "ranking_demo.csv", "referencias_cocitadas.csv"))
     if (!file.exists(file.path("datos", archivo)))   # solo baja lo que falta
       download.file(paste0(BASE, archivo), file.path("datos", archivo), mode = "wb", quiet = TRUE)
 }
@@ -175,7 +175,7 @@ cat(sum(grepl(SINONIMO, crudo$titulo, ignore.case = TRUE)), "títulos contienen"
 #
 # 1. Una pregunta clara (PCC) se traduce en bloques de búsqueda: `OR` dentro de cada bloque y `AND` entre bloques.
 # 2. La búsqueda se documenta: base, cadena, fecha y número de registros.
-# 3. El corpus del curso tiene 424 registros y todavía no está depurado ni cribado.
+# 3. Esta primera búsqueda tiene 424 registros y todavía no está depurada ni cribada. Después de mejorar la cadena (cuaderno 1c), desde el cuaderno 2 se usa el **corpus mejorado** (797 registros).
 # 4. Siempre prueba tu cadena con estudios o términos que ya conoces.
 #
 # **Errores comunes y cómo arreglarlos**

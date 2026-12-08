@@ -36,7 +36,9 @@ La [guía de participantes](guia_participante.md) tiene el programa, los criteri
 | `scripts/` | cómo se descargó el corpus y cómo se generan los cuadernos |
 
 ## Sobre los datos
-- Registros descargados de [OpenAlex](https://openalex.org) el 2 de diciembre de 2026. Los resúmenes pertenecen a sus autores o editoriales.
-- Los dos archivos `*_cadena_ampliada.csv` (cuaderno 1c) se consultaron el 7 de diciembre de 2026 y no forman parte del corpus.
+- Registros descargados de [OpenAlex](https://openalex.org). Los resúmenes pertenecen a sus autores o editoriales.
+- **Hay dos corpus.** La primera búsqueda (`corpus_crudo.csv`, 424 registros, 2 de diciembre de 2026) se usa en los cuadernos 1, 1b y 1c. El corpus mejorado, con las cadenas ampliadas (`corpus_mejorado_crudo.csv`, 797 registros, 7 de diciembre de 2026), se usa desde el cuaderno 2; depurado quedan 754.
+- El corpus mejorado trae más material útil y también más ruido (por ejemplo, estudios de *New Mexico*): se quita en el cribado.
+- Los dos archivos `*_cadena_ampliada.csv` (cuaderno 1c) se consultaron el 7 de diciembre de 2026 y sirven solo para ese cuaderno.
 - Se omitieron las direcciones de correo que aparecían dentro de algunos resúmenes.
 - `etiquetas_modelo_demo.csv` son decisiones de un modelo de lenguaje (Claude), **sin validación humana**; `ranking_demo.csv` se deriva de ellas. Son solo para practicar.

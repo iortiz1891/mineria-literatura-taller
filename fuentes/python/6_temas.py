@@ -27,7 +27,7 @@
 #
 # **Advertencia.** Esa inclusión se deriva de etiquetas de un modelo de lenguaje, **sin validación humana**, más un clasificador.
 #
-# **Qué deberías ver.** `65 registros incluidos de forma PROVISIONAL`.
+# **Qué deberías ver.** `256 registros incluidos de forma PROVISIONAL`.
 # %%
 # Herramientas. TF-IDF convierte textos en números según qué tan característica es cada palabra.
 # NMF busca grupos de palabras que suelen aparecer juntas ("temas").
@@ -43,7 +43,7 @@ if not os.path.isdir("../datos"):
     import urllib.request
     BASE = "https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/datos/"
     os.makedirs("datos", exist_ok=True)
-    for archivo in ["bitacora_busqueda.csv", "corpus_crudo.csv", "corpus_limpio.csv", "etiquetas_modelo_demo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv", "ranking_demo.csv", "referencias_cocitadas.csv"]:
+    for archivo in ["bitacora_busqueda.csv", "bitacora_busqueda_mejorada.csv", "corpus_crudo.csv", "corpus_mejorado_crudo.csv", "corpus_limpio.csv", "etiquetas_modelo_demo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv", "ranking_demo.csv", "referencias_cocitadas.csv"]:
         if not os.path.exists("datos/" + archivo):  # solo baja lo que falta
             urllib.request.urlretrieve(BASE + archivo, "datos/" + archivo)
 DATOS = "datos" if os.path.isdir("datos") else "../datos"
@@ -59,9 +59,9 @@ print(len(inc), "registros incluidos de forma PROVISIONAL (modelo + clasificador
 #
 # **Qué vamos a hacer.** Quitar **palabras vacías** (las que no ayudan a distinguir, como `the`, `de` o `Mexico`, que está en la propia búsqueda) y pedir 5 temas.
 #
-# **Qué deberías ver.** Cinco renglones: número del tema, cuántos documentos pesan más en él y 8 palabras. En la salida guardada, un tema junta `knowledge, traditional, indigenous, milpa` y otro `maize, yields, rainfed`.
+# **Qué deberías ver.** Cinco renglones: número del tema, cuántos documentos pesan más en él y 8 palabras. En la salida guardada, un tema junta `farmers, knowledge, perceptions` y otro `fisheries, gulf, fishing`.
 #
-# **Mira el tema 3:** `producción, productores, agrícola...`. Todas son palabras en español. Con textos en dos idiomas, un «tema» puede ser solo el **idioma**. Revisa antes de interpretar.
+# **Mira el tema 1:** `producción, maíz, sistemas...`. Todas son palabras en español. Con textos en dos idiomas, un «tema» puede ser solo el **idioma**. Revisa antes de interpretar.
 #
 # **Prueba tú.** Cambia `NMF(5, ...)` por 3 o por 8. El número de temas lo eliges tú, no sale de los datos.
 # %%
@@ -102,11 +102,11 @@ for i, h in enumerate(m.components_): print(i, (W.argmax(1) == i).sum(), ", ".jo
 # 3. agrupa los textos que quedan muy juntos (HDBSCAN);
 # 4. describe cada grupo con sus palabras características (TF-IDF por grupo).
 #
-# Desde aquí se trabaja con el corpus depurado **completo** (399 registros), no con los 65 de la parte A. Por eso no compares los temas de A y B como si fueran de los mismos documentos.
+# Desde aquí se trabaja con el corpus depurado **completo** (754 registros), no con los 256 de la parte A. Por eso no compares los temas de A y B como si fueran de los mismos documentos.
 #
 # **Qué vamos a hacer.** Cargar los paquetes y volver a leer el corpus.
 #
-# **Qué deberías ver.** `399 registros · 68 con idioma declarado español · sin resumen: 52`.
+# **Qué deberías ver.** `754 registros · 128 con idioma declarado español · sin resumen: 103`.
 #
 # Si aparece `ModuleNotFoundError`, no se ha instalado: regresa a los requisitos.
 # %%
@@ -137,7 +137,7 @@ print(len(textos), "registros ·", int(es.sum()), "con idioma declarado español
 #
 # El modelo es multilingüe. **Límite:** solo lee el principio de textos largos (128 fragmentos de texto por omisión). Lo que viene después no cuenta.
 #
-# **Qué deberías ver.** `(399, 384) · longitud máxima: 128`: 399 documentos, cada uno con 384 números. Puede tardar unos minutos.
+# **Qué deberías ver.** `(754, 384) · longitud máxima: 128`: 754 documentos, cada uno con 384 números. Puede tardar unos minutos.
 # %%
 # Un modelo de lenguaje convierte cada texto en un vector (lista de números, en inglés "embedding");
 # textos de significado parecido quedan cercanos. Puede tardar unos minutos.
@@ -156,9 +156,9 @@ print(E.shape, "· longitud máxima:", codificador.max_seq_length)
 #
 # El tema **-1** significa «sin tema».
 #
-# **Qué deberías ver.** En la salida guardada: 5 temas y 67 documentos sin tema. El tema 0 es muy grande (196 documentos). El tema 3 es de café.
+# **Qué deberías ver.** En la salida guardada: solo **2 temas** y ningún documento sin tema. El tema 0 junta casi todo (699 documentos) y el tema 1 es de café (55).
 #
-# **Mira con cuidado los temas 2 y 4.** Incluyen términos como `utah`, `powell`, `ocean` o `marine`. Pueden ser documentos ajenos a la pregunta: el corpus no está cribado.
+# **Para pensar.** Un tema que contiene casi todo no describe nada. Los valores por omisión no sirven para cualquier corpus: prueba otros y dilo.
 #
 # Tus números pueden no coincidir exactamente si cambian las versiones o la computadora.
 # %%
@@ -193,7 +193,7 @@ T.to_csv(f"{SAL}/temas_bertopic.csv", index=False)
 #
 # **Qué deberías ver.** Para cada tema, los 3 títulos más cercanos al centro del grupo.
 #
-# **Para pensar.** En el tema 4 aparece «Biodiversidad de los Équidos Iberoamericanos». ¿Cumple los criterios del caso? ¿Qué te dice sobre la búsqueda y el cribado?
+# **Para pensar.** Lee los títulos del tema 0. ¿Tratan de lo mismo? ¿Todos cumplen los criterios del caso?
 # %%
 # Para los primeros 6 temas, muestra los 3 títulos más representativos (cercanos al centro del tema).
 for k in T.tema[:6]:
@@ -204,7 +204,7 @@ for k in T.tema[:6]:
 # %% [md]
 # ## 4. ¿Separa por idioma?
 #
-# **Qué vamos a hacer.** Hacer temas con TF-IDF + NMF sobre los mismos 399 textos y comparar con BERTopic.
+# **Qué vamos a hacer.** Hacer temas con TF-IDF + NMF sobre los mismos 754 textos y comparar con BERTopic.
 #
 # La **información mutua** con el idioma indica cuánto te dice el tema sobre el idioma del texto. 0: nada. 1: todo. También se muestra la mayor proporción de español dentro de un tema.
 #
@@ -212,10 +212,10 @@ for k in T.tema[:6]:
 #
 # | Método | Información mutua | Máxima proporción de español |
 # |---|---|---|
-# | TF-IDF + NMF | 0.31 | 1.00 |
-# | BERTopic multilingüe | 0.03 | 0.31 |
+# | TF-IDF + NMF | 0.73 | 0.97 |
+# | BERTopic multilingüe | 0.00 | 0.22 |
 #
-# En el corpus (inglés y español), 0.17 está en español. Aquí, TF-IDF + NMF tiene al menos un tema formado solo por textos en español; BERTopic mezcla más los idiomas. Eso no demuestra que sus temas sean mejores en todo.
+# En el corpus (inglés y español), 0.17 está en español. Aquí, TF-IDF + NMF tiene un tema formado casi solo por textos en español; BERTopic mezcla más los idiomas. Eso no demuestra que sus temas sean mejores en todo.
 # %%
 # Hace temas con TF-IDF + NMF, en igual número, para compararlos con BERTopic.
 V = TfidfVectorizer(stop_words=vacias, min_df=3, max_df=.6, token_pattern=r"(?u)\b[a-záéíóúñ]{3,}\b")
@@ -240,11 +240,11 @@ print("Proporción de español en el corpus:", round(float(es[dos].mean()), 2))
 #
 # **Qué deberías ver.** Tarda varios minutos. En la salida guardada:
 #
-# - con las semillas 1, 8, 9 y 10 salen 5 temas, parecidos al original (ARI de 0.78 a 0.82);
-# - con las semillas 2 a 7 salen **solo 2 temas** y ARI de 0.09;
-# - con `min_grupo` 5 u 8 también salen 2 temas.
+# - con las semillas 1 a 9 salen 2 temas, casi iguales al original (ARI de 0.99 a 1);
+# - con la semilla 10 salen 4 temas y 12 documentos sin tema (ARI 0.30);
+# - con `min_grupo` 8 salen 3 temas (ARI 0.46).
 #
-# **Conclusión importante:** el resultado de 5 temas es **frágil**. En 6 de 10 semillas desaparece. No lo reportes sin decir esto.
+# **Conclusión importante:** que un resultado sea estable **no** lo hace útil: dos temas, uno con casi todo, dicen muy poco. Y una sola semilla puede cambiarlo.
 # %%
 # Repite con 10 semillas y con otros tamaños mínimos, y compara con el resultado inicial (ARI: 1 = iguales).
 # Tarda varios minutos. ARI_sin_ruido omite los documentos sin tema. Puedes cambiar los valores.
@@ -264,9 +264,9 @@ display(estab); estab.to_csv(f"{SAL}/temas_estabilidad.csv", index=False)
 #
 # `-1` no es basura: son textos que no caen en una zona con muchos textos juntos. Se pueden reasignar al tema más cercano, pero hay que decirlo.
 #
-# **Qué deberías ver.** En la salida guardada: de 67 sin tema a 0. Es solo una prueba: la variable `temas` no cambia.
+# **Qué deberías ver.** En la salida guardada no hay documentos sin tema, así que la celda no imprime nada. Con otra semilla sí puede haberlos.
 #
-# **Para pensar.** Que se puedan reasignar todos no quiere decir que encajen bien. Lee algunos antes de decidir.
+# **Para pensar.** Que se puedan reasignar no quiere decir que encajen bien. Lee algunos antes de decidir.
 # %%
 # Prueba reasignar los documentos sin tema al más cercano. Solo muestra el conteo; "temas" no cambia.
 if (temas == -1).any():

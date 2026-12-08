@@ -19,7 +19,7 @@
 # %% [md]
 # ## 0. Las dos búsquedas
 #
-# **OpenAlex** (abierta). Ya está descargada: es el corpus del curso, del 2 de diciembre de 2026.
+# **OpenAlex** (abierta). Ya está descargada: es el corpus mejorado del curso, con las cadenas ampliadas.
 #
 # **Scopus** (necesita acceso institucional). Si lo tienes:
 #
@@ -40,11 +40,11 @@
 if (!dir.exists("../datos")) {
   BASE <- "https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/datos/"
   dir.create("datos", showWarnings = FALSE)
-  if (!file.exists("datos/corpus_crudo.csv"))
-    download.file(paste0(BASE, "corpus_crudo.csv"), "datos/corpus_crudo.csv", mode = "wb", quiet = TRUE)
+  if (!file.exists("datos/corpus_mejorado_crudo.csv"))
+    download.file(paste0(BASE, "corpus_mejorado_crudo.csv"), "datos/corpus_mejorado_crudo.csv", mode = "wb", quiet = TRUE)
 }
-DATOS <- if (file.exists("datos/corpus_crudo.csv")) "datos" else "../datos"
-crudo <- read.csv(file.path(DATOS, "corpus_crudo.csv"), encoding = "UTF-8")
+DATOS <- if (file.exists("datos/corpus_mejorado_crudo.csv")) "datos" else "../datos"
+crudo <- read.csv(file.path(DATOS, "corpus_mejorado_crudo.csv"), encoding = "UTF-8")
 cat("Registros de OpenAlex:", nrow(crudo), "\n")
 # %% [md]
 # ## 1. El mismo formato para las dos

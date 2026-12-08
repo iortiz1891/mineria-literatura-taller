@@ -27,7 +27,7 @@
 # %% [md]
 # ## Paso 0. Cargar herramientas y datos
 #
-# **Qué vamos a hacer.** Cargar bibliotecas, bajar datos y leer dos tablas: `corpus` (399 registros depurados) y `modelo` (decisiones de un modelo de lenguaje sobre 120 de ellos).
+# **Qué vamos a hacer.** Cargar bibliotecas, bajar datos y leer dos tablas: `corpus` (754 registros depurados) y `modelo` (decisiones de un modelo de lenguaje sobre 120 de ellos).
 #
 # **Qué deberías ver.** Ningún mensaje.
 #
@@ -48,7 +48,7 @@ if not os.path.isdir("../datos"):
     import urllib.request
     BASE = "https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/datos/"
     os.makedirs("datos", exist_ok=True)
-    for archivo in ["bitacora_busqueda.csv", "corpus_crudo.csv", "corpus_limpio.csv", "etiquetas_modelo_demo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv", "ranking_demo.csv", "referencias_cocitadas.csv"]:
+    for archivo in ["bitacora_busqueda.csv", "bitacora_busqueda_mejorada.csv", "corpus_crudo.csv", "corpus_mejorado_crudo.csv", "corpus_limpio.csv", "etiquetas_modelo_demo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv", "ranking_demo.csv", "referencias_cocitadas.csv"]:
         if not os.path.exists("datos/" + archivo):  # solo baja lo que falta
             urllib.request.urlretrieve(BASE + archivo, "datos/" + archivo)
 DATOS = "datos" if os.path.isdir("datos") else "../datos"
@@ -154,7 +154,7 @@ else:
 #
 # **Qué vamos a hacer.** Calcular esas medidas contra tu consenso, si existe, y listar lo que el modelo perdió.
 #
-# **Qué deberías ver.** Sin `datos/consenso.csv`, un recordatorio para guardarlo. Siempre aparece: el modelo incluyó 37 de 120 y marcó 31 como dudosos.
+# **Qué deberías ver.** Sin `datos/consenso.csv`, un recordatorio para guardarlo. Siempre aparece: el modelo incluyó 49 de 120 y marcó 44 como dudosos.
 #
 # Con solo 20 registros, un cambio de una decisión mueve mucho las cifras. No concluyas demasiado.
 # %%
@@ -197,7 +197,7 @@ print("Incluidos por el modelo:", modelo.decision_modelo.sum(), "de", len(modelo
 # - línea: promedio; sombra: del peor al mejor caso;
 # - línea punteada: 95 %.
 #
-# Debajo, en la salida guardada: para llegar a 95 %, el aprendizaje activo necesitó una mediana (el valor de en medio) de 100 registros y el orden al azar, 116.
+# Debajo, en la salida guardada: para llegar a 95 %, el aprendizaje activo necesitó una mediana (el valor de en medio) de 82 registros y el orden al azar, 115.
 #
 # **Para pensar.** En este conjunto pequeño, ¿cuánta lectura se ahorra? ¿Te parece suficiente para justificar el método?
 # %%
@@ -245,7 +245,7 @@ for n, c in curvas.items():
 # %% [md]
 # ## Priorizar el resto del corpus
 #
-# **Qué vamos a hacer.** Entrenar el clasificador con los 120 registros etiquetados y estimar la probabilidad de incluir de los 399. Donde exista tu consenso, reemplaza a la etiqueta del modelo (solo en registros que estén entre esos 120).
+# **Qué vamos a hacer.** Entrenar el clasificador con los 120 registros etiquetados y estimar la probabilidad de incluir de los 754. Donde exista tu consenso, reemplaza a la etiqueta del modelo (solo en registros que estén entre esos 120).
 #
 # **Qué deberías ver.** Los 10 registros sin etiquetar con probabilidad más alta. También se guarda `salidas/ranking_cribado.csv`.
 #

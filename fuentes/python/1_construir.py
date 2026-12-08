@@ -46,7 +46,7 @@ if not os.path.isdir("../datos"):
     import urllib.request
     BASE = "https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/datos/"
     os.makedirs("datos", exist_ok=True)
-    for archivo in ["bitacora_busqueda.csv", "corpus_crudo.csv", "corpus_limpio.csv", "etiquetas_modelo_demo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv", "ranking_demo.csv", "referencias_cocitadas.csv"]:
+    for archivo in ["bitacora_busqueda.csv", "bitacora_busqueda_mejorada.csv", "corpus_crudo.csv", "corpus_mejorado_crudo.csv", "corpus_limpio.csv", "etiquetas_modelo_demo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv", "ranking_demo.csv", "referencias_cocitadas.csv"]:
         if not os.path.exists("datos/" + archivo):  # solo baja lo que falta
             urllib.request.urlretrieve(BASE + archivo, "datos/" + archivo)
 DATOS = "datos" if os.path.isdir("datos") else "../datos"

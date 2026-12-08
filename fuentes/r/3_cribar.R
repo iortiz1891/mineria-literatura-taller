@@ -40,7 +40,7 @@
 if (!dir.exists("../datos")) {
   BASE <- "https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/datos/"
   dir.create("datos", showWarnings = FALSE)
-  for (archivo in c("bitacora_busqueda.csv", "corpus_crudo.csv", "corpus_limpio.csv", "etiquetas_modelo_demo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv", "ranking_demo.csv", "referencias_cocitadas.csv"))
+  for (archivo in c("bitacora_busqueda.csv", "corpus_crudo.csv", "corpus_mejorado_crudo.csv", "bitacora_busqueda_mejorada.csv", "corpus_limpio.csv", "etiquetas_modelo_demo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv", "ranking_demo.csv", "referencias_cocitadas.csv"))
     if (!file.exists(file.path("datos", archivo)))   # solo baja lo que falta
       download.file(paste0(BASE, archivo), file.path("datos", archivo), mode = "wb", quiet = TRUE)
 }
@@ -138,7 +138,7 @@ if (!is.null(A) && !is.null(B)) {
 #
 # En cribado, un falso negativo suele ser el error más grave: ese estudio ya no se vuelve a ver.
 #
-# **Qué deberías ver.** Si no existe `consenso.csv`, solo `Incluidos por el modelo: 37 de 120`. Si existe, además las medidas y los títulos que el modelo perdió.
+# **Qué deberías ver.** Si no existe `consenso.csv`, solo `Incluidos por el modelo: 49 de 120`. Si existe, además las medidas y los títulos que el modelo perdió.
 #
 # **Ojo:** con 20 registros, un solo error cambia mucho los porcentajes. No generalices.
 # %%
@@ -177,8 +177,8 @@ cat("Incluidos por el modelo:", sum(modelo$decision_modelo), "de", nrow(modelo),
 #
 # **Qué deberías ver.** Puede tardar. Una gráfica: en horizontal, registros revisados; en vertical, la parte de los relevantes ya encontrados. La línea punteada marca 95 %. Debajo:
 #
-# - activo: mediana de 95 registros para llegar al 95 % (peor caso, 114);
-# - al azar: mediana de 114 (peor caso, 119).
+# - activo: mediana de 90 registros para llegar al 95 % (peor caso, 93);
+# - al azar: mediana de 114.5 (peor caso, 118).
 #
 # La **mediana** es el valor del centro de las 20 repeticiones.
 #
@@ -226,9 +226,9 @@ for (n in c("act", "azar")) { k <- apply(get(n), 2, function(c) which(c >= .95)[
 #
 # **Priorizar** es decidir qué leer primero. El puntaje **no** es una decisión ni una probabilidad. Nada queda excluido.
 #
-# **Qué deberías ver.** Los 10 títulos con mayor puntaje. La lista completa queda en `ranking_cribado.csv`, en `salidas_r`. Si cambiaste etiquetas con tu consenso, tu orden puede ser distinto al guardado.
+# **Qué deberías ver.** Los 10 títulos con mayor puntaje. La lista completa queda en `ranking_cribado.csv`, en `salidas_r`. Si cambiaste etiquetas con tu consenso, tu orden puede ser distinto.
 #
-# **Piensa:** en el resultado guardado, los 10 primeros títulos están en español. ¿Puede el clasificador estar aprendiendo el idioma además del tema? Aquí no se quitan palabras comunes como "de" o "la". Es una hipótesis: revísala leyendo los resúmenes.
+# **Piensa:** al preparar el curso, los 10 primeros títulos están en español. ¿Puede el clasificador estar aprendiendo el idioma además del tema? Aquí no se quitan palabras comunes como "de" o "la". Es una hipótesis: revísala leyendo los resúmenes.
 # %%
 # Aprende de los registros ya etiquetados (el consenso humano manda sobre el modelo) y ordena los
 # que no tienen etiqueta. Verás los 10 títulos con mayor puntaje; la lista completa queda en

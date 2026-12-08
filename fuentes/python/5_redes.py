@@ -23,7 +23,7 @@
 #
 # **Qué vamos a hacer.** Leer el corpus y una tabla con autor, año y título de obras muy citadas. Para cada registro guardamos el conjunto de obras que cita.
 #
-# **Qué deberías ver.** `399 registros · 274 con lista de referencias`. Los registros sin lista no pueden aparecer en las redes 2 y 3 como documentos que citan.
+# **Qué deberías ver.** `754 registros · 552 con lista de referencias`. Los registros sin lista no pueden aparecer en las redes 2 y 3 como documentos que citan.
 # %%
 # Herramientas para tablas, redes y gráficas. En una red, los nodos son puntos y los enlaces, líneas.
 import os, itertools, collections
@@ -36,7 +36,7 @@ if not os.path.isdir("../datos"):
     import urllib.request
     BASE = "https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/datos/"
     os.makedirs("datos", exist_ok=True)
-    for archivo in ["bitacora_busqueda.csv", "corpus_crudo.csv", "corpus_limpio.csv", "etiquetas_modelo_demo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv", "ranking_demo.csv", "referencias_cocitadas.csv"]:
+    for archivo in ["bitacora_busqueda.csv", "bitacora_busqueda_mejorada.csv", "corpus_crudo.csv", "corpus_mejorado_crudo.csv", "corpus_limpio.csv", "etiquetas_modelo_demo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv", "ranking_demo.csv", "referencias_cocitadas.csv"]:
         if not os.path.exists("datos/" + archivo):  # solo baja lo que falta
             urllib.request.urlretrieve(BASE + archivo, "datos/" + archivo)
 DATOS = "datos" if os.path.isdir("datos") else "../datos"
@@ -101,9 +101,9 @@ resultados = []
 #
 # **Qué deberías ver.**
 #
-# - Una línea con el resumen: 91 nodos, 178 enlaces, 20 comunidades, modularidad 0.9.
-# - De 1288 nombres, 109 tienen 2 o más registros. En la red solo entran los que comparten firma con otro de esos 109.
-# - El grupo mayor tiene 12 nombres.
+# - Una línea con el resumen: 248 nodos, 650 enlaces, 41 comunidades, modularidad 0.88.
+# - De 2625 nombres, 281 tienen 2 o más registros. En la red solo entran los que comparten firma con otro de esos 281.
+# - El grupo mayor tiene 46 nombres.
 # - Un dibujo con muchos grupos pequeños. Hay 10 colores, así que se repiten.
 #
 # **Para pensar.** La modularidad es muy alta. ¿Es porque hay escuelas de pensamiento, o porque la red está rota en pedazos pequeños?
@@ -139,14 +139,14 @@ dibujar(A, com_a, {n: n for n in A}, "red_coautoria", {n: n_doc[n] * 40 for n in
 #
 # **Qué deberías ver.**
 #
-# - 244 documentos cumplen el mínimo, y 136 de ellos quedan sin ningún enlace.
-# - La red tiene 108 nodos, 307 enlaces y 13 comunidades.
+# - 496 documentos cumplen el mínimo, y 244 de ellos quedan sin ningún enlace.
+# - La red tiene 252 nodos, 785 enlaces y 23 comunidades.
 # - Para los 6 grupos mayores, 3 títulos de los documentos más conectados.
 # - Un dibujo. Cada rótulo es la última palabra del nombre del primer autor y el año; con dos apellidos, puede salir el segundo.
 #
-# **Lee los títulos** de cada grupo antes de ponerle nombre. Los grupos mayores incluyen, por ejemplo, trabajos sobre pequeños productores, maíces nativos o migración.
+# **Lee los títulos** de cada grupo antes de ponerle nombre. Los grupos mayores incluyen, por ejemplo, trabajos sobre pequeños productores, maíz, migración, café o pesca. Un grupo trata del agua en **New Mexico** (Estados Unidos): está fuera de la pregunta y hay que quitarlo en el cribado.
 #
-# **Para pensar.** ¿Qué pasa con los 136 documentos sin enlace? ¿No son importantes, o la red no puede verlos?
+# **Para pensar.** ¿Qué pasa con los 244 documentos sin enlace? ¿No son importantes, o la red no puede verlos?
 # %%
 # MIN_REFS: referencias mínimas para entrar. MIN_COMPARTIDAS: referencias en común para unir dos
 # documentos. Puedes cambiarlos; si son muy altos la red queda vacía y habrá un error.
@@ -177,7 +177,7 @@ dibujar(B, com_b, {n: f"{str(fila.autores[n]).split(';')[0].split()[-1] if fila.
 #
 # **Qué deberías ver.**
 #
-# - 81 obras citadas al menos 5 veces. En la red quedan 62 nodos, 137 enlaces y 7 comunidades.
+# - 197 obras citadas al menos 5 veces. En la red quedan 154 nodos, 486 enlaces y 10 comunidades.
 # - Por grupo, las obras más citadas: veces, autor, año y título. En algunos grupos predominan, por los títulos, el café o el maíz.
 # - Un dibujo de la red.
 #
@@ -213,7 +213,7 @@ dibujar(K, com_k, {n: corto(n) for n in K}, "red_cocitacion", {n: veces[n] * 45 
 # Cómo leerla:
 #
 # - `ari_mediano` y `ari_minimo` dicen cuánto cambian los grupos al cambiar la semilla.
-# - En la salida guardada, coautoría tiene ARI 1.0; acoplamiento, mediana 0.74; co-citación, mediana 0.95 y mínimo 0.7.
+# - En la salida guardada, coautoría tiene ARI 1.0; acoplamiento, mediana 0.84; co-citación, mediana 0.98 y mínimo 0.86.
 #
 # Una comunidad que cambia con la semilla no debe presentarse como un hecho firme.
 # %%
@@ -228,9 +228,9 @@ tabla = pd.DataFrame(resultados); display(tabla); tabla.to_csv(f"{SAL}/redes_res
 #
 # | min_juntas | nodos | enlaces | comunidades | modularidad |
 # |---|---|---|---|---|
-# | 2 | 78 | 419 | 4 | 0.39 |
-# | 3 | 62 | 137 | 7 | 0.54 |
-# | 4 | 43 | 56 | 6 | 0.63 |
+# | 2 | 192 | 1318 | 7 | 0.57 |
+# | 3 | 154 | 486 | 10 | 0.67 |
+# | 4 | 108 | 189 | 11 | 0.71 |
 #
 # **Para pensar.** El número de comunidades depende del corte. ¿Cuál reportarías y por qué? Di siempre qué umbral usaste.
 # %%

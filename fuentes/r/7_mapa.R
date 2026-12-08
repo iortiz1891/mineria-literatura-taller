@@ -24,14 +24,14 @@
 #
 # **Advertencia:** ese ranking se deriva de las etiquetas de un modelo de lenguaje, **sin validación humana**. El mapa es un ejercicio, no un resultado de la revisión.
 #
-# **Qué deberías ver.** `65 registros incluidos de forma PROVISIONAL`.
+# **Qué deberías ver.** `256 registros incluidos de forma PROVISIONAL`.
 # %%
 # Los datos del curso se bajan solos desde GitHub (sirve en Colab y en tu computadora)
 # Si no existe la carpeta "datos", se crea y se bajan los archivos CSV (tablas de texto) del curso.
 if (!dir.exists("../datos")) {
   BASE <- "https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/datos/"
   dir.create("datos", showWarnings = FALSE)
-  for (archivo in c("bitacora_busqueda.csv", "corpus_crudo.csv", "corpus_limpio.csv", "etiquetas_modelo_demo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv", "ranking_demo.csv", "referencias_cocitadas.csv"))
+  for (archivo in c("bitacora_busqueda.csv", "corpus_crudo.csv", "corpus_mejorado_crudo.csv", "bitacora_busqueda_mejorada.csv", "corpus_limpio.csv", "etiquetas_modelo_demo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv", "ranking_demo.csv", "referencias_cocitadas.csv"))
     if (!file.exists(file.path("datos", archivo)))   # solo baja lo que falta
       download.file(paste0(BASE, archivo), file.path("datos", archivo), mode = "wb", quiet = TRUE)
 }
@@ -57,7 +57,7 @@ cat(nrow(inc), "registros incluidos de forma PROVISIONAL (falta revisión humana
 #
 # **Qué deberías ver.** Una tabla de 5 × 5, el mapa de calor y el archivo `mapa_evidencia.csv`. Más oscuro significa más registros. En el dibujo, la primera fila de la tabla (maíz) queda **abajo**.
 #
-# En el resultado guardado, la celda más alta es riego / agua × política y gobernanza (12). Varias celdas de café y ganadería tienen 1 o 2.
+# Al preparar el curso, la celda más alta es riego / agua × política y gobernanza (28). Las celdas de ganadería son las más vacías: de 3 a 5.
 #
 # **Antes de interpretar, conoce las trampas del método**
 #
@@ -97,7 +97,7 @@ write.csv(mapa, file.path(SAL, "mapa_evidencia.csv"))
 #
 # **Mi frase sobre el mapa:**
 #
-# Un ejemplo prudente: "Entre 65 registros provisionales, pocos mencionan juntos ganadería y conocimiento local; falta revisar la búsqueda y la codificación".
+# Un ejemplo prudente: "Entre 256 registros provisionales, pocos mencionan juntos ganadería y conocimiento local; falta revisar la búsqueda y la codificación".
 # %% [md]
 # ## En resumen
 #

@@ -1,0 +1,3 @@
+base,idioma,filtro,registros,fecha
+OpenAlex,en,"title_and_abstract.search:(""climate change"" OR ""climate variability"") AND (adaptation OR ""adaptive capacity"" OR resilience OR coping) AND (agriculture OR ""food security"" OR farmers OR smallholders OR maize OR coffee OR milpa OR fisheries OR livestock) AND Mexico",687,2026-12-07
+OpenAlex,es,"title_and_abstract.search:(""cambio climático"" OR ""variabilidad climática"") AND (adaptación OR ""capacidad adaptativa"" OR resiliencia OR afrontamiento) AND (agricultura OR ""seguridad alimentaria"" OR campesinos OR agricultores OR maíz OR café OR milpa OR pesca OR ganadería) AND México",110,2026-12-07

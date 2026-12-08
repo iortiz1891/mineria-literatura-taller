@@ -9,6 +9,8 @@
 #
 # 1. Buscar → **2. Depurar (este cuaderno)** → 3. Cribar → 4 a 6. Describir y relacionar → 7. Mapa de evidencia
 #
+# **Qué corpus se usa.** El **corpus mejorado**: la búsqueda con la cadena ampliada, 797 registros (`corpus_mejorado_crudo.csv`). Los cuadernos 1, 1b y 1c usan la primera búsqueda (424).
+#
 # **Qué necesitas:** Colab con entorno R. No hay que subir archivos.
 #
 # **Qué tendrás al final:** una lista limpia de registros, una lista de excluidos con motivo y los números para tu **diagrama de flujo** (el esquema que muestra cuántos documentos entran y salen en cada paso).
@@ -43,7 +45,7 @@
 if (!dir.exists("../datos")) {
   BASE <- "https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/datos/"
   dir.create("datos", showWarnings = FALSE)
-  for (archivo in c("bitacora_busqueda.csv", "corpus_crudo.csv", "corpus_limpio.csv", "etiquetas_modelo_demo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv", "ranking_demo.csv", "referencias_cocitadas.csv"))
+  for (archivo in c("bitacora_busqueda.csv", "corpus_crudo.csv", "corpus_mejorado_crudo.csv", "bitacora_busqueda_mejorada.csv", "corpus_limpio.csv", "etiquetas_modelo_demo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv", "ranking_demo.csv", "referencias_cocitadas.csv"))
     if (!file.exists(file.path("datos", archivo)))   # solo baja lo que falta
       download.file(paste0(BASE, archivo), file.path("datos", archivo), mode = "wb", quiet = TRUE)
 }
@@ -51,7 +53,7 @@ if (!dir.exists("../datos")) {
 # Se abre el corpus crudo. La columna "motivo" queda vacía; ahí se anotará por qué se excluye un registro.
 DATOS <- if (dir.exists("datos")) "datos" else "../datos"
 SAL <- "salidas_r"; dir.create(SAL, showWarnings = FALSE)
-d <- read.csv(file.path(DATOS, "corpus_crudo.csv"), encoding = "UTF-8")
+d <- read.csv(file.path(DATOS, "corpus_mejorado_crudo.csv"), encoding = "UTF-8")
 d$motivo <- ""
 # norm() normaliza un título: minúsculas, sin acentos ni signos. Así se comparan mejor.
 norm <- function(t) { t <- iconv(chartr("áéíóúüñàèìòùâêîôûãõçäëïö", "aeiouunaeiouaeiouaocaeio", tolower(t)), "UTF-8", "ASCII", sub = ""); trimws(gsub("[^a-z0-9]+", " ", t)) }
@@ -88,7 +90,12 @@ marcar(d$tipo %in% c("peer-review", "book-review", "dataset", "study-registratio
 #
 # **Qué vamos a hacer.** Proponer pares con similitud mayor que 0.8 y a lo más un año de diferencia.
 #
-# **Qué deberías ver.** Un solo par (`W7198851433` y `W7203592623`), con similitud 0.867. Los dos títulos empiezan con "impacto del cambio climatico sobre cultivos relevantes". La tabla muestra solo los primeros 60 caracteres. Puede tardar unos segundos.
+# **Qué deberías ver.** Dos pares. Puede tardar unos segundos. La tabla muestra solo los primeros 60 caracteres.
+#
+# - `W4212916421` y `W4213360171`, similitud 0.977: los títulos terminan en "Part 2" y "Part 1". **No** son duplicados, son dos partes distintas.
+# - `W7198851433` y `W7203592623`, similitud 0.867: empiezan con "impacto del cambio climatico sobre cultivos relevantes". Este sí se confirma como duplicado.
+#
+# El par más parecido es el que **no** se debe quitar. Por eso una persona confirma cada par.
 #
 # **Prueba tú:** baja `0.8` a `0.7` y mira si aparecen más pares. Léelos con cuidado: parecido no es lo mismo que duplicado. Regresa a `0.8` antes de seguir.
 # %%
@@ -112,7 +119,7 @@ print(pares)
 #
 # El par anotado se revisó al preparar el curso por título, año y repositorio. Compruébalo: puedes abrir `https://openalex.org/` seguido del ID.
 #
-# **Qué deberías ver.** Una tabla **vacía** (`0 rows`). Significa que no quedan pares propuestos sin confirmar. No es un error.
+# **Qué deberías ver.** Queda un solo par sin confirmar: el de "Part 2" y "Part 1". Se queda sin confirmar a propósito, porque son documentos distintos.
 #
 # **Un fallo a la vista.** La misma celda marca "título vacío tras normalizar". Ahí cae un artículo con título en ucraniano, porque la función de normalizar borra los alfabetos que no son latinos. Se deja marcado para que lo veas. En tu revisión, recupéralo o exclúyelo con un motivo real.
 # %%
@@ -133,13 +140,13 @@ marcar(d$t == "", "título vacío tras normalizar")
 #
 # | Motivo | Registros |
 # |---|---|
-# | duplicado: mismo ID | 3 |
-# | duplicado: mismo título | 10 |
+# | duplicado: mismo ID | 10 |
+# | duplicado: mismo título | 15 |
 # | duplicado: título casi igual | 1 |
-# | tipo de documento no elegible | 10 |
+# | tipo de documento no elegible | 16 |
 # | título vacío tras normalizar | 1 |
 #
-# De 424 identificados quedan 399 a cribado, 52 de ellos sin resumen. Ningún registro aparece como "mismo DOI". Cada registro recibe un solo motivo: el primero que cumple.
+# De 797 identificados quedan 754 a cribado, 103 de ellos sin resumen. Ningún registro aparece como "mismo DOI". Cada registro recibe un solo motivo: el primero que cumple.
 #
 # Los archivos `corpus_limpio.csv` y `excluidos.csv` se guardan en la carpeta `salidas_r`. Los cuadernos siguientes leen la copia de `corpus_limpio.csv` que viene en `datos`, **no** la que acabas de crear. Si cambias algo aquí, no se reflejará allá.
 #
@@ -160,7 +167,7 @@ stopifnot(nrow(limpio) + nrow(excluidos) == nrow(d))
 #
 # Copia estos tres números en tu cuaderno de trabajo.
 #
-# **Qué deberías ver.** Identificados 424, excluidos antes del cribado 25, a cribado 399.
+# **Qué deberías ver.** Identificados 797, excluidos antes del cribado 43, a cribado 754.
 #
 # **Piensa:** alguien lee tu revisión y pregunta por un estudio que no aparece. ¿En qué archivo lo buscarías?
 # %%

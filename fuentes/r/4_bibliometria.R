@@ -21,7 +21,7 @@
 #
 # **Advertencia:** ese ranking se deriva de las etiquetas de un modelo de lenguaje, **sin validación humana**. Es solo para practicar.
 #
-# **Qué deberías ver.** `65 registros incluidos de forma PROVISIONAL`. Los avisos sobre objetos `masked` al cargar `igraph` son normales.
+# **Qué deberías ver.** `256 registros incluidos de forma PROVISIONAL`. Los avisos sobre objetos `masked` al cargar `igraph` son normales.
 # %%
 # igraph es el paquete para trabajar con redes. Se instala solo si falta.
 if (!requireNamespace("igraph", quietly = TRUE)) install.packages("igraph")
@@ -31,7 +31,7 @@ library(igraph)
 if (!dir.exists("../datos")) {
   BASE <- "https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/datos/"
   dir.create("datos", showWarnings = FALSE)
-  for (archivo in c("bitacora_busqueda.csv", "corpus_crudo.csv", "corpus_limpio.csv", "etiquetas_modelo_demo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv", "ranking_demo.csv", "referencias_cocitadas.csv"))
+  for (archivo in c("bitacora_busqueda.csv", "corpus_crudo.csv", "corpus_mejorado_crudo.csv", "bitacora_busqueda_mejorada.csv", "corpus_limpio.csv", "etiquetas_modelo_demo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv", "ranking_demo.csv", "referencias_cocitadas.csv"))
     if (!file.exists(file.path("datos", archivo)))   # solo baja lo que falta
       download.file(paste0(BASE, archivo), file.path("datos", archivo), mode = "wb", quiet = TRUE)
 }
@@ -46,9 +46,9 @@ cat(nrow(inc), "registros incluidos de forma PROVISIONAL (falta revisión humana
 # %% [md]
 # ## Primero, describir
 #
-# Esta parte y las tres siguientes usan el corpus depurado **completo (399), sin cribar**.
+# Esta parte y las tres siguientes usan el corpus depurado **completo (754), sin cribar**.
 #
-# **Qué deberías ver.** 399 registros, de 1997 a 2026. Predominan los artículos (262). Los tres idiomas más frecuentes: inglés (329), español (68) y portugués (1).
+# **Qué deberías ver.** 754 registros, de 1981 a 2026. Predominan los artículos (488). Los tres idiomas más frecuentes: inglés (623), español (128) y portugués (2).
 #
 # **Piensa:** 2026 aún no terminaba cuando se descargó el corpus. ¿Cómo afectaría eso a una gráfica por año?
 # %%
@@ -61,7 +61,7 @@ print(head(sort(table(corpus$idioma), decreasing = TRUE), 3))
 #
 # **Qué vamos a hacer.** Contar registros por **fuente** y graficar las 8 principales. La "fuente" mezcla revistas, repositorios y editoriales: revísala antes de hablar de revistas.
 #
-# **Qué deberías ver.** 21 registros sin fuente, 263 fuentes distintas y 208 con un solo registro. Después, una gráfica de barras horizontales.
+# **Qué deberías ver.** 43 registros sin fuente, 437 fuentes distintas y 322 con un solo registro. Después, una gráfica de barras horizontales.
 #
 # **Qué significa.** Las publicaciones están muy dispersas. Una búsqueda limitada a pocas revistas perdería mucho.
 # %%
@@ -75,7 +75,7 @@ barplot(as.numeric(top8), names.arg = substr(names(top8), 1, 40), horiz = TRUE, 
 #
 # Una **cita** es la mención de un trabajo en las referencias de otro.
 #
-# **Qué deberías ver.** Los 8 documentos con más citas: número de citas, año y título. El primero tiene 1201.
+# **Qué deberías ver.** Los 8 documentos con más citas: número de citas, año y título. El primero tiene 1388 y trata de fósforo y eutrofización: **no responde la pregunta**. Un documento muy citado puede estar fuera de tema si el corpus no está cribado.
 #
 # El número de citas depende de la edad del documento, del campo y de la base. **No mide calidad.**
 #
@@ -89,7 +89,7 @@ cat(sprintf("%5d  %d  %s", mas$citas, mas$anio, substr(mas$titulo, 1, 70)), sep 
 #
 # **Qué vamos a hacer.** Contar en cuántos registros aparece cada nombre.
 #
-# **Cómo leer la tabla.** La fila de arriba es "número de registros"; la de abajo, "cuántos nombres". En el resultado guardado, 1179 nombres aparecen en 1 registro, 83 en 2, y solo uno llega a 8.
+# **Cómo leer la tabla.** La fila de arriba es "número de registros"; la de abajo, "cuántos nombres". Al preparar el curso, 2344 nombres aparecen en 1 registro, 191 en 2, y solo uno llega a 14.
 #
 # **Cuidado:** se cuentan **nombres**, no personas. "J. Pérez" y "Juan Pérez" cuentan como dos. Dos personas distintas con el mismo nombre cuentan como una.
 # %%
@@ -112,9 +112,9 @@ print(table(factor(nombres), dnn = "registros por nombre"))
 #
 # Con esos conteos se arma una **red**: cada palabra es un **nodo** (punto) y cada coincidencia, un **enlace** (línea). Una **comunidad** es un grupo de nodos más unidos entre sí que con el resto. El método que las busca se llama **Louvain**.
 #
-# **Qué vamos a hacer.** Con los 65 incluidos provisionales: quitar palabras demasiado generales, usar las que están en 4 documentos o más y conservar los pares que coinciden al menos 2 veces.
+# **Qué vamos a hacer.** Con los 256 incluidos provisionales: quitar palabras demasiado generales, usar las que están en 4 documentos o más y conservar los pares que coinciden al menos 2 veces.
 #
-# **Qué deberías ver.** Un dibujo de la red, con un color por comunidad, y cuatro listas de palabras. También se guarda `red_palabras.png`. Por ejemplo, una comunidad junta "drought", "smallholder farmers" (pequeños productores) y "rainfall variability".
+# **Qué deberías ver.** Un dibujo de la red, con un color por comunidad, y cinco listas de palabras. También se guarda `red_palabras.png`. Por ejemplo, una comunidad junta "drought" (sequía), "rainfall variability" y "milpa".
 #
 # **Cómo leer el dibujo.** El tamaño del punto depende de la frecuencia de la palabra. La posición solo ayuda a ver; las distancias no son una medida exacta.
 #
@@ -150,7 +150,7 @@ for (g in communities(com)) cat("-", paste(head(g[order(-frec[g])], 6), collapse
 #
 # Esta celda **todavía no arma esa red**. Solo cuenta las obras más citadas por los registros incluidos. La red de co-citación está en el cuaderno 5.
 #
-# **Qué deberías ver.** Una tabla con 10 enlaces de OpenAlex y las veces que se cita cada obra (la primera, 10). Abre algunos enlaces para saber qué son.
+# **Qué deberías ver.** Una tabla con 10 enlaces de OpenAlex y las veces que se cita cada obra (la primera, 18). Abre algunos enlaces para saber qué son.
 # %%
 # Aquí se cuentan las obras más citadas por los registros incluidos: las 10 primeras, con su enlace.
 # (Co-citación es cuando dos obras aparecen juntas en una lista de referencias; esa red se hace en el cuaderno 5.)
@@ -161,7 +161,7 @@ print(data.frame(enlace = paste0("https://openalex.org/", names(top)), veces = a
 #
 # Escribe tres cifras descriptivas, cada una con su advertencia, y un nombre para cada comunidad.
 #
-# Ejemplo de cifra con advertencia: "399 registros sin cribar; incluyen documentos que no responden la pregunta".
+# Ejemplo de cifra con advertencia: "754 registros sin cribar; incluyen documentos que no responden la pregunta".
 #
 # **Qué deberías ver.** Las 4 palabras principales de cada comunidad. Antes de poner nombre, piensa en qué documentos las usan.
 # %%
@@ -173,7 +173,7 @@ for (g in communities(com)) cat("(ponle nombre) ->", paste(head(g[order(-frec[g]
 # 1. Describir (contar) va antes de relacionar (redes).
 # 2. Citas y número de publicaciones no miden calidad ni importancia en el terreno.
 # 3. Las comunidades dependen de tus umbrales y del método. Nombrarlas es interpretar.
-# 4. Di siempre sobre qué conjunto calculaste: los 399 sin cribar o los 65 provisionales.
+# 4. Di siempre sobre qué conjunto calculaste: los 754 sin cribar o los 256 provisionales.
 #
 # **Errores comunes y cómo arreglarlos**
 #
