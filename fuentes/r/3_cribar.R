@@ -5,9 +5,9 @@
 #
 # **Criterios del taller.** Se incluye si cumple las tres:
 #
-# 1. trata de agricultura, pesca o sistemas alimentarios;
-# 2. trata de *adaptación* al cambio o a la variabilidad climática;
-# 3. tiene datos o análisis sobre México.
+# 1. **C1:** trata de agricultura, pesca o sistemas alimentarios;
+# 2. **C2:** trata de *adaptación* al cambio o a la variabilidad climática;
+# 3. **C3:** tiene datos o análisis sobre México.
 #
 # **Ante la duda, incluir.**
 #
@@ -139,35 +139,39 @@ if (listo) {
 # %% [md]
 # ## 3b. Cribar con un modelo de lenguaje
 #
-# Un **modelo de lenguaje** es un programa que genera texto; se le puede pedir que decida si incluir un registro. Se le manda un **prompt** (la instrucción): los criterios y el título y resumen del registro. Responde 1 o 0.
+# Un **modelo de lenguaje** es un programa que genera texto; se le puede pedir que decida si incluir un registro. Se le manda un **prompt** (la instrucción): los criterios y el título y resumen del registro. Responde en una línea con tres partes: la decisión (1 o 0), si dudó (1 o 0) y el motivo.
 #
-# **De dónde salen las etiquetas que usaremos después.** Las de `cribado_modelo.csv`, que ya abrimos al principio, las hizo un modelo de lenguaje (Claude) para los 853 registros, con los mismos tres criterios y la regla "ante la duda, incluir", leyendo título y resumen (hasta unos 2200 caracteres). No se hicieron con esta celda: además de 1 o 0, el modelo anotó si dudó y el motivo de exclusión. El prompt de abajo muestra cómo se haría por API. Hoy no hace falta enviar nada: con `USAR_API <- FALSE` solo se ve cómo se hace.
+# **De dónde salen las etiquetas que usaremos después.** Las de `cribado_modelo.csv`, que ya abrimos al principio, las hizo un modelo de lenguaje (Claude) para los 853 registros, con los mismos tres criterios y la regla "ante la duda, incluir", leyendo título y resumen (hasta unos 2200 caracteres), y anotando decisión, duda y motivo. El prompt de abajo pide lo mismo y muestra cómo se haría por API; las etiquetas del curso no se enviaron con esta celda. Hoy no hace falta enviar nada: con `USAR_API <- FALSE` solo se ve cómo se hace.
 #
 # Se envía por una **API**, la puerta por la que un programa usa un servicio externo. Necesita **tu clave** y **puede tener costo**. Nunca escribas la clave en el cuaderno. El nombre del modelo en `MODELO` puede cambiar con el tiempo: revísalo en la documentación del proveedor.
 #
-# **Qué deberías ver.** El prompt armado para el primer registro.
+# **Qué deberías ver.** El prompt armado para el primer registro: los criterios, el formato de respuesta (`decisión | duda | motivo`) y el texto del registro.
 # %%
 # Se usan los 20 primeros registros de la muestra de 119 (muestra_ids.csv). Puedes cambiar MODELO y CRITERIOS.
 muestra_ids <- leer("muestra_ids.csv")$id
 base <- merge(modelo[modelo$id %in% muestra_ids, c("id", "decision_modelo")], corpus[, c("id", "titulo", "resumen")])
 MODELO <- "claude-haiku-5-5"
-CRITERIOS <- "Cribas registros para una revisión de literatura. Criterios: incluir solo si trata (1) agricultura, pesca o sistemas alimentarios, (2) adaptación al cambio o variabilidad climática y (3) México. Ante la duda, incluir. Responde únicamente 1 o 0."
+# El prompt tiene tres párrafos: los criterios, el formato de la respuesta y un ejemplo.
+CRITERIOS <- paste(
+  "Cribas registros para una revisión de literatura. Criterios: incluir solo si trata (C1) agricultura, pesca o sistemas alimentarios, (C2) adaptación al cambio o variabilidad climática y (C3) México. Ante la duda, incluir.",
+  "Responde en una sola línea con tres partes separadas por |: decisión (1 = incluir, 0 = excluir) | duda (1 si dudaste, 0 si no) | motivo (una frase corta; si excluyes, empieza con el criterio que falla: C1, C2 o C3).",
+  "Ejemplo: 0 | 0 | C3: el estudio es en Brasil.",
+  sep = "\n\n")
 # armar_prompt(): junta los criterios y el título + resumen del registro (hasta 2200 caracteres, como en el curso).
 armar_prompt <- function(texto) paste(CRITERIOS, substr(texto, 1, 2200), sep = "\n\n")
-# preguntar(): envía el prompt a la API de Anthropic y devuelve 1, 0 o NA si la respuesta no es clara.
+# preguntar(): envía el prompt a la API de Anthropic y devuelve la línea de respuesta, por ejemplo "1 | 0 | Maíz y sequía en Oaxaca".
 #   model: qué modelo responde; max_tokens: largo máximo de la respuesta; x-api-key: tu clave.
 preguntar <- function(texto, clave) {
   r <- httr2::request("https://api.anthropic.com/v1/messages") |>
     httr2::req_headers(`x-api-key` = clave, `anthropic-version` = "2023-06-01") |>
     httr2::req_body_json(list(model = MODELO, max_tokens = 1000, messages = list(list(role = "user", content = armar_prompt(texto))))) |>
     httr2::req_perform() |> httr2::resp_body_json()
-  s <- trimws(paste(unlist(lapply(r$content, function(b) b$text)), collapse = ""))
-  if (substr(s, 1, 1) %in% c("0", "1")) as.integer(substr(s, 1, 1)) else NA
+  trimws(paste(unlist(lapply(r$content, function(b) b$text)), collapse = ""))
 }
 # strwrap(): corta el texto en líneas de 100 caracteres para leerlo mejor.
 cat(strwrap(armar_prompt(paste(base$titulo[1], base$resumen[1])), 100), sep = "\n")
 # %% [md]
-# El envío. Con `USAR_API <- TRUE`, la celda pide tu clave en un recuadro y manda 20 registros, uno por uno. Con `FALSE` (lo normal hoy) avisa que no se envió nada. Con `TRUE` muestra una tabla de tus respuestas contra las del curso y su kappa: eso mide acuerdo entre dos corridas de modelo, no exactitud.
+# El envío. Con `USAR_API <- TRUE`, la celda pide tu clave en un recuadro y manda 20 registros, uno por uno. Con `FALSE` (lo normal hoy) avisa que no se envió nada. Con `TRUE` separa cada respuesta en decisión, duda y motivo, la muestra y luego compara tus decisiones con las del curso (tabla y kappa): eso mide acuerdo entre dos corridas de modelo, no exactitud.
 # %%
 # Déjalo en FALSE si no quieres usar la API. Con TRUE se envían a Anthropic los criterios y el texto de 20 registros, y puede tener costo.
 USAR_API <- FALSE
@@ -175,7 +179,14 @@ if (USAR_API) {
   for (p in c("httr2", "askpass")) if (!requireNamespace(p, quietly = TRUE)) install.packages(p)
   clave <- askpass::askpass("Clave API de Anthropic")
   # vapply(): aplica preguntar() a cada registro. Se compara con las etiquetas del curso: mide acuerdo, no exactitud.
-  p <- head(base, 20); p$api <- vapply(paste(p$titulo, p$resumen), preguntar, integer(1), clave = clave)
+  p <- head(base, 20)
+  p$respuesta <- vapply(paste(p$titulo, p$resumen), preguntar, character(1), clave = clave, USE.NAMES = FALSE)
+  # strsplit(): corta cada respuesta en las tres partes separadas por |.
+  partes <- strsplit(p$respuesta, "|", fixed = TRUE)
+  p$api    <- suppressWarnings(as.integer(trimws(sapply(partes, `[`, 1))))   # NA si la respuesta no sigue el formato
+  p$dudoso <- suppressWarnings(as.integer(trimws(sapply(partes, `[`, 2))))
+  p$motivo <- trimws(sapply(partes, `[`, 3))
+  print(p[, c("id", "api", "dudoso", "motivo")], row.names = FALSE)
   ok <- !is.na(p$api); t <- tabla(p$decision_modelo[ok], p$api[ok]); names(dimnames(t)) <- c("curso", "tu_corrida"); print(t)
   cat("kappa:", round(kappa(p$decision_modelo[ok], p$api[ok]), 2), "\n")
 } else cat("USAR_API es FALSE: no se envió nada a la API.\n")
