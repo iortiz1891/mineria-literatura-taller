@@ -47,10 +47,12 @@ cat(nrow(inc), "registros incluidos de forma PROVISIONAL (cribado por un modelo,
 # | Paso | Qué hace |
 # |---|---|
 # | 1. Representar | Un modelo de lenguaje convierte cada título + resumen en un vector (*embedding*). Aquí, `paraphrase-multilingual-MiniLM-L12-v2`. |
-# | 2. Reducir (UMAP) | Pasa de 384 números a 5, conservando quién está cerca de quién. |
+# | 2. Reducir (UMAP) | El modelo del paso 1 siempre da **384 números** por texto (así está hecho). UMAP los resume en **5**, conservando quién está cerca de quién. |
 # | 3. Agrupar (HDBSCAN) | Forma grupos donde hay muchos textos juntos. Lo que no cae en ningún grupo queda como tema **-1, sin tema**. |
 # | 4. Describir (c-TF-IDF) | Busca las palabras más propias de cada grupo. |
 # | 5. Nombrar (IA) | Un modelo de lenguaje (Claude) lee las palabras y cuatro títulos de cada tema y propone un nombre. |
+#
+# **¿Por qué reducir de 384 a 5?** Con 384 dimensiones, todas las distancias se parecen: cada texto queda casi igual de lejos de todos los demás, y HDBSCAN no encuentra dónde hay "muchos textos juntos". Con 5 dimensiones, los grupos densos vuelven a notarse. Se usan 5 porque es el valor por defecto de BERTopic: bastan para no perder la estructura y son pocas para que el agrupamiento funcione. El mapa de la sección 6 usa otra reducción, a **2**, solo para poder dibujarlo.
 #
 # Cada paso tiene ajustes, y cada ajuste es una decisión que se reporta.
 #
