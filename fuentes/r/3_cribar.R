@@ -21,11 +21,10 @@
 #
 # - **3a.** Dos personas criban y comparan.
 # - **3b.** Cómo se mide el error de un modelo de lenguaje.
-# - **3c.** Simulación de aprendizaje activo.
 #
 # **Qué necesitas:** Colab con entorno R y una pareja de trabajo.
 #
-# **Qué tendrás al final:** tus decisiones, una medida de acuerdo con tu pareja, una lista de registros ordenados para seguir cribando y una ficha de uso de IA.
+# **Qué tendrás al final:** tus decisiones, una medida de acuerdo con tu pareja y una ficha de uso de IA.
 #
 # **Cómo ejecutar:** botón de play o **Shift+Enter**, en orden.
 #
@@ -42,7 +41,7 @@
 if (!dir.exists("../datos")) {
   BASE <- "https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/datos/"
   dir.create("datos", showWarnings = FALSE)
-  for (archivo in c("corpus_limpio.csv", "cribado_modelo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv"))
+  for (archivo in c("corpus_limpio.csv", "cribado_modelo.csv", "muestra_cribado.csv", "muestra_ids.csv"))
     if (!file.exists(file.path("datos", archivo)))   # solo baja lo que falta
       download.file(paste0(BASE, archivo), file.path("datos", archivo), mode = "wb", quiet = TRUE)
 }
@@ -182,102 +181,8 @@ mot <- modelo$motivo[modelo$decision_modelo == 0]
 cat("\nExcluidos por criterio:\n")
 print(table(criterio = ifelse(grepl("^C[1-3]", mot), substr(mot, 1, 2), "sin información")))
 # %% [md]
-# ## 3c. Aprendizaje activo (simulación)
-#
-# **La idea.** En lugar de leer al azar, el programa aprende de tus primeras decisiones y te muestra antes los registros que parecen relevantes. Después de cada decisión vuelve a aprender. Eso es **aprendizaje activo**.
-#
-# **El clasificador.** Un **clasificador** asigna una clase o un puntaje a cada documento. El **bayesiano ingenuo** mira palabras. Ejemplo: si "farmers" aparece en 8 de cada 10 incluidos y en 2 de cada 10 excluidos, un documento con "farmers" sube de puntaje. Se llama ingenuo porque trata cada palabra por separado.
-#
-# **La simulación.** La computadora hace como si cribara 120 registros (la muestra de `muestra_ids.csv`), empezando con 3 incluidos y 3 excluidos. Compara dos estrategias, 20 veces cada una:
-#
-# - aprendizaje activo: sigue el de mayor puntaje;
-# - al azar: sigue cualquiera.
-#
-# La **semilla** es un número que fija el azar, para que se pueda repetir.
-#
-# **Cuidado:** aquí la "verdad" son las etiquetas del modelo, sin validación humana. Solo muestra la mecánica; no dice cuánto trabajo ahorrarías en tu revisión.
-#
-# **Qué deberías ver.** Puede tardar. Una gráfica: en horizontal, registros revisados; en vertical, la parte de los relevantes ya encontrados. La línea punteada marca 95 %. Debajo:
-#
-# - activo: mediana de 92 registros para llegar al 95 % (peor caso, 96);
-# - al azar: mediana de 115 (peor caso, 117).
-#
-# La **mediana** es el valor del centro de las 20 repeticiones.
-#
-# **Piensa:** ¿quién llega antes al 95 %? ¿Es mucho o poco ahorro? ¿Qué pasa con el 5 % restante?
-# %%
-# palabras() lista las palabras distintas (de 3 letras o más) de cada documento.
-# matriz() arma la matriz documento-término: una fila por documento, una columna por palabra,
-# con 1 si aparece y 0 si no. Ignora palabras presentes en menos de 2 documentos (min_df).
-palabras <- function(x) { x <- iconv(chartr("áéíóúüñàèìòùâêîôûãõçäëïö", "aeiouunaeiouaeiouaocaeio", tolower(x)), "UTF-8", "ASCII", sub = ""); lapply(strsplit(x, "[^a-z]+"), function(w) unique(w[nchar(w) > 2])) }
-matriz <- function(docs, min_df = 2) { voc <- table(unlist(docs)); voc <- names(voc)[voc >= min_df]; t(vapply(docs, function(w) as.numeric(voc %in% w), numeric(length(voc)))) }
-# Clasificador bayesiano ingenuo: aprende qué palabras son más comunes en los incluidos que en los
-# excluidos y da un puntaje a cada documento. Mayor puntaje = se parece más a los incluidos.
-puntuar <- function(X, y, ent) {
-  p1 <- (colSums(X[ent[y[ent] == 1], , drop = FALSE]) + 1) / (sum(y[ent] == 1) + 2)
-  p0 <- (colSums(X[ent[y[ent] == 0], , drop = FALSE]) + 1) / (sum(y[ent] == 0) + 2)
-  drop(X %*% log((p1 / (1 - p1)) / (p0 / (1 - p0)))) + sum(log((1 - p1) / (1 - p0)))   # log-razón (previas iguales)
-}
-# La simulación usa una muestra de 120 registros, para que no tarde demasiado.
-muestra_ids <- leer("muestra_ids.csv")$id
-base <- merge(modelo[modelo$id %in% muestra_ids, c("id", "decision_modelo")], corpus[, c("id", "titulo", "resumen")])
-X <- matriz(palabras(paste(base$titulo, base$resumen))); y <- base$decision_modelo
-# Simula una revisión. Empieza con 3 incluidos y 3 excluidos y revisa uno por uno.
-# Con aprendizaje activo sigue el de mayor puntaje (se reentrena cada vez); si no, uno al azar.
-simular <- function(semilla, activo = TRUE) {
-  set.seed(semilla); v <- c(sample(which(y == 1), 3), sample(which(y == 0), 3))
-  while (length(v) < length(y)) {
-    resto <- setdiff(seq_along(y), v)
-    v <- c(v, if (activo) resto[which.max(puntuar(X, y, v)[resto])] else resto[sample.int(length(resto), 1)])
-  }
-  cumsum(y[v]) / sum(y)
-}
-# Repite cada estrategia 20 veces con distinta semilla (número que fija el azar para poder repetirlo).
-# Puede tardar un poco. La gráfica muestra qué parte de los relevantes se lleva encontrada.
-# La línea punteada marca 95 %. También verás cuántos registros hubo que revisar para llegar ahí.
-act <- sapply(1:20, simular); azar <- sapply(1:20, simular, activo = FALSE)
-matplot(cbind(rowMeans(act), rowMeans(azar)), type = "l", lty = 1, col = c("steelblue", "orange"), xlab = "registros revisados", ylab = "sensibilidad acumulada")
-abline(h = .95, lty = 3); legend("bottomright", c("aprendizaje activo", "al azar"), col = c("steelblue", "orange"), lty = 1)
-for (n in c("act", "azar")) { k <- apply(get(n), 2, function(c) which(c >= .95)[1]); cat(n, ": para 95 %, mediana", median(k), "(peor", max(k), ")\n") }
-# %% [md]
-# ## ¿Cuándo dejar de cribar?
-#
-# La **regla de paro** dice cuándo te detienes. Defínela **antes** de empezar, para no acomodarla a tu cansancio. Un ejemplo de regla sencilla: "paro después de cierto número de registros seguidos sin ninguna inclusión". Para un procedimiento más completo, ver SAFE (Boetje y van de Schoot, 2024).
-#
-# ## Priorizar el resto del corpus
-#
-# **Qué vamos a hacer.** Hacer como si solo hubieras cribado la muestra de 120: aprender de esas decisiones y ordenar los otros 734. Si hiciste consenso, tus decisiones sustituyen a las del modelo.
-#
-# **Priorizar** es decidir qué leer primero. El puntaje **no** es una decisión ni una probabilidad. Nada queda excluido.
-#
-# Como el modelo cribó los 854, se puede revisar si el orden sirve: ¿cuántos de sus incluidos quedan arriba de la lista?
-#
-# **Qué deberías ver.** Los 10 títulos con mayor puntaje y cuántos incluidos del modelo caen entre los primeros 100, 200 y 300 de los 734. La lista completa queda en `ranking_cribado.csv`, en `salidas_r`. Si cambiaste etiquetas con tu consenso, tu orden puede ser distinto.
-#
-# Al preparar el curso: de los 411 incluidos del modelo entre los 734, el orden puso 77 en los primeros 100, 144 en los primeros 200 y 223 en los primeros 300. Leyendo al azar se esperarían unos 56, 112 y 168.
-#
-# **Piensa:** al preparar el curso, los 10 primeros títulos están en español. ¿Puede el clasificador estar aprendiendo el idioma además del tema? Aquí no se quitan palabras comunes como "de" o "la". Es una hipótesis: revísala leyendo los resúmenes.
-# %%
-# Aprende solo de la muestra de 120 (el consenso humano manda sobre el modelo) y ordena los otros
-# 734. Verás los 10 títulos con mayor puntaje; la lista completa queda en ranking_cribado.csv.
-# El puntaje sirve para ordenar: no es una decisión ni una probabilidad.
-decision_modelo <- modelo$decision_modelo[match(corpus$id, modelo$id)]
-etiq <- ifelse(corpus$id %in% muestra_ids, decision_modelo, NA)   # lo "ya cribado"
-if (!is.null(consenso)) { k <- match(consenso$id, corpus$id); etiq[k] <- consenso$decision }
-M <- matriz(palabras(paste(corpus$titulo, corpus$resumen)))
-corpus$puntaje <- puntuar(M, etiq, which(!is.na(etiq)))
-r <- corpus[is.na(etiq), ]; r <- r[order(-r$puntaje), ]
-print(head(substr(r$titulo, 1, 90), 10))
-write.csv(r[, c("id", "titulo", "puntaje")], file.path(SAL, "ranking_cribado.csv"), row.names = FALSE)
-# ¿Sirve el orden? Cuenta cuántos incluidos del modelo caen arriba de la lista.
-inc_r <- decision_modelo[match(r$id, corpus$id)] == 1
-cat("\nIncluidos del modelo entre los", nrow(r), "por ordenar:", sum(inc_r), "\n")
-for (n in c(100, 200, 300))
-  cat(sprintf("  en los primeros %d: %d (%.0f %% de los incluidos)\n", n, sum(inc_r[1:n]), 100 * sum(inc_r[1:n]) / sum(inc_r)))
-# %% [md]
 # ## Opciones
 #
-# - **ASReview LAB** (gratis, con interfaz gráfica): importa `datos/para_asreview.csv`.
 # - **Modelo abierto sin clave:** ver el cuaderno de Python.
 #
 # ## Opcional: preguntar a un modelo por API
@@ -288,7 +193,9 @@ for (n in c(100, 200, 300))
 #
 # **Qué deberías ver.** Con `FALSE` o `TRUE`: el **prompt** (la instrucción que recibe el modelo) armado para el primer registro. Con `FALSE`, además, el aviso de que no se envió nada. Con `TRUE`, las medidas comparadas con las etiquetas del **otro modelo**. Eso mide acuerdo entre modelos, no exactitud.
 # %%
-# Puedes cambiar MODELO y CRITERIOS.
+# Se usan los 20 primeros registros de la muestra de 120 (muestra_ids.csv). Puedes cambiar MODELO y CRITERIOS.
+muestra_ids <- leer("muestra_ids.csv")$id
+base <- merge(modelo[modelo$id %in% muestra_ids, c("id", "decision_modelo")], corpus[, c("id", "titulo", "resumen")])
 MODELO <- "claude-haiku-5-5"
 CRITERIOS <- "Cribas registros para una revisión de literatura. Criterios: incluir solo si trata (1) agricultura, pesca o sistemas alimentarios, (2) adaptación al cambio o variabilidad climática y (3) México. Ante la duda, incluir. Responde únicamente 1 o 0."
 # armar_prompt(): junta los criterios y el título + resumen del registro (hasta 3000 caracteres).
@@ -322,8 +229,6 @@ if (USAR_API) {
 #
 # Herramienta y versión · fecha · etapa · instrucción · validación · supervisión.
 #
-# **Mi regla de paro:**
-#
 # **¿Usaría el modelo? ¿En qué papel?**
 # %% [md]
 # ## En resumen
@@ -331,7 +236,6 @@ if (USAR_API) {
 # 1. Cribar es aplicar criterios escritos. Si dos personas discrepan, revisen el criterio.
 # 2. Kappa mide el acuerdo descontando el azar.
 # 3. Un modelo se evalúa contra decisiones humanas, mirando sobre todo qué estudios pierde.
-# 4. El aprendizaje activo ordena la lectura; la decisión y la regla de paro son tuyas.
 #
 # **Errores comunes y cómo arreglarlos**
 #
@@ -340,7 +244,7 @@ if (USAR_API) {
 # | Sigue diciendo "Llevan … de 20 decisiones" | Cada lista debe tener exactamente 20 números, separados por comas, solo 1 y 0. |
 # | La tabla o el kappa salen raros | Usa solo 1 y 0. No escribas "sí" o "no". |
 # | kappa sale `NaN` | Ocurre cuando todas las decisiones son iguales. Revisa las dos listas. |
-# | `object 'consenso' not found` | Ejecuta la celda del consenso (3a) antes de la de priorizar. |
+# | `object 'consenso' not found` | Ejecuta la celda del consenso (3a) antes de la parte 3b. |
 # | `object 'base' not found` o similar al usar la API | Ejecuta antes todas las celdas anteriores. |
 #
 # **Sigue:** cuaderno 4, bibliometría.
