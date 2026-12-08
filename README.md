@@ -5,6 +5,18 @@ Una aproximación desde la ciencia de datos y la IA.
 
 **Caso de estudio:** ¿qué se sabe sobre la adaptación al cambio climático de la agricultura y los sistemas alimentarios en México?
 
+## Un cuaderno por bloque (empieza aquí)
+
+| Bloque | Contenido | R | Python |
+|---|---|---|---|
+| 1 | Corpus: búsqueda por API, exploración y cadenas | [R](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/r/bloque1_corpus.ipynb) | [Python](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/python/bloque1_corpus.ipynb) |
+| 2 | Depurar y unir bases | [R](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/r/bloque2_depurar.ipynb) | [Python](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/python/bloque2_depurar.ipynb) |
+| 3 | Cribar | [R](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/r/bloque3_cribar.ipynb) | [Python](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/python/bloque3_cribar.ipynb) |
+| 4 | Bibliometría y redes | [R](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/r/bloque4_bibliometria.ipynb) | [Python](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/python/bloque4_bibliometria.ipynb) |
+| 5 | Temas y mapa de evidencia | [R](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/r/bloque5_temas_mapa.ipynb) | [Python](https://colab.research.google.com/github/iortiz1891/mineria-literatura-taller/blob/main/cuadernos/bloques/python/bloque5_temas_mapa.ipynb) |
+
+En Python no están las prácticas 1b, 1c ni 2b.
+
 ## Cómo usarlo
 1. Haz clic en **Abrir en Colab** en el cuaderno que toque (necesitas una cuenta de Google).
 2. Ejecuta las celdas en orden. Los datos se bajan solos desde este repositorio.
