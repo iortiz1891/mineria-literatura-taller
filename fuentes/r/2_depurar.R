@@ -9,7 +9,7 @@
 #
 # 1. Buscar → **2. Depurar (este cuaderno)** → 3. Cribar → 4 a 6. Describir y relacionar → 7. Mapa de evidencia
 #
-# **Qué corpus se usa.** El **corpus mejorado**: la búsqueda con la cadena ampliada, 797 registros (`corpus_mejorado_crudo.csv`). Los cuadernos 1, 1b y 1c usan la primera búsqueda (424).
+# **Qué corpus se usa.** La **búsqueda ampliada**, con las cadenas ampliadas en inglés y español: 797 registros (`corpus_mejorado_crudo.csv`). Los cuadernos 1, 1b y 1c usan la primera búsqueda (424).
 #
 # **Qué necesitas:** Colab con entorno R. No hay que subir archivos.
 #

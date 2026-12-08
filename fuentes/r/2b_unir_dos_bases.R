@@ -24,7 +24,7 @@
 # %% [md]
 # ## 0. Las dos búsquedas
 #
-# **OpenAlex** (abierta). Ya está descargada: es el corpus mejorado del curso, con las cadenas ampliadas.
+# **OpenAlex** (abierta). Ya está descargada: es la búsqueda ampliada del curso.
 #
 # **Scopus**, con **las mismas dos cadenas** (en inglés y en español). Hay dos caminos:
 #

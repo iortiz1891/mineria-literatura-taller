@@ -49,9 +49,9 @@ La [guía de participantes](guia_participante.md) tiene el programa, los criteri
 
 ## Sobre los datos
 - Registros descargados de [OpenAlex](https://openalex.org). Los resúmenes pertenecen a sus autores o editoriales.
-- **Hay dos corpus.** La primera búsqueda (`corpus_crudo.csv`, 424 registros, 2 de diciembre de 2026) se usa en los cuadernos 1, 1b y 1c. El corpus mejorado, con las cadenas ampliadas (`corpus_mejorado_crudo.csv`, 797 registros, 7 de diciembre de 2026), se usa desde el cuaderno 2; depurado quedan 754.
-- El corpus mejorado trae más material útil y también más ruido (por ejemplo, estudios de *New Mexico*): se quita en el cribado.
+- **Hay dos corpus.** La primera búsqueda (`corpus_crudo.csv`, 424 registros, 2 de diciembre de 2026) se usa en los cuadernos 1, 1b y 1c. La búsqueda ampliada (`corpus_mejorado_crudo.csv`, 797 registros, 7 de diciembre de 2026), se usa desde el cuaderno 2; depurado quedan 754.
+- La búsqueda ampliada trae más material útil y también más ruido (por ejemplo, estudios de *New Mexico*): se quita en el cribado.
 - Los dos archivos `*_cadena_ampliada.csv` (cuaderno 1c) se consultaron el 7 de diciembre de 2026 y sirven solo para ese cuaderno.
 - Se omitieron las direcciones de correo que aparecían dentro de algunos resúmenes.
 - `cribado_modelo.csv` (decisión de inclusión de los 754 registros) y `extraccion_modelo.csv` (ficha corta de los 416 incluidos: sistema, respuesta, región, tipo de estudio y escala) los produjo un modelo de lenguaje (Claude) con título y resumen el 7 de diciembre de 2026, **sin validación humana**. Los usan los cuadernos de R. Son solo para practicar.
-- `etiquetas_modelo_demo.csv` (120 registros) y `ranking_demo.csv` son la versión anterior, también sin validación humana; los usan los cuadernos de Python.
+- `etiquetas_modelo_demo.csv` (120 registros) y `ranking_demo.csv` son etiquetas de un modelo para una muestra de 120 registros, también sin validación humana; los usan los cuadernos de Python.

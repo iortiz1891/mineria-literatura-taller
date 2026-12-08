@@ -144,7 +144,7 @@ for (g in communities(com)) cat("-", paste(head(g[order(-frec[g])], 6), collapse
 # %% [md]
 # ## La misma red en VOSviewer
 #
-# **Mapa del curso ya preparado** (calculado con Python con los 256 incluidos de una versión anterior del cribado; tu red usa los 416 y saldrá algo distinta): [abrir la red de palabras](https://app.vosviewer.com/?json=https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/vosviewer/palabras.json). No requiere instalar nada.
+# **Mapa del curso ya preparado** (calculado con Python con los mismos 416 incluidos; los grupos de tu red pueden variar un poco): [abrir la red de palabras](https://app.vosviewer.com/?json=https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/vosviewer/palabras.json). No requiere instalar nada.
 #
 # **Qué vamos a hacer.** Guardar tu red en un archivo que VOSviewer Online puede abrir.
 #
