@@ -141,7 +141,7 @@ if (listo) {
 #
 # Un **modelo de lenguaje** es un programa que genera texto; se le puede pedir que decida si incluir un registro. Se le manda un **prompt** (la instrucción): los criterios y el título y resumen del registro. Responde 1 o 0.
 #
-# **De aquí salen las etiquetas que usaremos después.** Para preparar el curso se hizo esto mismo con los 854 registros (los criterios de arriba, título y resumen). El resultado es `cribado_modelo.csv`, que ya abrimos al principio. Hoy no hace falta enviar nada: con `USAR_API <- FALSE` solo se ve cómo se hace.
+# **De dónde salen las etiquetas que usaremos después.** Las de `cribado_modelo.csv`, que ya abrimos al principio, las hizo un modelo de lenguaje (Claude) para los 854 registros, con los mismos tres criterios y la regla "ante la duda, incluir", leyendo título y resumen (hasta unos 2200 caracteres). No se hicieron con esta celda: además de 1 o 0, el modelo anotó si dudó y el motivo de exclusión. El prompt de abajo muestra cómo se haría por API. Hoy no hace falta enviar nada: con `USAR_API <- FALSE` solo se ve cómo se hace.
 #
 # Se envía por una **API**, la puerta por la que un programa usa un servicio externo. Necesita **tu clave** y **puede tener costo**. Nunca escribas la clave en el cuaderno. El nombre del modelo en `MODELO` puede cambiar con el tiempo: revísalo en la documentación del proveedor.
 #
@@ -152,8 +152,8 @@ muestra_ids <- leer("muestra_ids.csv")$id
 base <- merge(modelo[modelo$id %in% muestra_ids, c("id", "decision_modelo")], corpus[, c("id", "titulo", "resumen")])
 MODELO <- "claude-haiku-5-5"
 CRITERIOS <- "Cribas registros para una revisión de literatura. Criterios: incluir solo si trata (1) agricultura, pesca o sistemas alimentarios, (2) adaptación al cambio o variabilidad climática y (3) México. Ante la duda, incluir. Responde únicamente 1 o 0."
-# armar_prompt(): junta los criterios y el título + resumen del registro (hasta 3000 caracteres).
-armar_prompt <- function(texto) paste(CRITERIOS, substr(texto, 1, 3000), sep = "\n\n")
+# armar_prompt(): junta los criterios y el título + resumen del registro (hasta 2200 caracteres, como en el curso).
+armar_prompt <- function(texto) paste(CRITERIOS, substr(texto, 1, 2200), sep = "\n\n")
 # preguntar(): envía el prompt a la API de Anthropic y devuelve 1, 0 o NA si la respuesta no es clara.
 #   model: qué modelo responde; max_tokens: largo máximo de la respuesta; x-api-key: tu clave.
 preguntar <- function(texto, clave) {
