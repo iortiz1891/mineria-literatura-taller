@@ -15,7 +15,7 @@
 # %% [md]
 # ## 1. Las dos cadenas
 #
-# La **bitácora** guarda qué se buscó, cuándo y cuántos registros salieron. Fíjate en las palabras que se agregaron en la vuelta 2: `resilience`, `coping`, `smallholders` y `maize`.
+# La **bitácora** guarda qué se buscó, cuándo y cuántos registros salieron. Fíjate en las palabras que se agregaron en la vuelta 2: `resilience`, `coping`, `smallholders` y `maize`. Son el tipo de términos que revisaste con litsearchr en la práctica 1b.
 # %%
 bitacora <- leer("bitacora_cadena_ampliada.csv")   # leer() se preparó al inicio del cuaderno
 bitacora |> select(vuelta, registros, fecha)
