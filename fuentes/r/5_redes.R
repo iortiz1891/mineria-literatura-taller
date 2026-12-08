@@ -100,9 +100,9 @@ enlaces <- function(listas) do.call(rbind, lapply(listas, function(l) if (length
 #
 # **Cuidado:** la unión es por nombre. Hay riesgo con homónimos (dos personas, un nombre) y con variantes (una persona, dos nombres).
 #
-# **Qué deberías ver.** 324 nodos, 1103 enlaces, componente mayor de 166, 45 comunidades, modularidad 0.81 y ARI mediano 0.94. Y el dibujo, con etiqueta en algunos nodos.
+# **Qué deberías ver.** 322 nodos, 1102 enlaces, componente mayor de 166, 45 comunidades, modularidad 0.81 y ARI mediano 1. Y el dibujo, con etiqueta en algunos nodos.
 #
-# **Qué significa.** El componente mayor junta a la mitad de los nodos (166 de 324): la otra mitad son grupos que no publican con el resto, al menos en este corpus.
+# **Qué significa.** El componente mayor junta a la mitad de los nodos (166 de 322): la otra mitad son grupos que no publican con el resto, al menos en este corpus.
 #
 # **Prueba tú:** cambia `>= 2` por `>= 3`. La red se hará más pequeña.
 # %%

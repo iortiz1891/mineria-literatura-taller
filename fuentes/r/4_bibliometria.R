@@ -21,7 +21,7 @@
 #
 # **Advertencia:** ese cribado lo hizo un modelo de lenguaje (Claude) con título y resumen, **sin validación humana**. Es solo para practicar.
 #
-# **Qué deberías ver.** `479 registros incluidos de forma PROVISIONAL`. Los avisos sobre objetos `masked` al cargar `igraph` son normales.
+# **Qué deberías ver.** `478 registros incluidos de forma PROVISIONAL`. Los avisos sobre objetos `masked` al cargar `igraph` son normales.
 # %%
 # igraph es el paquete para trabajar con redes. Se instala solo si falta.
 if (!requireNamespace("igraph", quietly = TRUE)) install.packages("igraph")
@@ -46,9 +46,9 @@ cat(nrow(inc), "registros incluidos de forma PROVISIONAL (cribado por un modelo,
 # %% [md]
 # ## Primero, describir
 #
-# Esta parte y las tres siguientes usan el corpus depurado **completo (854), sin cribar**.
+# Esta parte y las tres siguientes usan el corpus depurado **completo (853), sin cribar**.
 #
-# **Qué deberías ver.** 854 registros, de 1981 a 2026. Predominan los artículos (569). Los tres idiomas más frecuentes: inglés (713), español (136) y portugués (3).
+# **Qué deberías ver.** 853 registros, de 1981 a 2026. Predominan los artículos (569). Los tres idiomas más frecuentes: inglés (712), español (136) y portugués (3).
 #
 # **Piensa:** 2026 aún no terminaba cuando se descargó el corpus. ¿Cómo afectaría eso a una gráfica por año?
 # %%
@@ -61,7 +61,7 @@ print(head(sort(table(corpus$idioma), decreasing = TRUE), 3))
 #
 # **Qué vamos a hacer.** Contar registros por **fuente** y graficar las 8 principales. La "fuente" mezcla revistas, repositorios y editoriales: revísala antes de hablar de revistas.
 #
-# **Qué deberías ver.** 43 registros sin fuente, 486 fuentes distintas y 349 con un solo registro. Después, una gráfica de barras horizontales.
+# **Qué deberías ver.** 42 registros sin fuente, 486 fuentes distintas y 349 con un solo registro. Después, una gráfica de barras horizontales.
 #
 # **Qué significa.** Las publicaciones están muy dispersas. Una búsqueda limitada a pocas revistas perdería mucho.
 # %%
@@ -89,7 +89,7 @@ cat(sprintf("%5d  %d  %s", mas$citas, mas$anio, substr(mas$titulo, 1, 70)), sep 
 #
 # **Qué vamos a hacer.** Contar en cuántos registros aparece cada nombre.
 #
-# **Cómo leer la tabla.** La fila de arriba es "número de registros"; la de abajo, "cuántos nombres". Al preparar el curso, 2674 nombres aparecen en 1 registro, 242 en 2, y solo uno llega a 17.
+# **Cómo leer la tabla.** La fila de arriba es "número de registros"; la de abajo, "cuántos nombres". Al preparar el curso, 2676 nombres aparecen en 1 registro, 240 en 2, y solo uno llega a 17.
 #
 # **Cuidado:** se cuentan **nombres**, no personas. "J. Pérez" y "Juan Pérez" cuentan como dos. Dos personas distintas con el mismo nombre cuentan como una.
 # %%
@@ -112,7 +112,7 @@ print(table(factor(nombres), dnn = "registros por nombre"))
 #
 # Con esos conteos se arma una **red**: cada palabra es un **nodo** (punto) y cada coincidencia, un **enlace** (línea). Una **comunidad** es un grupo de nodos más unidos entre sí que con el resto. El método que las busca se llama **Louvain**.
 #
-# **Qué vamos a hacer.** Con los 479 incluidos provisionales: quitar palabras demasiado generales, usar las que están en 4 documentos o más y conservar los pares que coinciden al menos 2 veces.
+# **Qué vamos a hacer.** Con los 478 incluidos provisionales: quitar palabras demasiado generales, usar las que están en 4 documentos o más y conservar los pares que coinciden al menos 2 veces.
 #
 # **Qué deberías ver.** Un dibujo de la red, con un color por comunidad, y siete listas de palabras. También se guarda `red_palabras.png`. Por ejemplo, una comunidad junta "drought" (sequía), "climate variability" y "water scarcity" (escasez de agua); otra, "milpa", "agroecology" y "food sovereignty".
 #
@@ -151,7 +151,7 @@ for (g in communities(com)) cat("-", paste(head(g[order(-frec[g])], 6), collapse
 # %% [md]
 # ## La misma red en VOSviewer
 #
-# **Mapa del curso ya preparado** (calculado con este mismo cuaderno con los 479 incluidos; si cambias algo, tu red será distinta): [abrir la red de palabras](https://app.vosviewer.com/?json=https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/vosviewer/palabras.json). No requiere instalar nada.
+# **Mapa del curso ya preparado** (calculado con este mismo cuaderno con los 478 incluidos; si cambias algo, tu red será distinta): [abrir la red de palabras](https://app.vosviewer.com/?json=https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/vosviewer/palabras.json). No requiere instalar nada.
 #
 # **Qué vamos a hacer.** Guardar tu red en un archivo que VOSviewer Online puede abrir.
 #
@@ -192,7 +192,7 @@ print(data.frame(enlace = paste0("https://openalex.org/", names(top)), veces = a
 #
 # Escribe tres cifras descriptivas, cada una con su advertencia, y un nombre para cada comunidad.
 #
-# Ejemplo de cifra con advertencia: "854 registros sin cribar; incluyen documentos que no responden la pregunta".
+# Ejemplo de cifra con advertencia: "853 registros sin cribar; incluyen documentos que no responden la pregunta".
 #
 # **Qué deberías ver.** Las 4 palabras principales de cada comunidad. Antes de poner nombre, piensa en qué documentos las usan.
 # %%
@@ -204,7 +204,7 @@ for (g in communities(com)) cat("(ponle nombre) ->", paste(head(g[order(-frec[g]
 # 1. Describir (contar) va antes de relacionar (redes).
 # 2. Citas y número de publicaciones no miden calidad ni importancia en el terreno.
 # 3. Las comunidades dependen de tus umbrales y del método. Nombrarlas es interpretar.
-# 4. Di siempre sobre qué conjunto calculaste: los 854 sin cribar o los 479 provisionales.
+# 4. Di siempre sobre qué conjunto calculaste: los 853 sin cribar o los 478 provisionales.
 #
 # **Errores comunes y cómo arreglarlos**
 #

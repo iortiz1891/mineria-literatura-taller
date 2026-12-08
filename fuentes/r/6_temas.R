@@ -15,7 +15,7 @@
 # %% [md]
 # **Qué vamos a hacer.** Abrir el corpus y pegar el título con el resumen de cada documento.
 #
-# **Qué deberías ver.** `854 registros`. Los avisos sobre objetos `masked` son normales.
+# **Qué deberías ver.** `853 registros`. Los avisos sobre objetos `masked` son normales.
 # %%
 # igraph se usa aquí para comparar agrupaciones. Se instala solo si falta.
 if (!requireNamespace("igraph", quietly = TRUE)) install.packages("igraph")
@@ -47,14 +47,14 @@ cat(length(textos), "registros\n")
 #
 # **Palabras vacías:** palabras muy comunes que no distinguen temas, como "de", "the" o "para". También se quitan las propias de la búsqueda ("mexico", "adaptation"), porque están en casi todo. La lista está a la vista: cámbiala y observa qué pasa.
 #
-# **TF-IDF** da más peso a una palabra que se repite en un documento pero es rara en el conjunto. Con la fórmula de este código y 854 documentos:
+# **TF-IDF** da más peso a una palabra que se repite en un documento pero es rara en el conjunto. Con la fórmula de este código y 853 documentos:
 #
 # - una palabra presente en 3 documentos se multiplica por cerca de 6.4;
 # - una presente en 200, por cerca de 2.4.
 #
 # Así, "milpa" (si es rara) pesaría más que una palabra que está en medio corpus.
 #
-# **Qué deberías ver.** `854 documentos x 8263 términos`.
+# **Qué deberías ver.** `853 documentos x 8259 términos`.
 #
 # **Prueba tú:** agrega `food` al final de la última línea de palabras vacías, antes de la comilla, separado por un espacio. Ejecuta lo que sigue y compara. Luego quítala.
 # %%
@@ -94,17 +94,17 @@ cat(nrow(X), "documentos x", ncol(X), "términos\n")
 #
 # | Tema | Documentos | En español | Algunas palabras |
 # |---|---|---|---|
-# | 1 | 102 | 2 | water, irrigation, management |
-# | 2 | 56 | 3 | coffee, farmers, production |
-# | 3 | 118 | 115 | maiz, produccion, desarrollo |
-# | 4 | 465 | 11 | food, species, systems |
-# | 5 | 113 | 5 | maize, landraces, crop |
+# | 1 | 119 | 115 | maiz, produccion, desarrollo |
+# | 2 | 109 | 2 | water, irrigation, management |
+# | 3 | 402 | 10 | food, species, environmental |
+# | 4 | 123 | 6 | maize, landraces, crop |
+# | 5 | 100 | 3 | coffee, farmers, production |
 #
-# El tema 4 junta 465 documentos, más de la mitad del corpus, con palabras muy generales. Es un cajón de sastre más que un tema.
+# El tema 3 junta 402 documentos, casi la mitad del corpus, con palabras muy generales. Es un cajón de sastre más que un tema.
 #
 # Cada documento se asigna a un solo tema, el de mayor peso, aunque hable de varios.
 #
-# **Piensa:** mira el tema 3. ¿Es un tema o es un idioma?
+# **Piensa:** mira el tema 1. ¿Es un tema o es un idioma?
 # %%
 # NMF (factorización de matrices no negativas) descompone la tabla en k temas.
 # Empieza con números al azar (según la semilla) y los ajusta "pasos" veces.
@@ -132,7 +132,7 @@ for (j in 1:K) cat(sprintf("Tema %d | %3d docs | %2d en español | %s\n", j, sum
 #
 # **Por qué.** Una lista de palabras se presta a inventar una historia. Los títulos muestran de qué tratan de verdad.
 #
-# **Qué deberías ver.** Los 3 títulos con más peso en cada tema. En el tema 4 los títulos van de sistemas agroalimentarios periurbanos a conservación de biodiversidad y alimentación en la pesca: demasiado distintos para un solo nombre. El corpus no está cribado.
+# **Qué deberías ver.** Los 3 títulos con más peso en cada tema. En el tema 3 los títulos van de sistemas agroalimentarios periurbanos a conservación de biodiversidad y alimentación en la pesca: demasiado distintos para un solo nombre. El corpus no está cribado.
 # %%
 # Muestra los 3 títulos con más peso en cada tema.
 for (j in 1:K) { cat("\nTema", j, "\n"); cat(paste(" -", substr(corpus$titulo[order(-m$W[, j])][1:3], 1, 80)), sep = "\n") }
@@ -143,8 +143,8 @@ for (j in 1:K) { cat("\nTema", j, "\n"); cat(paste(" -", substr(corpus$titulo[or
 #
 # **Qué deberías ver.**
 #
-# - NMI entre tema e idioma: 0.36.
-# - Máxima proporción de español en un tema: 0.98 (un tema es casi todo en español).
+# - NMI entre tema e idioma: 0.34.
+# - Máxima proporción de español en un tema: 0.97 (un tema es casi todo en español).
 # - Proporción de español en el corpus: 0.16.
 #
 # **Qué significa.** Si el idioma no influyera, cada tema tendría una proporción de español parecida a 0.16. No es así. Parte de la agrupación refleja el idioma.
@@ -164,7 +164,7 @@ cat("Proporción de español en el corpus:", round(mean(es[dos]), 2), "\n")
 #
 # El **ARI** compara dos agrupaciones: 1 es la misma partición que la base; cerca de 0, parecido como al azar.
 #
-# **Qué deberías ver.** Una tabla con las semillas 2 a 11. Al preparar el curso, el ARI va de 0.42 a 1.00. El NMI con el idioma se mantiene entre 0.31 y 0.36. Puede tardar.
+# **Qué deberías ver.** Una tabla con las semillas 2 a 11. Al preparar el curso, el ARI va de 0.40 a 0.84: ninguna semilla repite exactamente la solución base. El NMI con el idioma se mantiene entre 0.31 y 0.36. Puede tardar.
 #
 # **Qué significa.** Los documentos cambian bastante de grupo según la semilla. No presentes estos temas como algo fijo.
 # %%
@@ -181,7 +181,7 @@ print(estab, row.names = FALSE)
 #
 # **Qué vamos a hacer.** Probar de 3 a 8 temas y guardar los resultados.
 #
-# **Qué deberías ver.** Para cada número: el **error** (qué tanto se aleja la aproximación de la tabla original), el NMI con el idioma y el tamaño del tema más pequeño. Al preparar el curso, el error baja de 28.35 a 27.82. Con 7 temas el más pequeño cae a 35 documentos. Con 3 temas, el NMI con el idioma sube a 0.52: el idioma pesa más.
+# **Qué deberías ver.** Para cada número: el **error** (qué tanto se aleja la aproximación de la tabla original), el NMI con el idioma y el tamaño del tema más pequeño. Al preparar el curso, el error baja de 28.38 a 27.80. Con 3 temas el NMI con el idioma cae a 0.02: el tema en español desaparece. Con 4 sube a 0.46: el idioma pesa más. Desde 6 temas, el más pequeño se queda en unos 51 documentos.
 #
 # El error suele bajar al agregar temas. Por eso no basta para decidir cuántos usar. Hay que leer y juzgar.
 #

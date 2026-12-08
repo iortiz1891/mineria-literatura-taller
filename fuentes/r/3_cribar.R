@@ -29,7 +29,7 @@
 #
 # **Cómo ejecutar:** botón de play o **Shift+Enter**, en orden.
 #
-# **Advertencia importante.** Las etiquetas de `cribado_modelo.csv` las produjo un modelo de lenguaje (Claude) para los 854 registros de la práctica 2, con el título y el resumen (hasta unos 2200 caracteres) y los tres criterios de arriba: los 754 de OpenAlex el 7 de diciembre de 2026 y los 100 de Scopus completados con OpenAlex el 8 de diciembre. **No están validadas por personas.** Sirven para practicar, no son la verdad.
+# **Advertencia importante.** Las etiquetas de `cribado_modelo.csv` las produjo un modelo de lenguaje (Claude) para los 853 registros de la práctica 2, con el título y el resumen (hasta unos 2200 caracteres) y los tres criterios de arriba: los 753 de OpenAlex el 7 de diciembre de 2026 y los 100 de Scopus completados con OpenAlex el 8 de diciembre. **No están validadas por personas.** Sirven para practicar, no son la verdad.
 # %% [md]
 # **Qué vamos a hacer.** Bajar los datos y abrir el corpus depurado y las etiquetas del modelo. Una **etiqueta** es la decisión sobre un registro: 1 = incluir, 0 = excluir.
 #
@@ -141,13 +141,13 @@ if (listo) {
 #
 # Un **modelo de lenguaje** es un programa que genera texto; se le puede pedir que decida si incluir un registro. Se le manda un **prompt** (la instrucción): los criterios y el título y resumen del registro. Responde 1 o 0.
 #
-# **De dónde salen las etiquetas que usaremos después.** Las de `cribado_modelo.csv`, que ya abrimos al principio, las hizo un modelo de lenguaje (Claude) para los 854 registros, con los mismos tres criterios y la regla "ante la duda, incluir", leyendo título y resumen (hasta unos 2200 caracteres). No se hicieron con esta celda: además de 1 o 0, el modelo anotó si dudó y el motivo de exclusión. El prompt de abajo muestra cómo se haría por API. Hoy no hace falta enviar nada: con `USAR_API <- FALSE` solo se ve cómo se hace.
+# **De dónde salen las etiquetas que usaremos después.** Las de `cribado_modelo.csv`, que ya abrimos al principio, las hizo un modelo de lenguaje (Claude) para los 853 registros, con los mismos tres criterios y la regla "ante la duda, incluir", leyendo título y resumen (hasta unos 2200 caracteres). No se hicieron con esta celda: además de 1 o 0, el modelo anotó si dudó y el motivo de exclusión. El prompt de abajo muestra cómo se haría por API. Hoy no hace falta enviar nada: con `USAR_API <- FALSE` solo se ve cómo se hace.
 #
 # Se envía por una **API**, la puerta por la que un programa usa un servicio externo. Necesita **tu clave** y **puede tener costo**. Nunca escribas la clave en el cuaderno. El nombre del modelo en `MODELO` puede cambiar con el tiempo: revísalo en la documentación del proveedor.
 #
 # **Qué deberías ver.** El prompt armado para el primer registro.
 # %%
-# Se usan los 20 primeros registros de la muestra de 120 (muestra_ids.csv). Puedes cambiar MODELO y CRITERIOS.
+# Se usan los 20 primeros registros de la muestra de 119 (muestra_ids.csv). Puedes cambiar MODELO y CRITERIOS.
 muestra_ids <- leer("muestra_ids.csv")$id
 base <- merge(modelo[modelo$id %in% muestra_ids, c("id", "decision_modelo")], corpus[, c("id", "titulo", "resumen")])
 MODELO <- "claude-haiku-5-5"
@@ -201,7 +201,7 @@ if (USAR_API) {
 #
 # **Qué deberías ver.**
 #
-# - Siempre: `Incluidos por el modelo: 479 de 854 (189 con duda)` y una tabla de por qué excluyó los otros 375. Al preparar el curso: 161 por C3 (no es sobre México), 119 por C1 (no es agricultura, pesca ni alimentación), 90 por C2 (no es adaptación) y 5 sin información suficiente.
+# - Siempre: `Incluidos por el modelo: 478 de 853 (188 con duda)` y una tabla de por qué excluyó los otros 375. Al preparar el curso: 161 por C3 (no es sobre México), 119 por C1 (no es agricultura, pesca ni alimentación), 90 por C2 (no es adaptación) y 5 sin información suficiente.
 # - Si hay consenso: además, las medidas y los títulos que el modelo perdió.
 #
 # **Ojo:** con 20 registros, un solo error cambia mucho los porcentajes. No generalices.

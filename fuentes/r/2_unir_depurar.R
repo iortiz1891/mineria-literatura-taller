@@ -12,7 +12,7 @@
 # 7. Separar lo que pasa a cribado de lo excluido, sin borrar nada.
 # 8. Llenar el diagrama de flujo.
 # 9. Completar con OpenAlex los registros que solo trae Scopus.
-# 10. Abrir la base congelada con la que sigue el curso: 854 registros.
+# 10. Abrir la base congelada con la que sigue el curso: 853 registros.
 #
 # **La regla:** nada se borra en silencio. Cada registro excluido queda con su **motivo**.
 #
@@ -122,11 +122,11 @@ count(d, motivo)
 #
 # **Qué deberías ver.** Cinco pares, y ninguno es obvio:
 #
-# - dos de OpenAlex terminan en "Part 2" y "Part 1": **no** son duplicados, son dos partes;
-# - dos de OpenAlex empiezan con "impacto del cambio climatico sobre cultivos relevantes": **sí** es un duplicado;
-# - tres registros de Scopus son los volúmenes 1, 2 y 3 de las memorias de un mismo congreso: **no** son duplicados (salen tres pares).
+# - dos de OpenAlex terminan en "Part 2" y "Part 1": dos partes de la misma obra;
+# - dos de OpenAlex empiezan con "impacto del cambio climatico sobre cultivos relevantes": el mismo documento con títulos un poco distintos;
+# - tres registros de Scopus son los volúmenes 1, 2 y 3 de las memorias de un mismo congreso (salen tres pares).
 #
-# Los pares más parecidos son justamente los que **no** se deben quitar. Por eso decide una persona.
+# La máquina solo propone. Una persona revisa cada par y decide.
 # %%
 UMBRAL <- 0.8
 # Se comparan solo los registros que siguen y tienen títulos de más de 20 caracteres.
@@ -148,14 +148,14 @@ as.data.frame(pares)
 # %% [md]
 # ## 6. Confirmar a mano
 #
-# **Qué vamos a hacer.** Escribir en `CONFIRMADOS` solo los registros que tú consideres el mismo documento que su pareja. El ID anotado se revisó al preparar el curso; compruébalo en `https://openalex.org/` seguido del ID.
+# **Qué vamos a hacer.** Escribir en `CONFIRMADOS` solo los registros que tú consideres el mismo documento que su pareja. En el curso se confirmaron cuatro, y de cada grupo se conserva uno: "Part 1" (se queda "Part 2"), el título más corto de "impacto del cambio climático sobre cultivos" y los volúmenes 2 y 3 del congreso (se queda el 1). Los de OpenAlex se pueden revisar en `https://openalex.org/` seguido del ID.
 #
 # **Un fallo a la vista.** En la misma celda se marca el "título vacío tras normalizar": un artículo con título en ucraniano. `normalizar()` solo conoce el alfabeto latino y borra las demás letras. Se deja marcado para que lo veas; en tu revisión, recupéralo o exclúyelo con un motivo real.
 #
-# **Qué deberías ver.** Dos filas nuevas en el conteo: `duplicado: título casi igual` (1) y `título vacío tras normalizar` (1).
+# **Qué deberías ver.** Dos filas nuevas en el conteo: `duplicado: título casi igual` (4) y `título vacío tras normalizar` (1).
 # %%
 # Escribe aquí SOLO los IDs que confirmes. Cada ID va entre comillas: c("W1", "W2").
-CONFIRMADOS <- c("W7203592623")
+CONFIRMADOS <- c("W4213360171", "W7203592623", "2-s2.0-84890684959", "2-s2.0-84890694490")
 d <- d |> mutate(motivo = case_when(
   motivo != ""          ~ motivo,                              # los que ya tenían motivo, igual
   id %in% CONFIRMADOS   ~ "duplicado: título casi igual",
@@ -170,10 +170,10 @@ count(d, motivo)
 # **Qué deberías ver.**
 #
 # ```
-# A cribado: 872 | excluidos: 300 | total: 1172
+# A cribado: 869 | excluidos: 303 | total: 1172
 # ```
 #
-# y, de los 872, cuántos vienen de cada base: **754 de OpenAlex y 118 solo de Scopus**.
+# y, de los 869, cuántos vienen de cada base: **753 de OpenAlex y 116 solo de Scopus**.
 #
 # Los archivos `corpus_limpio.csv` y `excluidos.csv` aparecen en el panel de archivos de Colab.
 # %%
@@ -191,9 +191,9 @@ write.csv(excluidos, "excluidos.csv", row.names = FALSE)
 #
 # El **diagrama de flujo** (PRISMA o ROSES) muestra cuántos registros entran y salen en cada paso. Se llena desde el primer día.
 #
-# **Qué deberías ver.** Los números para tu diagrama y cuántos de los que pasan no tienen resumen: **221** (103 de OpenAlex y los 118 de Scopus, que vienen sin resumen). La falta de resumen **no** es motivo de exclusión: esos se criban por título.
+# **Qué deberías ver.** Los números para tu diagrama y cuántos de los que pasan no tienen resumen: **219** (103 de OpenAlex y los 116 de Scopus, que vienen sin resumen). La falta de resumen **no** es motivo de exclusión: esos se criban por título.
 #
-# Los 118 de Scopus llegan sin resumen, sin autores y sin referencias. Con eso no se puede cribar bien ni hacer bibliometría: el paso 9 los completa.
+# Los 116 de Scopus llegan sin resumen, sin autores y sin referencias. Con eso no se puede cribar bien ni hacer bibliometría: el paso 9 los completa.
 # %%
 cat("Identificados:", nrow(juntos), "(OpenAlex", sum(juntos$base == "OpenAlex"), "+ Scopus", sum(juntos$base == "Scopus"), ")\n")
 cat("Excluidos antes del cribado:", nrow(excluidos), "\n")
@@ -202,11 +202,11 @@ cat("A cribado sin resumen:", sum(limpio$resumen == ""), "\n")
 # %% [md]
 # ## 9. Completar lo que solo trae Scopus
 #
-# A los 118 de Scopus les falta el resumen, los autores, las palabras clave y las referencias. Muchos **sí** están en OpenAlex, aunque la búsqueda de OpenAlex no los encontró: el DOI sirve de llave para pedirlos uno por uno.
+# A los 116 de Scopus les falta el resumen, los autores, las palabras clave y las referencias. Muchos **sí** están en OpenAlex, aunque la búsqueda de OpenAlex no los encontró: el DOI sirve de llave para pedirlos uno por uno.
 #
 # Necesitas tu clave de OpenAlex otra vez (cada cuaderno abre una sesión nueva). Al ejecutar la celda aparece un recuadro: pega la clave y presiona Enter.
 #
-# **Qué deberías ver.** Cuántos de los 118 tienen DOI (**98**) y cuántos encontró OpenAlex (**97**), con su resumen y sus referencias.
+# **Qué deberías ver.** Cuántos de los 116 tienen DOI (**98**) y cuántos encontró OpenAlex (**97**), con su resumen y sus referencias.
 # %%
 if (!requireNamespace("openalexR", quietly = TRUE)) install.packages("openalexR")
 suppressPackageStartupMessages(library(openalexR))
@@ -220,11 +220,11 @@ completados |> select(id, title, publication_year, type, language) |> head()
 # %% [md]
 # ## 10. La base depurada y completada
 #
-# Todavía **no** se criba: aquí solo se ve la base que entra al cribado, ya completa. El curso usa una **copia congelada**: los 754 de OpenAlex más los registros de Scopus que se completaron con OpenAlex. En la copia, además del DOI, se buscó por título exacto: se completaron **100**. Los otros **18** no están en OpenAlex y se quedan fuera del repositorio, porque los registros de Scopus no se pueden publicar. En tu propia revisión, esos 18 siguen con lo que trae Scopus.
+# Todavía **no** se criba: aquí solo se ve la base que entra al cribado, ya completa. El curso usa una **copia congelada**: los 753 de OpenAlex más los registros de Scopus que se completaron con OpenAlex. En la copia, además del DOI, se buscó por título exacto: se completaron **100**. Los otros **16** no están en OpenAlex y se quedan fuera del repositorio, porque los registros de Scopus no se pueden publicar. En tu propia revisión, esos 16 siguen con lo que trae Scopus.
 #
 # La columna `busqueda` dice de dónde viene cada registro: `en` y `es` son las búsquedas de OpenAlex; `scopus`, los completados.
 #
-# **Qué deberías ver.** `en 654`, `es 100` y `scopus 100`: **854 registros**, y cuántos de cada origen traen resumen, autores y referencias. Los de Scopus ya no llegan vacíos.
+# **Qué deberías ver.** `en 653`, `es 100` y `scopus 100`: **853 registros**, y cuántos de cada origen traen resumen, autores y referencias. Los de Scopus ya no llegan vacíos.
 # %%
 corpus <- read.csv(paste0(BASE, "corpus_limpio.csv"))
 lleno <- function(x) !is.na(x) & x != ""   # TRUE si la celda tiene algo
