@@ -3,7 +3,7 @@
 #
 # Una **API** es una ventanilla para programas: la pregunta viaja en una dirección web y la respuesta regresa como datos. Así la búsqueda queda escrita en el cuaderno y cualquiera puede repetirla.
 #
-# **Qué vas a hacer:** armar la dirección, contar resultados en **OpenAlex y en Scopus**, traer unas páginas y anotar las dos búsquedas en una bitácora.
+# **Qué vas a hacer:** armar la dirección, contar resultados en **OpenAlex y en Scopus**, traer unas páginas y ver qué anotar de cada búsqueda en tu bitácora.
 #
 # **Importante.** Los números de hoy pueden ser distintos de los del curso, porque la base cambia. Los demás pasos usan el **corpus congelado**, así que si la API falla puedes seguir.
 # %% [md]
@@ -80,15 +80,16 @@ if (USAR_SCOPUS) {
 # %% [md]
 # ## La bitácora
 #
-# Sin base, cadena, fecha y número de resultados, la búsqueda no se puede repetir. Se anota una fila por base.
+# Sin estos datos la búsqueda no se puede repetir. Anota en tu bitácora (un cuaderno, una hoja de cálculo) una fila por base con:
 #
-# **Qué deberías ver.** Una tabla con OpenAlex y, si la usaste, Scopus, con la fecha de hoy.
+# - **Base:** OpenAlex, Scopus…
+# - **Cadena:** exactamente como la escribiste, con comillas y paréntesis.
+# - **Campos donde se buscó:** aquí, título y resumen (en Scopus, también palabras clave).
+# - **Fecha:** las bases cambian cada día; sin fecha, el número no se puede comparar después.
+# - **Registros:** cuántos encontró.
+#
+# **Qué deberías ver.** Los datos de hoy listos para copiar.
 # %%
-# Sys.Date() da la fecha de hoy: sin fecha, el conteo no se puede comparar después.
-hoy <- as.character(Sys.Date())
-bitacora_api <- data.frame(base = "OpenAlex", cadena = BUSQUEDA, fecha = hoy, registros = conteo$count)
-# Si consultaste Scopus, rbind() agrega su fila debajo.
-if (USAR_SCOPUS) bitacora_api <- rbind(bitacora_api,
-  data.frame(base = "Scopus", cadena = paste0("TITLE-ABS-KEY(", BUSQUEDA, ")"), fecha = hoy, registros = as.integer(scopus$total_results)))
-write.csv(bitacora_api, "bitacora_api.csv", row.names = FALSE)
-print(bitacora_api[, c("base", "fecha", "registros")], row.names = FALSE)
+# Sys.Date() da la fecha de hoy. Aquí solo se muestran los datos; tú los anotas.
+cat("Base: OpenAlex | Fecha:", format(Sys.Date()), "| Registros:", conteo$count, "\nCadena:", BUSQUEDA, "\n")
+if (USAR_SCOPUS) cat("Base: Scopus   | Fecha:", format(Sys.Date()), "| Registros:", scopus$total_results, "\n")

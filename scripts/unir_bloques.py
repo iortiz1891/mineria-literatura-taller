@@ -15,7 +15,7 @@ BLOQUES = [
 ]
 # Tarjeta de cada práctica: (entra, tú decides, sale, datos, compara con la presentación, sigue)
 TARJETAS = {
- "1a": ("La cadena del curso (inglés)", "Los términos de la búsqueda y si consultas Scopus (con tu clave)", "El conteo de hoy en OpenAlex y en Scopus, y la bitácora `bitacora_api.csv`",
+ "1a": ("La cadena del curso (inglés)", "Los términos de la búsqueda y si consultas Scopus (con tu clave)", "El conteo de hoy en OpenAlex y en Scopus, y los datos para tu bitácora",
         "🔴 **En vivo.** Las bases cambian cada día: tu número puede no coincidir con los del curso (OpenAlex 372, 2 de diciembre; Scopus 184, 7 de diciembre). Eso es normal y por eso se anota la fecha.",
         "«La misma cadena, dos bases, dos números»", "La práctica 1 parte de la descarga congelada, para que todos veamos los mismos números."),
  "1": ("424 registros (372 en inglés + 52 en español)", "Tres centinelas y un sinónimo que falte", "Una descripción del corpus crudo y una mejora a la cadena",
