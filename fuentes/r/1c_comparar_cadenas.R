@@ -88,17 +88,27 @@ if (length(faltan)) cat("Faltan o están mal escritos los números:", faltan, "\
 #
 # Si en la muestra una parte sirve, algo parecido pasa en los 175. Con solo 20 la estimación es **muy aproximada**, y por eso se da un **intervalo**: un rango de valores compatibles con lo que viste.
 #
+# **Cómo se calcula, paso a paso** (ejemplo: 6 de los 20 sirven):
+#
+# 1. **Proporción en la muestra:** 6 / 20 = 0.30, es decir, 30 %.
+# 2. **Estimación para los nuevos:** 175 × 0.30 ≈ **52** registros que servirían.
+# 3. **Intervalo de confianza de 95 % para la proporción:** el rango de proporciones con las que es razonable haber visto 6 de 20. Si la proporción real fuera 5 %, casi nunca saldrían 6 de 20; si fuera 30 %, sería lo esperado; si fuera 60 %, sería raro. `binom.test()` busca los límites de ese rango con la **distribución binomial** (la que describe cuántos "sí" salen al sacar 20 al azar). Para 6 de 20 da **de 12 % a 54 %**.
+# 4. **Llevar el intervalo a los 175:** 175 × 0.12 ≈ **20** y 175 × 0.54 ≈ **95**. Se lee: con lo que vimos, entre 20 y 95 de los nuevos servirían.
+#
+# **Por qué es tan ancho:** 20 registros son pocos. Con una muestra más grande, el intervalo se angosta.
+#
 # Se calcula dos veces: contando solo los `s`, y contando `s` y `d` (en el cribado de título y resumen, ante la duda se incluye).
+#
+# **Qué deberías ver.** Para cada cálculo, la proporción de tu muestra con su intervalo, y la estimación para los 175 con su rango.
 # %%
-# estimar() pasa de la muestra a los nuevos: si 6 de 20 sirven (30 %), serían unos 30 % de todos.
-# binom.test() calcula el intervalo de confianza de 95 % para esa proporción: con 20 registros
-# el rango es amplio. floor() y ceiling() redondean hacia abajo y hacia arriba.
+# estimar() hace los pasos 1 a 4 de arriba con tus respuestas.
 estimar <- function(cuantos, etiqueta) {
-  ic <- binom.test(cuantos, 20)$conf.int
-  total <- nrow(nuevos)
-  cat(etiqueta, ":", cuantos, "de 20 en la muestra\n")
-  cat("  En los", total, "nuevos serían unos", round(total * cuantos / 20),
-      "(entre", floor(total * ic[1]), "y", ceiling(total * ic[2]), ")\n")
+  total <- nrow(nuevos)                       # 175 registros nuevos
+  p  <- cuantos / 20                          # 1. proporción en la muestra
+  ic <- binom.test(cuantos, 20)$conf.int      # 3. intervalo de 95 % para la proporción (ic[1] = inferior, ic[2] = superior)
+  cat(etiqueta, ":", cuantos, "de 20 =", round(100 * p), "%   intervalo de 95 %:", round(100 * ic[1]), "a", round(100 * ic[2]), "%\n")
+  # 2 y 4. Se multiplica por 175; floor() y ceiling() redondean hacia abajo y hacia arriba.
+  cat("  En los", total, "nuevos serían unos", round(total * p), "(entre", floor(total * ic[1]), "y", ceiling(total * ic[2]), ")\n\n")
 }
 if (length(faltan)) {
   cat("Primero completa las 20 respuestas del paso 5.\n")
