@@ -69,8 +69,11 @@ corpus <- leer("corpus_limpio.csv"); modelo <- leer("cribado_modelo.csv")
 muestra <- head(leer("muestra_cribado.csv"), 20)
 for (i in seq_len(nrow(muestra))) {
   r <- gsub("\\s+", " ", muestra$resumen[i])
-  cat(sprintf("\n[%d] %s (%s)\n     %s\n", i, muestra$titulo[i], muestra$anio[i],
-              if (is.na(r) || r == "") "(sin resumen)" else paste0(substr(r, 1, 300), "…")))
+  r <- if (is.na(r) || r == "") "(sin resumen)" else paste0(substr(r, 1, 300), "…")
+  # strwrap(): corta el texto en líneas de 90 caracteres para que no se salga de la pantalla.
+  cat("\n", strrep("─", 90), "\n", sep = "")
+  cat(strwrap(sprintf("[%d] %s (%s)", i, muestra$titulo[i], muestra$anio[i]), 90, exdent = 5), sep = "\n")
+  cat(strwrap(r, 90, indent = 5, exdent = 5), sep = "\n")
 }
 # %% [md]
 # ## Medir el acuerdo: kappa
