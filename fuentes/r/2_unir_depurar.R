@@ -13,6 +13,7 @@
 # 8. Llenar el diagrama de flujo.
 # 9. Completar con OpenAlex los registros que solo trae Scopus.
 # 10. Abrir la base congelada con la que sigue el curso: 853 registros.
+# 11. Juntar los números finales en una tabla.
 #
 # **La regla:** nada se borra en silencio. Cada registro excluido queda con su **motivo**.
 #
@@ -237,13 +238,43 @@ cat("Registros en la base depurada y completada:", nrow(corpus), "\n")
 # %%
 corpus |> filter(busqueda == "scopus") |> select(id, titulo, anio, tipo, idioma) |> head()
 # %% [md]
+# ## 11. Los números finales
+#
+# **Qué vamos a hacer.** Juntar en una tabla todos los conteos de la práctica, del primero al último. Son los números del diagrama de flujo.
+#
+# **Qué deberías ver.**
+#
+# | paso | registros |
+# |---|---|
+# | Identificados | 1172 |
+# | Excluidos antes del cribado | 303 |
+# | Pasan a cribado | 869 |
+# | De OpenAlex | 753 |
+# | Solo de Scopus | 116 |
+# | Solo de Scopus completados con OpenAlex | 100 |
+# | Solo de Scopus que quedan fuera del repositorio | 16 |
+# | Base final del curso | 853 |
+#
+# Y debajo, los 303 excluidos por motivo.
+# %%
+# tibble(): arma una tabla columna por columna.
+finales <- tibble(
+  paso = c("Identificados", "Excluidos antes del cribado", "Pasan a cribado",
+           "De OpenAlex", "Solo de Scopus", "Solo de Scopus completados con OpenAlex",
+           "Solo de Scopus que quedan fuera del repositorio", "Base final del curso"),
+  registros = c(nrow(juntos), nrow(excluidos), nrow(limpio),
+                sum(limpio$base == "OpenAlex"), sum(limpio$base == "Scopus"), sum(corpus$busqueda == "scopus"),
+                sum(limpio$base == "Scopus") - sum(corpus$busqueda == "scopus"), nrow(corpus)))
+as.data.frame(finales)
+count(excluidos, motivo)
+# %% [md]
 # ## En resumen
 #
 # 1. Primero se juntan todas las bases; después se depura una sola vez.
 # 2. Los duplicados se quitan en cascada: ID, DOI y título exactos los decide la máquina; los casi iguales, una persona.
 # 3. Nada se borra: cada excluido tiene su motivo y limpio + excluidos = identificados.
 # 4. Todo método de limpieza falla en algo. Revisa lo excluido.
-# 5. Los números van al diagrama de flujo.
+# 5. Los números van al diagrama de flujo: la tabla del paso 11 los junta.
 # 6. Lo que falta en una base se completa con otra, usando el DOI como llave.
 #
 # **Errores comunes**
