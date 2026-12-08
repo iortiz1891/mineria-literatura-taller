@@ -11,7 +11,7 @@
 #
 # **Dónde estamos en la revisión:** describir y relacionar, después del cuaderno 4. Es material para después del taller.
 #
-# **Verlas en VOSviewer, sin instalar nada.** Mapas del curso ya preparados (calculados con Python): [coautoría](https://app.vosviewer.com/?json=https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/vosviewer/coautoria.json) · [acoplamiento](https://app.vosviewer.com/?json=https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/vosviewer/acoplamiento.json) · [co-citación](https://app.vosviewer.com/?json=https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/vosviewer/cocitacion.json). Este cuaderno guarda además tus propios archivos `.json`.
+# **Verlas en VOSviewer, sin instalar nada.** Mapas del curso ya preparados (calculados con este mismo cuaderno): [coautoría](https://app.vosviewer.com/?json=https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/vosviewer/coautoria.json) · [acoplamiento](https://app.vosviewer.com/?json=https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/vosviewer/acoplamiento.json) · [co-citación](https://app.vosviewer.com/?json=https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/vosviewer/cocitacion.json). Este cuaderno guarda además tus propios archivos `.json`.
 #
 # **Cómo abrir tu archivo.** En Colab, abre el panel de archivos (icono de carpeta), descarga el `.json` de la carpeta `salidas_r`, entra a [app.vosviewer.com](https://app.vosviewer.com), usa el botón **Open** y elige tu archivo.
 #
@@ -100,9 +100,9 @@ enlaces <- function(listas) do.call(rbind, lapply(listas, function(l) if (length
 #
 # **Cuidado:** la unión es por nombre. Hay riesgo con homónimos (dos personas, un nombre) y con variantes (una persona, dos nombres).
 #
-# **Qué deberías ver.** 248 nodos, 650 enlaces, componente mayor de 46, 41 comunidades, modularidad 0.88 y ARI mediano 1. Y el dibujo, con etiqueta en algunos nodos.
+# **Qué deberías ver.** 324 nodos, 1103 enlaces, componente mayor de 166, 45 comunidades, modularidad 0.81 y ARI mediano 0.94. Y el dibujo, con etiqueta en algunos nodos.
 #
-# **Qué significa.** El componente mayor es pequeño comparado con los 248 nodos: hay muchos grupos que no publican entre sí, al menos en este corpus.
+# **Qué significa.** El componente mayor junta a la mitad de los nodos (166 de 324): la otra mitad son grupos que no publican con el resto, al menos en este corpus.
 #
 # **Prueba tú:** cambia `>= 2` por `>= 3`. La red se hará más pequeña.
 # %%
@@ -125,7 +125,7 @@ dibujar(A, com_a, V(A)$name, as.numeric(n_doc[V(A)$name]) * 4, "red_coautoria")
 #
 # **Qué vamos a hacer.** Usar documentos con 5 referencias o más y unir los pares con 3 o más en común.
 #
-# **Qué deberías ver.** 252 nodos, 785 enlaces, componente mayor de 223, 24 comunidades, modularidad 0.69 y ARI mediano 0.87. Luego, 3 títulos de cada uno de los 6 grupos más grandes y el dibujo. En los títulos se asoman temas como pequeños productores, maíz, migración, café o pesca de pequeña escala. Un grupo trata del agua en **New Mexico** (Estados Unidos): la búsqueda de "Mexico" también lo atrapa. Hay que quitarlo en el cribado.
+# **Qué deberías ver.** 328 nodos, 1172 enlaces, componente mayor de 308, 29 comunidades, modularidad 0.65 y ARI mediano 0.72. Luego, 3 títulos de cada uno de los 6 grupos más grandes y el dibujo. En los títulos se asoman temas como pesca de pequeña escala, pequeños productores, maíz, café o sequía y migración. Un grupo trata del agua en **New Mexico** (Estados Unidos): la búsqueda de "Mexico" también lo atrapa. Hay que quitarlo en el cribado.
 #
 # **Piensa:** lee los títulos de un grupo. ¿Qué nombre le pondrías? ¿Hay alguno que no encaje?
 # %%
@@ -155,7 +155,7 @@ dibujar(B, com_b, paste(ap, corpus$anio[m]), strength(B) * 8, "red_acoplamiento"
 #
 # **Qué vamos a hacer.** Usar obras citadas 5 veces o más, y pares citados juntos al menos 3 veces.
 #
-# **Qué deberías ver.** 154 nodos, 486 enlaces, componente mayor de 147, 10 comunidades, modularidad 0.67 y ARI mediano 0.96. Después, hasta 5 obras por comunidad con las veces que se citan. Una comunidad reúne obras sobre café; otra, varias sobre maíz.
+# **Qué deberías ver.** 231 nodos, 869 enlaces, componente mayor de 223, 14 comunidades, modularidad 0.64 y ARI mediano 0.71. Después, hasta 5 obras por comunidad con las veces que se citan. Una comunidad reúne obras sobre café; otra, varias sobre maíz.
 #
 # Se guarda `red_cocitacion.graphml`, que puedes abrir en Gephi (un programa para explorar redes).
 #
