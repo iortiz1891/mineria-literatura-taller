@@ -13,313 +13,211 @@
 #
 # **Por qué dos bases.** Ninguna base tiene todo. OpenAlex es abierta y trae más registros; Scopus es de pago y está más curada. Con las cadenas ampliadas, el 7 de diciembre de 2026: OpenAlex dio 797 registros y Scopus 375. Al unirlas quedaron 890 documentos: 256 estaban en las dos bases, 516 solo en OpenAlex y **118 solo en Scopus**.
 #
-# **Qué necesitas:** Colab con R y, para Scopus, **una de estas dos cosas**:
+# **Por qué Scopus no está en el repositorio como OpenAlex:** sus registros tienen condiciones de uso y no se pueden publicar. Por eso el instructor comparte el archivo de Scopus aparte, solo con quienes toman el curso. Los bloques 3 a 5 siguen con los 754 de OpenAlex; en tu revisión, la unión de las dos bases es la que pasa a cribado.
 #
-# - tu exportación de la web de Scopus (`scopus.csv`), o
-# - tu clave de la API de Scopus (gratuita en dev.elsevier.com, con el correo de tu institución).
-#
-# **Si no tienes ninguna, el cuaderno funciona igual:** crea un ejemplo **simulado** para que practiques. Sus resultados no dicen nada sobre Scopus.
-#
-# **Por qué Scopus no está congelado como OpenAlex:** sus registros tienen condiciones de uso y no se pueden publicar en un repositorio abierto. Cada quien los baja en su sesión. Por eso los bloques 3 a 5 del curso siguen con los 754 de OpenAlex; en tu revisión, la unión de las dos bases es la que pasa a cribado.
+# **Antes de empezar:** corre la práctica 2 de este cuaderno. Aquí se usan sus paquetes, la tabla `crudo` (los 797 de OpenAlex) y la función `normalizar()`.
 # %% [md]
-# ## 0. Las dos búsquedas
+# ## 0. De dónde sale Scopus
 #
-# **OpenAlex** (abierta). Ya está descargada: es la búsqueda ampliada del curso.
+# En la celda de Scopus, `FUENTE_SCOPUS` tiene dos opciones:
 #
-# **Scopus**, con **las mismas dos cadenas** (en inglés y en español). Hay dos caminos:
+# | Opción | Qué necesitas | Qué pasa |
+# |---|---|---|
+# | `"archivo"` (la del curso) | el archivo `scopus.csv` que te comparte el instructor, o tu propia exportación de la web de Scopus | Se lee el archivo. Con el del curso, todos trabajan con la misma búsqueda real del 7 de diciembre. |
+# | `"api"` | tu clave de la API de Scopus (gratuita en dev.elsevier.com, con el correo de tu institución) | Se bajan hoy los registros de las dos cadenas. La clave se escribe en un recuadro oculto y no queda en el cuaderno. |
 #
-# **A. Por la API (recomendado en el curso).** Pon `USAR_API_SCOPUS <- TRUE` en la celda de Scopus y escribe tu clave cuando la pida. Baja todos los registros de las dos cadenas.
+# **Cómo subir el archivo:** descarga `scopus.csv` del enlace que te dio el instructor y arrástralo al panel de archivos de Colab (ícono de carpeta, a la izquierda). Debe llamarse exactamente `scopus.csv`.
 #
-# - Desde la red de tu institución, Scopus da la **vista completa**, con resumen y palabras clave.
-# - Desde fuera (por ejemplo, Colab en casa), suele dar solo la **vista estándar**: título, DOI, año, revista y primer autor, **sin resumen**. El cuaderno te dice cuál obtuvo.
+# **El archivo del curso viene de la vista STANDARD de la API:** trae EID, DOI, título, año y revista, pero **no** resumen ni autores. Desde la red de tu institución, la API da la vista `"COMPLETE"`, con resumen y palabras clave; desde fuera, solo la `"STANDARD"`. Elige la tuya en `VISTA` si usas la API.
 #
-# **B. Por la web.** En Scopus, *Advanced search*, pega cada cadena dentro de `TITLE-ABS-KEY( … )`, elige *Export → CSV* y marca autores, título, año, revista, DOI, **resumen**, palabras clave, tipo de documento y EID. Junta las dos exportaciones en un archivo, llámalo `scopus.csv` y arrástralo al panel de archivos de Colab (ícono de carpeta). Si existe `scopus.csv`, el cuaderno lo usa antes que la API.
+# **Para hacer tu propio `scopus.csv` desde la web:** en Scopus, *Advanced search*, pega cada cadena dentro de `TITLE-ABS-KEY( … )`, elige *Export → CSV* y marca autores, título, año, revista, DOI, **resumen**, palabras clave, tipo de documento y EID. Junta las dos exportaciones en un archivo.
 #
-# **No subas tus registros de Scopus a un repositorio público:** tienen condiciones de uso.
+# **No subas registros de Scopus a un repositorio público ni los compartas fuera del curso:** tienen condiciones de uso.
 # %% [md]
-# ### Datos del curso
+# ## 1. OpenAlex en el formato común
 #
-# Se baja la tabla de OpenAlex desde GitHub. No imprime nada si todo sale bien.
+# Cada base llama distinto a sus columnas. Antes de juntarlas hay que usar **los mismos nombres**:
+#
+# `base`, `id_openalex`, `eid_scopus`, `doi`, `titulo`, `anio`, `revista`, `autores`, `tipo`, `resumen`, `palabras_clave`, `citas`
+#
+# **Qué deberías ver.** Los 797 registros de OpenAlex y los nombres de sus columnas.
 # %%
-if (!dir.exists("../datos")) {
-  BASE <- "https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/datos/"
-  dir.create("datos", showWarnings = FALSE)
-  if (!file.exists("datos/corpus_mejorado_crudo.csv"))
-    download.file(paste0(BASE, "corpus_mejorado_crudo.csv"), "datos/corpus_mejorado_crudo.csv", mode = "wb", quiet = TRUE)
-}
-DATOS <- if (file.exists("datos/corpus_mejorado_crudo.csv")) "datos" else "../datos"
-crudo <- read.csv(file.path(DATOS, "corpus_mejorado_crudo.csv"), encoding = "UTF-8")
-cat("Registros de OpenAlex:", nrow(crudo), "\n")
+# transmute() arma una tabla nueva: a la izquierda el nombre común, a la derecha la columna de OpenAlex.
+# across(everything(), as.character) deja todo como texto, para poder juntar después con Scopus.
+openalex <- crudo |>
+  transmute(base = "OpenAlex", id_openalex = id, doi, titulo, anio, revista = fuente, autores, tipo,
+            resumen, palabras_clave, citas) |>
+  mutate(across(everything(), as.character))
+cat("OpenAlex:", nrow(openalex), "registros\n")
+names(openalex)
 # %% [md]
-# ## 1. El mismo formato para las dos
+# ## 2. Scopus en el mismo formato
 #
-# Cada base llama distinto a sus columnas. Antes de juntarlas hay que usar **los mismos nombres**.
+# **Tu decisión.** Elige `FUENTE_SCOPUS` (y, si usas la API, `VISTA`).
 #
-# La función `tabla()` arma una tabla con las columnas comunes. Si una base no trae un dato, queda como `NA` (vacío).
+# - **Archivo:** se lee `scopus.csv`.
+# - **API:** `rscopus::scopus_search()` hace lo mismo que la práctica 1a, pero baja **todos** los registros de cada cadena. Pide la clave con `getPass()`.
+#
+# En los dos casos, `rename()` pone los nombres comunes. Si Scopus no trae una columna (por ejemplo, el resumen), simplemente no aparece y al juntar queda vacía.
+#
+# **Qué deberías ver.** Con el archivo del curso: `Scopus: 375 registros` (372 de la cadena en inglés y 3 de la cadena en español, el 7 de diciembre).
 # %%
-COLUMNAS <- c("id_openalex", "eid_scopus", "doi", "titulo", "anio", "revista",
-              "autores", "tipo", "resumen", "palabras_clave", "citas")
-# tabla() recibe columnas con nombre (por ejemplo titulo = …) y arma una tabla con TODAS las
-# columnas de COLUMNAS, en el mismo orden. list(...) junta lo que recibió; lengths() mide cada
-# columna; lapply() recorre COLUMNAS y, si falta una, la llena de NA.
-tabla <- function(base, ...) {
-  datos <- list(...)
-  n <- max(lengths(datos))
-  salida <- as.data.frame(lapply(setNames(COLUMNAS, COLUMNAS), function(col)
-    if (is.null(datos[[col]])) rep(NA_character_, n) else as.character(datos[[col]])))
-  salida$base <- base
-  salida
-}
-openalex <- tabla("OpenAlex", id_openalex = crudo$id, doi = crudo$doi, titulo = crudo$titulo,
-                  anio = crudo$anio, revista = crudo$fuente, autores = crudo$autores, tipo = crudo$tipo,
-                  resumen = crudo$resumen, palabras_clave = crudo$palabras_clave, citas = crudo$citas)
-# %% [md]
-# ### Scopus por API
-#
-# `scopus_api()` hace lo mismo que la práctica 1a hizo con OpenAlex, pero con Scopus: arma la dirección, pide los registros de 25 en 25 y los deja en una tabla. Usa los **mismos nombres de columna** que la exportación de la web, para que lo que sigue sirva para los dos caminos.
-#
-# **Qué deberías ver.** Nada: esta celda solo define la función.
-# %%
+FUENTE_SCOPUS <- "archivo"   # "archivo" o "api"
+VISTA <- "STANDARD"           # con la API: "COMPLETE" si estás en la red de tu institución
 # Las dos cadenas ampliadas del curso: las mismas que se usaron en OpenAlex.
 CADENAS <- c(
   en = '("climate change" OR "climate variability") AND (adaptation OR "adaptive capacity" OR resilience OR coping) AND (agriculture OR "food security" OR farmers OR smallholders OR maize OR coffee OR milpa OR fisheries OR livestock) AND Mexico',
   es = '("cambio climático" OR "variabilidad climática") AND (adaptación OR "capacidad adaptativa" OR resiliencia OR afrontamiento) AND (agricultura OR "seguridad alimentaria" OR campesinos OR agricultores OR maíz OR café OR milpa OR pesca OR ganadería) AND México')
-SCOPUS_URL <- "https://api.elsevier.com/content/search/scopus"
-# scopus_api() baja todos los registros de una cadena.
-#   - pedir() arma la dirección (TITLE-ABS-KEY busca en título, resumen y palabras clave),
-#     manda la clave en un encabezado (X-ELS-APIKey), no en la dirección, y convierte la
-#     respuesta JSON en listas de R. url(…, headers = …) permite mandar ese encabezado.
-#   - Primero intenta la vista COMPLETE (con resumen). Si Scopus la niega, usa STANDARD.
-#   - campo() saca una columna de la página; si Scopus no la mandó, la deja vacía (NA).
-#   - do.call(rbind, …) pega todas las páginas en una sola tabla.
-scopus_api <- function(cadena, clave, maximo = 2000) {
-  pedir <- function(inicio, vista) {
-    u <- paste0(SCOPUS_URL, "?query=", URLencode(paste0("TITLE-ABS-KEY(", cadena, ")"), reserved = TRUE),
-                "&start=", inicio, "&count=25&view=", vista)
-    con <- url(u, headers = c("X-ELS-APIKey" = clave, Accept = "application/json"), method = "libcurl")
-    on.exit(close(con))
-    jsonlite::fromJSON(paste(readLines(con, warn = FALSE, encoding = "UTF-8"), collapse = "\n"))[["search-results"]]
+# Nombre común = nombre en la API de Scopus o en la exportación de la web.
+NOMBRES_API <- c(eid_scopus = "eid", doi = "prism:doi", titulo = "dc:title", anio = "prism:coverDate",
+                 revista = "prism:publicationName", autores = "dc:creator", tipo = "subtypeDescription",
+                 resumen = "dc:description", palabras_clave = "authkeywords", citas = "citedby-count")
+NOMBRES_WEB <- c(eid_scopus = "EID", doi = "DOI", titulo = "Title", anio = "Year", revista = "Source title",
+                 autores = "Authors", tipo = "Document Type", resumen = "Abstract",
+                 palabras_clave = "Author Keywords", citas = "Cited by")
+
+if (FUENTE_SCOPUS == "api") {
+  if (!requireNamespace("rscopus", quietly = TRUE)) install.packages("rscopus")
+  if (!requireNamespace("getPass", quietly = TRUE)) install.packages("getPass")
+  clave <- gsub("[[:space:]\"']", "", getPass::getPass("Clave API de Scopus"))   # no se ve ni se guarda
+  # Una búsqueda por cadena; max_count = Inf baja todas las páginas.
+  bajar <- function(cadena) {
+    r <- rscopus::scopus_search(paste0("TITLE-ABS-KEY(", cadena, ")"), api_key = clave, view = VISTA,
+                                count = 25, max_count = Inf, verbose = FALSE)
+    cat("Scopus:", r$total_results, "registros para esta cadena\n")
+    rscopus::gen_entries_to_df(r$entries)$df
   }
-  vista <- "COMPLETE"
-  r <- tryCatch(pedir(0, vista), error = function(e) NULL)
-  if (is.null(r)) { vista <- "STANDARD"; r <- pedir(0, vista) }
-  total <- as.integer(r[["opensearch:totalResults"]])
-  paginas <- list(r$entry)
-  inicio <- 25
-  while (inicio < min(total, maximo)) {
-    paginas[[length(paginas) + 1]] <- pedir(inicio, vista)$entry
-    inicio <- inicio + 25
-    Sys.sleep(0.2)   # una pausa corta entre peticiones
-  }
-  campo <- function(e, n) if (n %in% names(e)) as.character(e[[n]]) else rep(NA_character_, nrow(e))
-  filas <- do.call(rbind, lapply(paginas, function(e) {
-    if (!is.data.frame(e) || !"eid" %in% names(e)) return(NULL)   # página vacía o con aviso de error
-    data.frame(EID = campo(e, "eid"), DOI = campo(e, "prism:doi"), Title = campo(e, "dc:title"),
-               Year = substr(campo(e, "prism:coverDate"), 1, 4), "Source title" = campo(e, "prism:publicationName"),
-               Authors = campo(e, "dc:creator"), "Document Type" = campo(e, "subtypeDescription"),
-               "Cited by" = campo(e, "citedby-count"), Abstract = campo(e, "dc:description"),
-               "Author Keywords" = campo(e, "authkeywords"), check.names = FALSE)
-  }))
-  cat("Scopus:", total, "registros para esta cadena · vista", vista, "\n")
-  filas
-}
-# %% [md]
-# ### La segunda base
-#
-# **Tu decisión.** Si tienes clave de Scopus, cambia `USAR_API_SCOPUS` a `TRUE`. La clave se escribe en una ventana y no queda en el cuaderno.
-#
-# El orden es: tu archivo `scopus.csv` (si lo subiste) → la API (si `USAR_API_SCOPUS <- TRUE`) → el **ejemplo simulado**.
-#
-# **Qué deberías ver.** Con la API: cuántos registros hay para cada cadena y qué vista dio Scopus. El 7 de diciembre fueron 372 en inglés y 3 en español.
-#
-# El ejemplo simulado: se toman 80 registros de OpenAlex, se les cambia la forma del título y del DOI, y se borran 25 resúmenes del lado de OpenAlex para que veas cómo se rellenan.
-# %%
-USAR_API_SCOPUS <- FALSE   # TRUE si tienes clave de la API de Scopus
-s <- NULL
-if (file.exists("scopus.csv")) {
-  s <- read.csv("scopus.csv", check.names = FALSE, fileEncoding = "UTF-8-BOM")
-  cat("Usando tu archivo scopus.csv\n")
-} else if (USAR_API_SCOPUS) {
-  if (!requireNamespace("askpass", quietly = TRUE)) install.packages("askpass")
-  clave <- Sys.getenv("SCOPUS_API_KEY")
-  if (!nzchar(clave)) clave <- askpass::askpass("Clave API de Scopus")   # no se muestra ni se guarda
-  s <- tryCatch(do.call(rbind, lapply(CADENAS, scopus_api, clave = clave)), error = function(e) {
-    cat("Scopus no respondió. Revisa la clave (y la red de tu institución). Sigue con el ejemplo simulado.\n",
-        "Detalle:", conditionMessage(e), "\n"); NULL })
+  scopus <- bind_rows(lapply(CADENAS, bajar)) |> rename(any_of(NOMBRES_API)) |>
+    mutate(anio = substr(anio, 1, 4))   # la fecha viene completa: se deja el año
   rm(clave)
 }
-if (!is.null(s) && nrow(s)) {
-  SIMULADO <- FALSE
-  col <- function(nombre) if (nombre %in% names(s)) s[[nombre]] else rep(NA, nrow(s))
-  stopifnot("Title" %in% names(s))
-  scopus <- tabla("Scopus", eid_scopus = col("EID"), doi = col("DOI"), titulo = col("Title"),
-                  anio = col("Year"), revista = col("Source title"), autores = col("Authors"),
-                  tipo = col("Document Type"), resumen = col("Abstract"),
-                  palabras_clave = col("Author Keywords"), citas = col("Cited by"))
-} else {
-  # col() toma una columna de la exportación; si no viene, la deja vacía.
-  SIMULADO <- TRUE
-  set.seed(2026)
-  i <- sample(which(!is.na(crudo$resumen) & nchar(crudo$resumen) > 200), 80)
-  scopus <- openalex[i, ]
-  scopus$base <- "Scopus (simulado)"
-  scopus$id_openalex <- NA
-  scopus$eid_scopus <- paste0("SIM-", seq_along(i))
-  scopus$titulo[1:30] <- toupper(scopus$titulo[1:30])                      # título en mayúsculas
-  scopus$doi <- sub("^https?://doi.org/", "", scopus$doi)                  # DOI sin la dirección
-  scopus$doi[31:45] <- NA                                                  # algunos sin DOI
-  scopus$resumen[1:40] <- paste(scopus$resumen[1:40], "© 2020 Editorial.")  # nota de derechos
-  scopus$resumen[46:55] <- "[No abstract available]"
-  openalex$resumen[i[1:25]] <- NA                                          # huecos que se podrán rellenar
+if (FUENTE_SCOPUS == "archivo") {
+  scopus <- read.csv("scopus.csv", check.names = FALSE, fileEncoding = "UTF-8-BOM") |> rename(any_of(NOMBRES_WEB))
 }
-cat(if (SIMULADO) "ATENCION: ejemplo SIMULADO, no son datos de Scopus.\n" else "Registros de Scopus listos.\n")
-cat("OpenAlex:", nrow(openalex), "| segunda base:", nrow(scopus), "\n")
+# Se dejan solo las columnas comunes, todo como texto, y se anota la base.
+scopus <- scopus |> select(any_of(names(NOMBRES_WEB))) |> mutate(across(everything(), as.character), base = "Scopus")
+cat("Scopus:", nrow(scopus), "registros\n")
 # %% [md]
-# ## 2. Limpieza básica
+# ## 3. Juntar y limpiar
 #
-# Se juntan las dos tablas, una debajo de la otra, y se limpia:
+# `bind_rows()` pone una tabla debajo de la otra. Si a una base le falta una columna, la llena con `NA` (vacío).
 #
-# - espacios de más y celdas vacías;
-# - etiquetas como `<i>` dentro del texto;
+# Luego se limpia:
+#
+# - etiquetas como `<i>` dentro del texto, y espacios de más;
+# - lo que no es un dato real (celdas vacías, `[No abstract available]`) pasa a `NA`;
 # - el DOI, siempre en minúsculas y sin `https://doi.org/`;
-# - el texto `[No abstract available]`, que **no es un resumen**;
 # - la nota de derechos (`© ...`) al final de algunos resúmenes.
+#
+# **Qué deberías ver.** `Registros juntos: 1172` con el archivo del curso (797 + 375).
 # %%
-todo <- rbind(openalex, scopus)   # una tabla debajo de la otra
-# limpiar(): gsub("<[^>]+>") quita etiquetas como <i>; \\s+ junta espacios repetidos; trimws()
-# quita los de las orillas; lo que no es un dato real (vacío, "[No abstract available]") pasa a NA.
 limpiar <- function(x) {
-  x <- gsub("<[^>]+>", " ", x)
-  x <- trimws(gsub("\\s+", " ", x))
-  x[x %in% c("", "NA", "[No abstract available]", "[No author name available]")] <- NA
-  x
+  x <- x |> str_replace_all("<[^>]+>", " ") |> str_squish()    # quita etiquetas y espacios de más
+  replace(x, x %in% c("", "NA", "[No abstract available]", "[No author name available]"), NA)
 }
-todo[COLUMNAS] <- lapply(todo[COLUMNAS], limpiar)
-todo$doi <- sub("^https?://(dx\\.)?doi\\.org/", "", tolower(todo$doi))
-todo$resumen <- limpiar(sub("\\s*©[^©]{0,150}$", "", todo$resumen))
+todo <- bind_rows(openalex, scopus) |>
+  mutate(across(-base, limpiar),
+         doi = str_remove(str_to_lower(doi), "^https?://(dx\\.)?doi\\.org/"),
+         resumen = limpiar(str_remove(resumen, "\\s*©[^©]{0,150}$")))
 cat("Registros juntos:", nrow(todo), "\n")
 # %% [md]
-# ## 3. ¿Qué tan completa viene cada base?
+# ## 4. ¿Qué tan completa viene cada base?
 #
 # Porcentaje de registros que **sí** traen cada dato.
+#
+# **Qué deberías ver.** Una fila por base. Con el archivo del curso, Scopus tiene 0 % de resumen, autores y palabras clave: la vista STANDARD no los trae.
 # %%
-# colMeans(!is.na(…)) da la proporción de celdas llenas de cada columna; split() separa por base.
-completitud <- function(d) round(100 * colMeans(!is.na(d[c("doi", "resumen", "autores", "revista", "palabras_clave")])))
-do.call(rbind, lapply(split(todo, todo$base), completitud))
+# mean(!is.na(x)) es la proporción de celdas llenas; por 100, el porcentaje.
+todo |> group_by(base) |>
+  summarise(across(c(doi, resumen, autores, revista, palabras_clave), ~ round(100 * mean(!is.na(.x)))))
 # %% [md]
-# ## 4. Encontrar duplicados
+# ## 5. Encontrar duplicados con una red
 #
-# Dos registros son el mismo documento si comparten el **DOI** o el **título normalizado** (minúsculas, sin acentos ni signos).
+# Dos registros son el mismo documento si comparten el **DOI** o el **título normalizado**. Los títulos muy cortos, como "Introducción", no se usan para comparar.
 #
-# Los títulos muy cortos, como "Introducción", no se usan para comparar, porque juntarían documentos distintos.
+# **La idea.** Piensa en una red: cada registro se conecta con su DOI y con su título. Si el registro A comparte el DOI con B, y B comparte el título con C, los tres quedan conectados. Cada grupo de registros conectados es **un documento**. `igraph::components()` encuentra esos grupos.
 #
-# Si en un grupo hay **dos DOI diferentes**, se marca para revisarlo a mano: puede ser un preprint y su artículo, o dos cosas distintas.
+# **Qué deberías ver.** Con el archivo del curso: `890 documentos distintos`, `274 grupos con duplicados` y `282 registros que sobran`.
 # %%
-# norm() deja el título comparable: minúsculas (tolower), sin acentos (chartr cambia letra por
-# letra), solo letras y números (iconv quita lo que no es ASCII; gsub cambia signos por espacios).
-norm <- function(t) {
-  t <- iconv(chartr("áéíóúüñàèìòùâêîôûãõçäëïö", "aeiouunaeiouaeiouaocaeio", tolower(t)), "UTF-8", "ASCII", sub = "")
-  trimws(gsub("[^a-z0-9]+", " ", t))
-}
-clave_titulo <- norm(todo$titulo)
-clave_titulo[is.na(todo$titulo) | nchar(clave_titulo) <= 25] <- NA
-# Cada registro empieza en su propio grupo; los que comparten DOI o título pasan al mismo.
-grupo <- seq_len(nrow(todo))
-repeat {
-  antes <- grupo
-  for (clave in list(todo$doi, clave_titulo)) {
-    con <- !is.na(clave)
-    grupo[con] <- ave(grupo[con], clave[con], FUN = min)   # ave(): a todos los que comparten clave les pone el grupo más chico
-  }
-  if (identical(antes, grupo)) break
-}
-todo$grupo <- grupo
-tam <- table(grupo)
-cat("Documentos distintos:", length(tam), "| grupos con duplicados:", sum(tam > 1),
-    "| registros que sobran:", nrow(todo) - length(tam), "\n")
+todo <- todo |> mutate(registro = paste0("r", row_number()),              # un nombre para cada registro
+                       clave_titulo = normalizar(titulo),
+                       clave_titulo = if_else(nchar(clave_titulo) > 25, clave_titulo, NA))
+# Las conexiones de la red: registro – DOI y registro – título (solo donde hay dato).
+conexiones <- bind_rows(
+  todo |> filter(!is.na(doi))          |> transmute(registro, clave = paste("doi:", doi)),
+  todo |> filter(!is.na(clave_titulo)) |> transmute(registro, clave = paste("titulo:", clave_titulo)))
+red <- igraph::graph_from_data_frame(conexiones, directed = FALSE,
+                                     vertices = unique(c(todo$registro, conexiones$clave)))
+todo$grupo <- igraph::components(red)$membership[todo$registro]   # el grupo de cada registro
+cat("Documentos distintos:", n_distinct(todo$grupo),
+    "| grupos con duplicados:", sum(table(todo$grupo) > 1),
+    "| registros que sobran:", nrow(todo) - n_distinct(todo$grupo), "\n")
 # %% [md]
-# ## 5. Un registro por documento, lo más completo posible
+# ## 6. Un registro por documento, lo más completo posible
 #
 # Para cada grupo:
 #
-# 1. se ordena del registro **más completo** (más datos llenos) al menos completo;
-# 2. de cada columna se toma el primer dato que exista;
+# 1. se ordenan sus registros del **más completo** (más datos llenos) al menos completo;
+# 2. de cada columna se toma el primer dato que exista (`first(na.omit(...))`);
 # 3. del resumen se toma **el más largo**;
-# 4. se anota en `rellenado` qué datos le faltaban a alguno de los registros y se completaron con otro.
+# 4. se anota de qué bases viene, cuántos registros tenía y si hay **DOI distintos**, que hay que revisar a mano: puede ser un preprint y su artículo, o dos cosas distintas.
 #
-# El número de citas es distinto en cada base: queda el del registro principal.
+# El número de citas es distinto en cada base: queda el del registro más completo.
+#
+# **Qué deberías ver.** Los primeros documentos unidos, con sus bases.
 # %%
-# unir() recibe todos los registros de un documento (un grupo) y devuelve uno solo.
-# order(-rowSums(!is.na(…))) pone primero el que tiene más datos llenos.
-unir <- function(g) {
-  g <- g[order(-rowSums(!is.na(g[COLUMNAS]))), ]
-  uno <- g[1, COLUMNAS]
-  for (col in COLUMNAS) {
-    valores <- g[[col]][!is.na(g[[col]])]
-    if (length(valores)) uno[[col]] <- if (col == "resumen") valores[which.max(nchar(valores))] else valores[1]
-  }
-  faltaba <- sapply(g[COLUMNAS], anyNA) & !is.na(unlist(uno))
-  propios <- c("id_openalex", "eid_scopus")      # los identificadores no cuentan como relleno
-  uno$rellenado <- paste(setdiff(COLUMNAS[faltaba], propios), collapse = "; ")
-  uno$bases <- paste(sort(unique(g$base)), collapse = " + ")
-  uno$n_registros <- nrow(g)
-  uno$revisar <- if (length(unique(g$doi[!is.na(g$doi)])) > 1) "DOI distintos" else ""
-  uno
-}
-# split() parte la tabla por grupo, lapply() aplica unir() a cada uno, do.call(rbind) los vuelve a juntar.
-unido <- do.call(rbind, lapply(split(todo, todo$grupo), unir))
+# el_mas_largo() devuelve el texto con más caracteres (o NA si no hay ninguno).
+el_mas_largo <- function(x) { x <- na.omit(x); if (length(x)) x[which.max(nchar(x))] else NA }
+unido <- todo |>
+  mutate(llenos = rowSums(!is.na(pick(id_openalex:citas)))) |>   # cuántos datos tiene cada registro
+  arrange(grupo, desc(llenos)) |>                                # en cada grupo, el más completo primero
+  group_by(grupo) |>
+  summarise(revisar     = if_else(n_distinct(na.omit(doi)) > 1, "DOI distintos", ""),   # antes de resumir el DOI
+            bases       = paste(sort(unique(base)), collapse = " + "),
+            n_registros = n(),
+            resumen     = el_mas_largo(resumen),
+            across(c(id_openalex, eid_scopus, doi, titulo, anio, revista, autores, tipo, palabras_clave, citas),
+                   ~ first(na.omit(.x))))
+unido |> select(titulo, bases, n_registros) |> mutate(titulo = str_trunc(titulo, 70)) |> head()
 # %% [md]
-# ## 6. ¿Qué ganamos?
+# ## 7. ¿Qué ganamos?
+#
+# **Qué deberías ver.** Con el archivo del curso: 516 documentos solo en OpenAlex, 256 en las dos bases y **118 solo en Scopus**. Como el archivo no trae resúmenes, Scopus no le agrega resúmenes a OpenAlex: su aporte son documentos nuevos (y una revista que faltaba).
 # %%
-cat("Registros antes:", nrow(todo), "| documentos después:", nrow(unido), "\n\n")
-cat("De qué base viene cada documento:\n")
-print(table(unido$bases))   # "OpenAlex + Scopus" = estaba en las dos; "Scopus" = solo en Scopus
-cat("\nDocumentos donde un registro completó a otro:", sum(unido$rellenado != ""), "\n")
-# Registros de OpenAlex sin resumen cuyo grupo sí consiguió uno.
-sin_res <- todo$grupo[todo$base == "OpenAlex" & is.na(todo$resumen)]
-con_res <- tapply(!is.na(todo$resumen), todo$grupo, any)   # tapply(…, any): ¿algún registro del grupo tiene resumen?
-cat("Registros de OpenAlex sin resumen:", length(sin_res),
-    "| recuperaron uno al unir:", sum(con_res[as.character(sin_res)]), "\n")
-cat("Documentos que siguen sin resumen:", sum(is.na(unido$resumen)), "\n")
-cat("Grupos para revisar a mano:", sum(unido$revisar != ""), "\n")
-# Qué datos le faltaban a un registro de OpenAlex y los trajo su gemelo de la otra base.
-# intersect() deja los grupos que están en las dos listas.
-cat("\nDatos que la otra base le agregó a OpenAlex:\n")
-for (col in c("doi", "resumen", "revista", "palabras_clave")) {
-  oa_vacio <- todo$grupo[todo$base == "OpenAlex" & is.na(todo[[col]])]
-  otra_llena <- todo$grupo[todo$base != "OpenAlex" & !is.na(todo[[col]])]
-  cat(" ", col, ":", length(intersect(oa_vacio, otra_llena)), "\n")
-}
-if (SIMULADO) cat("\nRecuerda: es el ejemplo SIMULADO.\n")
+cat("Registros antes:", nrow(todo), "| documentos después:", nrow(unido), "\n")
+# "OpenAlex + Scopus" = estaba en las dos; "Scopus" = solo en Scopus.
+count(unido, bases)
+cat("Documentos que siguen sin resumen:", sum(is.na(unido$resumen)),
+    "| grupos para revisar a mano:", sum(unido$revisar != ""), "\n")
+# Para cada dato: ¿en cuántos documentos OpenAlex lo tenía vacío y la otra base sí lo traía?
+todo |> group_by(grupo) |>
+  summarise(across(c(doi, resumen, revista, palabras_clave),
+                   ~ any(base == "OpenAlex" & is.na(.x)) & any(base != "OpenAlex" & !is.na(.x)))) |>
+  summarise(across(-grupo, sum))
 # %% [md]
-# ## 6b. Lo que solo trajo Scopus
+# ## 7b. Lo que solo trajo Scopus
 #
 # Estos documentos **no estaban** en el corpus de OpenAlex. Son la razón de buscar en dos bases. Lee algunos: ¿cumplen los criterios? ¿Por qué OpenAlex no los encontró (sin resumen, otro idioma, otra forma de escribir los términos)?
 #
-# **Qué deberías ver.** Cuántos son, de qué años y revistas, y sus primeros títulos.
+# **Qué deberías ver.** 118 documentos, sus revistas más frecuentes y los primeros títulos. Ninguno trae resumen: para cribarlos habrá que buscarlo.
 # %%
-solo_scopus <- unido[!grepl("OpenAlex", unido$bases), ]
+solo_scopus <- unido |> filter(!str_detect(bases, "OpenAlex"))
 cat("Documentos que solo están en Scopus:", nrow(solo_scopus), "\n")
-if (nrow(solo_scopus)) {
-  revistas <- head(sort(table(solo_scopus$revista), decreasing = TRUE), 6)
-  print(data.frame(revista = substr(names(revistas), 1, 70), documentos = as.integer(revistas)), row.names = FALSE)
-  print(substr(head(solo_scopus$titulo, 10), 1, 100))
-}
+count(solo_scopus, revista, sort = TRUE) |> head(6)
+solo_scopus |> select(anio, titulo) |> mutate(titulo = str_trunc(titulo, 90)) |> head(10)
 # %% [md]
-# ## 7. Revisar antes de confiar
+# ## 8. Revisar antes de confiar
 #
-# Una unión automática puede equivocarse. Mira algunos casos rellenados y todos los marcados para revisar.
+# Una unión automática puede equivocarse. Mira los grupos marcados con **DOI distintos**: ¿son el mismo documento?
 # %%
-head(unido[unido$rellenado != "", c("titulo", "bases", "rellenado")], 8)
-head(unido[unido$revisar != "", c("titulo", "doi", "n_registros")], 8)
+unido |> filter(revisar != "") |> select(titulo, doi, n_registros) |> mutate(titulo = str_trunc(titulo, 70)) |> head(8)
 # %% [md]
-# ## 8. Guardar
+# ## 9. Guardar
 #
-# El archivo `corpus_unido.csv` queda en el panel de archivos de Colab. Descárgalo si quieres conservarlo: Colab lo borra al cerrar la sesión.
+# El archivo `corpus_unido.csv` queda en el panel de archivos de Colab. Descárgalo si quieres conservarlo: Colab lo borra al cerrar la sesión. Como tiene registros de Scopus, no lo publiques.
 # %%
-nombre <- if (SIMULADO) "corpus_unido_SIMULADO.csv" else "corpus_unido.csv"
-write.csv(unido, nombre, row.names = FALSE, na = "", fileEncoding = "UTF-8")
-cat("Guardado:", nombre, "\n")
+write.csv(unido, "corpus_unido.csv", row.names = FALSE, na = "", fileEncoding = "UTF-8")
+cat("Guardado: corpus_unido.csv\n")
 # %% [md]
 # ## Para discutir
 #
