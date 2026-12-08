@@ -286,30 +286,37 @@ for (n in c(100, 200, 300))
 #
 # Con `USAR_API <- TRUE`, la celda envía a Anthropic los criterios y el texto de 20 registros. Pide la clave aparte. El nombre del modelo en `MODELO` puede cambiar con el tiempo: revísalo en la documentación del proveedor antes de usarlo.
 #
-# **Qué deberías ver.** Con `FALSE`, nada. Con `TRUE`, las medidas comparadas con las etiquetas del **otro modelo**. Eso mide acuerdo entre modelos, no exactitud.
+# **Qué deberías ver.** Con `FALSE` o `TRUE`: el **prompt** (la instrucción que recibe el modelo) armado para el primer registro. Con `FALSE`, además, el aviso de que no se envió nada. Con `TRUE`, las medidas comparadas con las etiquetas del **otro modelo**. Eso mide acuerdo entre modelos, no exactitud.
 # %%
-# Déjalo en FALSE si no quieres usar la API (conexión de un programa con un servicio externo).
-# Con TRUE se envían a Anthropic los criterios y el texto de 20 registros, y puede tener costo.
 # Puedes cambiar MODELO y CRITERIOS.
-USAR_API <- FALSE
 MODELO <- "claude-haiku-5-5"
 CRITERIOS <- "Cribas registros para una revisión de literatura. Criterios: incluir solo si trata (1) agricultura, pesca o sistemas alimentarios, (2) adaptación al cambio o variabilidad climática y (3) México. Ante la duda, incluir. Responde únicamente 1 o 0."
+# armar_prompt(): junta los criterios y el título + resumen del registro (hasta 3000 caracteres).
+armar_prompt <- function(texto) paste(CRITERIOS, substr(texto, 1, 3000), sep = "\n\n")
+# preguntar(): envía el prompt a la API de Anthropic y devuelve 1, 0 o NA si la respuesta no es clara.
+#   model: qué modelo responde; max_tokens: largo máximo de la respuesta; x-api-key: tu clave.
+preguntar <- function(texto, clave) {
+  r <- httr2::request("https://api.anthropic.com/v1/messages") |>
+    httr2::req_headers(`x-api-key` = clave, `anthropic-version` = "2023-06-01") |>
+    httr2::req_body_json(list(model = MODELO, max_tokens = 1000, messages = list(list(role = "user", content = armar_prompt(texto))))) |>
+    httr2::req_perform() |> httr2::resp_body_json()
+  s <- trimws(paste(unlist(lapply(r$content, function(b) b$text)), collapse = ""))
+  if (substr(s, 1, 1) %in% c("0", "1")) as.integer(substr(s, 1, 1)) else NA
+}
+# strwrap(): corta el texto en líneas de 100 caracteres para leerlo mejor.
+cat(strwrap(armar_prompt(paste(base$titulo[1], base$resumen[1])), 100), sep = "\n")
+# %% [md]
+# Ahora sí, el envío. Con `USAR_API <- TRUE`, la celda pide tu clave en un recuadro y manda los 20 registros, uno por uno.
+# %%
+# Déjalo en FALSE si no quieres usar la API. Con TRUE se envían a Anthropic los criterios y el texto de 20 registros, y puede tener costo.
+USAR_API <- FALSE
 if (USAR_API) {
   for (p in c("httr2", "askpass")) if (!requireNamespace(p, quietly = TRUE)) install.packages(p)
   clave <- askpass::askpass("Clave API de Anthropic")
-  # Envía un documento (hasta 3000 caracteres) y devuelve 1, 0 o NA si la respuesta no es clara.
-  preguntar <- function(texto) {
-    r <- httr2::request("https://api.anthropic.com/v1/messages") |>
-      httr2::req_headers(`x-api-key` = clave, `anthropic-version` = "2023-06-01") |>
-      httr2::req_body_json(list(model = MODELO, max_tokens = 1000, messages = list(list(role = "user", content = paste(CRITERIOS, substr(texto, 1, 3000), sep = "\n\n"))))) |>
-      httr2::req_perform() |> httr2::resp_body_json()
-    s <- trimws(paste(unlist(lapply(r$content, function(b) b$text)), collapse = ""))
-    if (substr(s, 1, 1) %in% c("0", "1")) as.integer(substr(s, 1, 1)) else NA
-  }
-  # Aquí la referencia son las etiquetas del otro modelo, no personas: mide acuerdo, no exactitud.
-  p <- head(base, 20); p$api <- vapply(paste(p$titulo, p$resumen), preguntar, integer(1))
+  # vapply(): aplica preguntar() a cada registro. Aquí la referencia son las etiquetas del otro modelo: mide acuerdo, no exactitud.
+  p <- head(base, 20); p$api <- vapply(paste(p$titulo, p$resumen), preguntar, integer(1), clave = clave)
   print(desempeno(p$decision_modelo[!is.na(p$api)], p$api[!is.na(p$api)]))
-}
+} else cat("USAR_API es FALSE: no se envió nada a la API.\n")
 # %% [md]
 # ## Tu entregable: ficha de uso de IA
 #
