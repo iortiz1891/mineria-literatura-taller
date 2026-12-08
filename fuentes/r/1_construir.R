@@ -97,29 +97,47 @@ cat(nrow(crudo), "registros\n")
 # %% [md]
 # ## Mirar antes de analizar
 #
-# **Qué vamos a hacer.** Contar tipos de documento, idiomas, registros sin resumen y registros por año.
+# **Qué vamos a hacer.** Pedirle a **bibliometrix**, el paquete de referencia para bibliometría, una tabla con la información principal del corpus: periodo, fuentes, documentos, citas, tipos de documento y autores. También una gráfica de documentos por año.
 #
-# **Por qué.** Estos números muestran de qué está hecho el corpus y qué problemas trae. Por ejemplo, un registro sin resumen es más difícil de evaluar después.
+# **Por qué.** Estos números muestran de qué está hecho el corpus y qué problemas trae.
 #
 # **Qué deberías ver.**
 #
-# - La mayoría son artículos (`article`, 266). También hay capítulos, tesis (`dissertation`), libros e informes.
-# - Por idioma: 349 en inglés (`en`), 72 en español (`es`) y uno en cada uno de `pt`, `ru` y `uk`. El idioma del registro no es lo mismo que el idioma de la búsqueda.
-# - 57 registros sin resumen.
-# - Una gráfica de barras por año, desde 2000. La barra de 2026 está incompleta.
+# - Periodo 1971 a 2026, 274 fuentes y 424 documentos (21 registros no traen fuente).
+# - Por tipo, la mayoría son artículos (`article`, 266). También hay capítulos, tesis (`dissertation`), libros e informes.
+# - Una gráfica de documentos por año. La de 2026 está incompleta.
 #
-# **Prueba tú:** cambia `2000` por `2010` y vuelve a ejecutar. Solo cambia la gráfica.
+# **Dos renglones que no hay que leer:** *Keywords Plus (ID)* repite las palabras clave de autor, porque OpenAlex no trae otras, e *International co-authorships %* sale 0 porque el corpus no trae países de los autores.
+#
+# **Paciencia:** en Colab, bibliometrix tarda unos minutos en instalarse la primera vez.
 #
 # **Cuidado:** que haya más publicaciones en un año no demuestra que haya habido más adaptación ese año. Solo dice qué se publicó y quedó en la base.
 # %%
+# bibliometrix se instala solo si falta.
+if (!requireNamespace("bibliometrix", quietly = TRUE)) install.packages("bibliometrix")
+suppressPackageStartupMessages(library(bibliometrix))
+# bibliometrix usa nombres de columna cortos y fijos (AU = autores, TI = título, PY = año, SO = fuente,
+# DT = tipo, DE = palabras clave, TC = citas, CR = referencias). transmute() crea la tabla con esos nombres.
+M <- crudo |> transmute(AU = str_replace_all(autores, "; ", ";"), TI = titulo, PY = anio,
+                        SO = na_if(fuente, ""), DT = tipo, DE = palabras_clave, ID = palabras_clave,
+                        AB = resumen, TC = citas, CR = referencias, DI = doi, DB = "OPENALEX", SR = id)
+# biblioAnalysis() calcula los indicadores; summary() los ordena en tablas (k = 8: los 8 primeros de cada lista).
+resultados <- biblioAnalysis(M)
+resumen <- summary(resultados, k = 8, pause = FALSE, verbose = FALSE)
+resumen$MainInformationDF
+# resultados$Years tiene el año de cada documento; table() los cuenta y barplot() dibuja las barras.
+barplot(table(resultados$Years), las = 2, main = "Documentos por año (2026 incompleto)", ylab = "documentos")
+# %% [md]
+# **Lo que la tabla no dice.** Idiomas y registros sin resumen.
+#
+# **Qué deberías ver.** 349 en inglés (`en`), 72 en español (`es`) y uno en cada uno de `pt`, `ru` y `uk`; 57 registros sin resumen. El idioma del registro no es lo mismo que el idioma de la búsqueda.
+#
+# **Prueba tú:** mira también `resumen$MostRelSources` (fuentes con más documentos) o `resumen$MostProdAuthors` (autores con más documentos).
+# %%
 # count() cuenta cuántos registros hay de cada valor; sort = TRUE pone primero los más frecuentes.
-crudo |> count(tipo, sort = TRUE) |> head(8)   # los 8 tipos más comunes
 crudo |> count(idioma, sort = TRUE)
 # filter() deja solo las filas que cumplen la condición: aquí, las que no tienen resumen.
 cat("Sin resumen:", crudo |> filter(resumen == "") |> nrow(), "\n")
-# Registros por año desde 2000 (puedes cambiar ese año) y una gráfica de barras.
-por_anio <- crudo |> filter(anio >= 2000) |> count(anio)
-barplot(n ~ anio, data = por_anio, las = 2, main = "Registros por año (2026 incompleto)", ylab = "registros")
 # %% [md]
 # ## Prueba de sensibilidad
 #
