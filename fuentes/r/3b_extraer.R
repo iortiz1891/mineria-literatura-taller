@@ -5,7 +5,7 @@
 #
 # **Qué tendrás al final:** tu ficha de 5 estudios, cuánto coincide con la del modelo y una mirada a la ficha completa de los 478 incluidos.
 #
-# **Advertencia importante.** La ficha del curso (`extraccion_modelo.csv`) la llenó un modelo de lenguaje (Claude) para los 478 incluidos, leyendo solo título y resumen, con los campos y categorías del paso 1. **No está validada por personas.** En una revisión real se extrae del texto completo y lo revisa otra persona.
+# **Advertencia importante.** La ficha del curso (`extraccion_modelo.csv`) la llenó un modelo de lenguaje (Claude) para los 478 incluidos, leyendo solo título y resumen, con la instrucción del paso 4. **No está validada por personas.** En una revisión real se extrae del texto completo y lo revisa otra persona.
 # %% [md]
 # **Qué vamos a hacer.** Bajar los datos y abrir el corpus y la ficha del modelo.
 #
@@ -43,14 +43,14 @@ cat("Estudios en la ficha:", nrow(ficha), "\n")
 #
 # **Qué deberías ver.** Las categorías de cada campo, numeradas. Usarás esos números en el paso 2.
 # %%
-# list(): guarda varias listas con nombre. Cada campo tiene sus categorías, en orden.
+# list(): guarda varias listas con nombre. Cada campo tiene sus categorías, en el orden de la instrucción del paso 4.
 LIBRO <- list(
-  sistema      = c("maíz/milpa", "café", "otros cultivos", "agricultura en general", "ganadería",
-                   "pesca/acuicultura", "agua/riego", "sistema alimentario"),
-  respuesta    = c("manejo y tecnología", "variedades/diversidad", "conocimiento local/tradicional",
+  sistema      = c("maíz/milpa", "café", "otros cultivos", "ganadería", "pesca/acuicultura",
+                   "agua/riego", "sistema alimentario", "agricultura en general"),
+  respuesta    = c("conocimiento local/tradicional", "variedades/diversidad", "manejo y tecnología",
                    "política y gobernanza", "migración/medios de vida", "finanzas/seguros",
                    "vulnerabilidad/percepción (sin respuesta concreta)"),
-  tipo_estudio = c("empírico cuantitativo", "empírico cualitativo", "mixto", "modelación", "revisión", "otro"),
+  tipo_estudio = c("empírico cualitativo", "empírico cuantitativo", "mixto", "modelación", "revisión", "otro"),
   escala       = c("local/comunidad", "regional/estatal", "nacional", "multinacional"))
 for (campo in names(LIBRO)) {
   cat("\n", campo, "\n", sep = "")
@@ -94,7 +94,7 @@ for (i in seq_len(nrow(piloto))) {
 # **Piensa:** ¿en qué campo coinciden menos? ¿Es culpa de quien lee o de cómo está definida la categoría? Y en el [4]: el modelo anotó café, política, cualitativo y multinacional. ¿Lo sacó del resumen o lo infirió del título?
 # %%
 MI_FICHA <- list(
-  sistema      = c(),   # 5 números del paso 1; por ejemplo c(1, 6, 4, 2, 1)
+  sistema      = c(),   # 5 números del paso 1; por ejemplo c(1, 5, 8, 2, 1)
   respuesta    = c(),
   tipo_estudio = c(),
   escala       = c())
@@ -111,31 +111,35 @@ if (listo) {
   }
 } else cat("Llevas", paste(sapply(MI_FICHA, length), collapse = ", "), "de 5 números en sistema, respuesta, tipo_estudio y escala.\n")
 # %% [md]
-# ## 4. Extraer con un modelo de lenguaje
+# ## 4. El prompt que usamos para la ficha
 #
-# Para extraer con un modelo se usa un prompt con la misma anatomía que el de cribado, con tres cambios:
+# **De dónde salió la ficha del curso.** La llenó Claude con las instrucciones de abajo, **tal cual**. Se le dieron junto con los criterios de cribado de la práctica 3, por lotes de registros: para cada registro devolvió una línea con la decisión y, si lo incluía, la ficha. Aquí se muestra solo la parte de la ficha. Lo único agregado es la última línea, que pide la respuesta de un solo estudio.
 #
-# - pide los campos y solo las categorías del libro de códigos;
-# - pide, para cada campo, la **frase del texto que lo respalda** (la cita), para que una persona la pueda comprobar;
-# - prohíbe inferir: si el texto no lo dice, "no indicado".
+# **Qué pide:** decidir solo con título y resumen, usar **exactamente** las categorías del libro de códigos y, si el texto no dice la región, poner "no indicado".
 #
-# La respuesta se pide en **JSON**, un formato de texto con pares `"campo": "valor"` que R convierte en tabla.
-#
-# **De dónde salió la ficha del curso.** La llenó Claude con título y resumen, con estos mismos campos y categorías. Pero **no** se hizo con esta celda y **no** guardó citas. El prompt de abajo pide además las citas: es lo que recomienda la diapositiva «Un prompt para extraer, parte por parte».
+# **Qué no pide:** la frase del texto que respalda cada dato. Por eso la ficha del curso no se puede comprobar dato por dato. Es lo que recomienda agregar la diapositiva «Un prompt para extraer, parte por parte».
 #
 # Se envía por API: necesita **tu clave** y **puede tener costo**. Hoy no hace falta: con `USAR_API <- FALSE` solo se ve el prompt.
 #
 # **Qué deberías ver.** El prompt armado para el primer estudio del piloto.
 # %%
 MODELO <- "claude-haiku-5-5"
-# Las categorías salen del libro de códigos del paso 1, para que prompt y ficha usen las mismas.
-categorias <- paste0("- ", names(LIBRO), ": ", sapply(LIBRO, paste, collapse = ", "), collapse = "\n")
-INSTRUCCION <- paste(
-  "Extraes datos de estudios para una revisión de literatura sobre adaptación al cambio climático de la agricultura, la pesca y los sistemas alimentarios en México. Lee el título y el resumen y llena la ficha.",
-  paste0("Campos y categorías. Usa solo estas; en sistema y respuesta puedes poner varias, separadas por \"; \":\n", categorias),
-  "Para cada campo, copia en <campo>_cita la frase del texto que lo respalda. Si el texto no lo dice, escribe \"no indicado\" y deja la cita vacía; no infieras.",
-  "Responde solo con un objeto JSON con estas 8 claves: sistema, sistema_cita, respuesta, respuesta_cita, tipo_estudio, tipo_estudio_cita, escala, escala_cita.",
-  sep = "\n\n")
+# La instrucción con la que se llenó la ficha del curso, tal cual (solo la parte de la ficha).
+INSTRUCCION <- paste(c(
+  "Lees cada registro (título + resumen) y decides con base SOLO en ese texto. No busques en internet. Si no hay resumen, decide con el título.",
+  "",
+  "Ficha de extracción. Usa EXACTAMENTE estas categorías; varias se separan con «; ».",
+  "- sistema: maíz/milpa; café; otros cultivos; ganadería; pesca/acuicultura; agua/riego; sistema alimentario; agricultura en general",
+  "- respuesta: conocimiento local/tradicional; variedades/diversidad; manejo y tecnología; política y gobernanza; migración/medios de vida; finanzas/seguros; vulnerabilidad/percepción (sin respuesta concreta)",
+  "- region: estado(s) de México con su nombre en español y con acentos (p. ej. «Chiapas; Oaxaca»), o «nacional», o «no indicado». Usa la península de Yucatán como «Yucatán; Campeche; Quintana Roo» solo si lo dice.",
+  "- tipo_estudio: empírico cualitativo; empírico cuantitativo; mixto; modelación; revisión; otro",
+  "- escala: local/comunidad; regional/estatal; nacional; multinacional",
+  "",
+  "No inventes: si el texto no dice la región, pon «no indicado».",
+  "",
+  # Esta línea es la única agregada: pide la ficha de un solo estudio.
+  "Responde solo con una línea JSON con estas claves: sistema, respuesta, region, tipo_estudio, escala."),
+  collapse = "\n")
 armar_prompt <- function(texto) paste(INSTRUCCION, substr(texto, 1, 2200), sep = "\n\n")
 # extraer(): envía el prompt a la API de Anthropic y convierte la respuesta JSON en una fila de tabla.
 #   jsonlite::fromJSON() lee el JSON; max_tokens: largo máximo de la respuesta; x-api-key: tu clave.
@@ -150,9 +154,9 @@ extraer <- function(texto, clave) {
 cat(INSTRUCCION, "\n\n")
 cat(strwrap(substr(paste(piloto$titulo[1], piloto$resumen[1]), 1, 2200), 100), sep = "\n")
 # %% [md]
-# El envío. Con `USAR_API <- TRUE`, la celda pide tu clave en un recuadro y manda los 5 estudios del piloto, uno por uno. Muestra lo que extrajo tu corrida, con sus citas, y cuántos de 5 coinciden con la ficha del curso en cada campo. Con `FALSE` (lo normal hoy) avisa que no se envió nada.
+# El envío. Con `USAR_API <- TRUE`, la celda pide tu clave en un recuadro y manda los 5 estudios del piloto, uno por uno. Muestra la ficha de tu corrida y, campo por campo, cuántos de 5 coinciden con la ficha del curso. Con `FALSE` (lo normal hoy) avisa que no se envió nada.
 #
-# Si lo usas: **comprueba cada cita en el resumen**. Un modelo puede escribir un dato creíble que no está en el texto; la cita es lo que permite detectarlo.
+# Si lo usas: un modelo no responde igual dos veces. Que coincida con la ficha del curso mide acuerdo entre dos corridas, no si la ficha es correcta.
 # %%
 # Déjalo en FALSE si no quieres usar la API. Con TRUE se envían a Anthropic la instrucción y el texto de 5 estudios, y puede tener costo.
 USAR_API <- FALSE
@@ -162,11 +166,12 @@ if (USAR_API) {
   # lapply(): aplica extraer() a cada estudio; do.call(rbind, ...) junta las filas en una tabla.
   tu_corrida <- do.call(rbind, lapply(paste(piloto$titulo, piloto$resumen), extraer, clave = clave))
   print(cbind(estudio = 1:5, tu_corrida), row.names = FALSE)
-  for (k in names(LIBRO))
+  # Coinciden si comparten al menos una categoría.
+  for (k in c("sistema", "respuesta", "region", "tipo_estudio", "escala"))
     cat(k, ": coinciden con la ficha del curso ", sum(mapply(function(a, b) any(strsplit(a, "; ")[[1]] %in% strsplit(b, "; ")[[1]]), tu_corrida[[k]], del_modelo[[k]])), " de 5\n", sep = "")
 } else cat("USAR_API es FALSE: no se envió nada a la API.\n")
 # %% [md]
-# ## 5. La ficha completa: 478 estudios
+# ## 5. Examinar la ficha completa: 478 estudios
 #
 # **Qué vamos a hacer.** Contar qué anotó el modelo en cada campo para los 478 incluidos. Un estudio puede tener varias categorías en sistema y respuesta: se cuenta una vez en cada una.
 #
@@ -174,20 +179,20 @@ if (USAR_API) {
 #
 # - Respuesta: "manejo y tecnología" en 142 estudios y, casi igual, "vulnerabilidad/percepción (sin respuesta concreta)" en 134. Muchos estudios describen el riesgo, pero no evalúan una medida de adaptación.
 # - Tipo de estudio: 96 quedaron como "otro".
-# - Región: 161 estudios con "no indicado". Es un **vacío explícito**: el resumen no dice dónde, y eso no es lo mismo que una celda en blanco.
+# - Región: 161 con "no indicado" y 110 "nacional"; el estado más estudiado es Chiapas (41). "No indicado" es un **vacío explícito**: el resumen no dice dónde, y eso no es lo mismo que una celda en blanco.
 #
 # **Piensa:** si estos números van a un artículo, ¿qué parte revisarías a mano primero?
 # %%
 # contar(): separa las categorías de cada estudio (por "; ") y cuenta cuántos estudios tiene cada una.
 contar <- function(x) sort(table(unlist(strsplit(x, "; "))), decreasing = TRUE)
 for (k in names(LIBRO)) { cat("\n", k, "\n", sep = ""); print(contar(ficha[[k]])) }
-cat("\nRegión 'no indicado':", sum(ficha$region == "no indicado"), "de", nrow(ficha), "\n")
+cat("\nregion: las 10 más frecuentes\n"); print(head(contar(ficha$region), 10))
 # %% [md]
 # ## En resumen
 #
 # 1. Extraer es llenar la misma ficha para cada estudio incluido. Los campos salen de la pregunta.
 # 2. El libro de códigos se escribe antes, se prueba en un piloto y se ajusta lo que se entienda distinto.
-# 3. Si un modelo ayuda, cada dato debe venir con su cita, y una persona la comprueba.
+# 3. Si un modelo ayuda, conviene pedirle la cita de cada dato, y que una persona la compruebe. La ficha del curso no la tiene.
 # 4. "No indicado" es un dato: dice que el estudio no lo informa.
 #
 # **Errores comunes y cómo arreglarlos**
