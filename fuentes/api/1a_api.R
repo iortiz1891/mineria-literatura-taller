@@ -64,7 +64,9 @@ USAR_SCOPUS <- FALSE   # TRUE si tienes clave de la API de Scopus
 # TITLE-ABS-KEY( … ) (busca en título, resumen y palabras clave). max_count = 10: solo 10 registros.
 if (USAR_SCOPUS) {
   for (p in c("rscopus", "askpass")) if (!requireNamespace(p, quietly = TRUE)) install.packages(p)
-  clave <- askpass::askpass("Clave API de Scopus")   # la clave se escribe en una ventana; no se muestra ni se guarda
+  # askpass() abre una ventana para escribir la clave: no se muestra ni se guarda en el cuaderno.
+  # gsub() le quita espacios, saltos de línea y comillas que se cuelan al pegarla.
+  clave <- gsub("[[:space:]\"']", "", askpass::askpass("Clave API de Scopus"))
   scopus <- rscopus::scopus_search(paste0("TITLE-ABS-KEY(", BUSQUEDA, ")"), api_key = clave,
                                    count = 10, max_count = 10, verbose = FALSE)
   rm(clave)
