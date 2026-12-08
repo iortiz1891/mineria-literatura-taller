@@ -32,7 +32,7 @@ IIES, UNAM · SUM 2 · 8 de diciembre de 2026
 ## Qué trae el repositorio
 | Carpeta o archivo | Contenido |
 |---|---|
-| `cuadernos/r`, `cuadernos/python` | cuadernos 1 a 7; 1b (cadenas de búsqueda) y 1c (comparar cadenas) (el 5 y el 6, para después del taller) |
+| `cuadernos/r`, `cuadernos/python` | cuadernos 1 a 7; 1b (cadenas de búsqueda), 1c (comparar cadenas) y 2b (unir dos bases) (el 5 y el 6, para después del taller) |
 | `datos/` | corpus y archivos de práctica |
 
 ## Archivos de datos

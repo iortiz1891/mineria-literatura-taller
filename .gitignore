@@ -8,3 +8,6 @@ datos/persona_*
 datos/consenso*
 .env
 *.key
+# Exportaciones de Scopus: no se publican
+scopus.csv
+corpus_unido*.csv
