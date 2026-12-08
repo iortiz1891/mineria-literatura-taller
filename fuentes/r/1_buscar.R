@@ -72,7 +72,7 @@ mi_descarga |> select(id, title, publication_year, type, language) |> head()
 #
 # **B · Por programa**, con el paquete **rscopus**: es lo que hace la celda de abajo, con la cadena del taller en inglés. Al ejecutarla aparece un recuadro: pega ahí tu clave de Scopus y presiona Enter. Si no tienes clave, salta esta celda.
 #
-# **Qué deberías ver.** El total que tiene Scopus hoy (el 7 de diciembre de 2026 eran 184) y las primeras filas: identificador (`eid`), título, fecha y tipo de documento. Tarda unos segundos: Scopus entrega de 25 en 25.
+# **Qué deberías ver.** El total que tiene Scopus hoy (el 7 de diciembre de 2026 eran 184) y las primeras filas: identificador (`eid`), título, fecha y tipo de documento, y cuántos hay de cada tipo. El **idioma** no viene en la vista básica de Scopus: solo en la vista completa (`view = "COMPLETE"`), que en general pide estar en la red de tu institución. En la exportación de la página sí puedes marcarlo. Tarda unos segundos: Scopus entrega de 25 en 25.
 #
 # Para seguir, todos usamos `scopus.csv`: es lo que dio esta misma descarga el 7 de diciembre.
 # %%
@@ -85,8 +85,10 @@ mi_scopus <- scopus_search(paste0("TITLE-ABS-KEY(", CADENA_EN, ")"), api_key = C
                            view = "STANDARD", count = 25, max_count = Inf, verbose = FALSE)
 cat("Total recuperado de Scopus:", mi_scopus$total_results, "registros | Fecha de hoy:", format(Sys.Date()), "\n")
 # gen_entries_to_df(): convierte la respuesta de Scopus en tabla. any_of(): toma esas columnas si existen.
-gen_entries_to_df(mi_scopus$entries)$df |>
-  select(any_of(c("eid", "dc:title", "prism:coverDate", "subtypeDescription"))) |> head()
+tabla_scopus <- gen_entries_to_df(mi_scopus$entries)$df
+tabla_scopus |> select(any_of(c("eid", "dc:title", "prism:coverDate", "subtypeDescription"))) |> head()
+# subtypeDescription: el tipo de documento. El idioma no viene en la vista STANDARD.
+count(tabla_scopus, subtypeDescription, sort = TRUE)
 # %% [md]
 # ## 3. Abrir las copias congeladas y comparar
 #
