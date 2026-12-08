@@ -37,11 +37,11 @@ TARJETAS = {
  "3": ("Los 754 de la práctica 2 (copia congelada, para que el bloque arranque solo) y el cribado de los 754 por un modelo de lenguaje",
        "20 decisiones de inclusión en pareja y el umbral de la lista ordenada", "El kappa de la pareja, los errores del modelo y una lista ordenada",
        "🧊 Las etiquetas del modelo están **congeladas** (`cribado_modelo.csv`, 7 de diciembre): no hace falta clave ni pago, y un modelo no responde igual dos veces. No están validadas: por eso las auditas.",
-       "«El modelo cribó los 754 registros», «Con aprendizaje activo se lee menos, pero no tanto» y «El umbral es una decisión tuya»",
+       "«El modelo cribó los 754 registros», «Con aprendizaje activo se lee menos, pero no tanto» y «Ordenar pone arriba más incluidos que el azar»",
        "El bloque 4 usa los 416 que incluyó el modelo."),
  "4": ("Los 754 y los 416 incluidos por el modelo", "El nombre de cada comunidad de palabras", "Una figura y los nombres de sus grupos",
        "🧊 Los 416 son el cribado **congelado** del modelo (`cribado_modelo.csv`), sin validación humana: un cribado humano completo toma días, no minutos. Las figuras de red de las diapositivas se hicieron con los 256 de una versión anterior.",
-       "«Primero, contar: la literatura está muy dispersa», «Lo más citado no es lo más pertinente», «La red de palabras de los incluidos provisionales» y «Las referencias compartidas señalan los pilares»",
+       "«Primero, contar: la literatura está muy dispersa», «Lo más citado no es lo más pertinente», «La red de palabras del cribado anterior (256 incluidos)» y «Las referencias compartidas señalan los pilares»",
        "La práctica 5 arma tres redes más."),
  "5": ("Los 754 (incluye literatura que no responde la pregunta)", "El nombre de un grupo y cuál habría que sacar", "Un grupo nombrado y uno fuera de tema",
        "🧊 **Congelado**: el mismo corpus de la práctica 2.",
@@ -51,7 +51,7 @@ TARJETAS = {
        "«Una trampa: un «tema» puede ser un idioma»", "La práctica 7 ordena los incluidos en un mapa."),
  "7": ("Los 416 incluidos por el modelo y su ficha de extracción", "Las categorías (listas de palabras) de cada eje", "Dos mapas (palabras y ficha) y una frase prudente",
        "🧊 Los mismos 416 **congelados** del bloque 4 y una ficha (`extraccion_modelo.csv`) que llenó el mismo modelo, sin validación humana.",
-       "«Cómo se llenó cada celda» y «Mapa de evidencia: sistema productivo × respuesta»", "Fin del recorrido: de una pregunta a un mapa."),
+       "«Cómo se llenó cada celda», «Mapa A: sistema productivo × respuesta, por palabras» y «Mapa B: sistema productivo × respuesta, con la ficha»", "Fin del recorrido: de una pregunta a un mapa."),
 }
 # De dónde viene y qué entrega cada bloque
 RELEVO = {
