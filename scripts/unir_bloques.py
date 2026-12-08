@@ -17,7 +17,7 @@ BLOQUES = [
 TARJETAS = {
  "1a": ("La cadena del curso (inglés)", "Los términos de la búsqueda y si consultas Scopus (con tu clave)", "El conteo de hoy en OpenAlex y en Scopus, y la bitácora `bitacora_api.csv`",
         "🔴 **En vivo.** Las bases cambian cada día: tu número puede no coincidir con los del curso (OpenAlex 372, 2 de diciembre; Scopus 184, 7 de diciembre). Eso es normal y por eso se anota la fecha.",
-        "«Busca con una API» (el resultado lo ves tú: es en vivo)", "La práctica 1 parte de la descarga congelada, para que todos veamos los mismos números."),
+        "«La misma cadena, dos bases, dos números»", "La práctica 1 parte de la descarga congelada, para que todos veamos los mismos números."),
  "1": ("424 registros (372 en inglés + 52 en español)", "Tres centinelas y un sinónimo que falte", "Una descripción del corpus crudo y una mejora a la cadena",
        "🧊 **Congelado** (descarga del 2 de diciembre de 2026). Así todo el grupo ve los mismos números; en vivo cambiarían de un día a otro.",
        "«Dos idiomas, dos búsquedas, 424 registros» y «Primera mirada: qué tipo de documentos llegaron»", "Probar qué deja fuera esta cadena (práctica 1c, en el cuaderno de R) y depurar en el bloque 2."),
@@ -33,7 +33,7 @@ TARJETAS = {
  "2b": ("Los 797 de OpenAlex (congelados) y los de Scopus: por API con tu clave, por tu `scopus.csv` o una base simulada",
         "Qué grupos dudosos son el mismo documento y si lo que solo trae Scopus sirve", "Un solo corpus de las dos bases, sin duplicados y más completo",
         "🔴 **Scopus en vivo**, en tu sesión: sus registros tienen condiciones de uso y no se pueden publicar. El 7 de diciembre: 797 + 375 → 890 documentos, 118 solo en Scopus.",
-        "«Al unir, un registro completa a otro»", "Bloque 3. Ojo: el curso sigue con los 754 de OpenAlex, porque los registros de Scopus no se pueden compartir; en tu revisión, la unión es la que pasa a cribado."),
+        "«Al unir, cada base aporta algo distinto»", "Bloque 3. Ojo: el curso sigue con los 754 de OpenAlex, porque los registros de Scopus no se pueden compartir; en tu revisión, la unión es la que pasa a cribado."),
  "3": ("Los 754 de la práctica 2 (copia congelada, para que el bloque arranque solo) y 120 etiquetas de un modelo de lenguaje",
        "20 decisiones de inclusión en pareja y el umbral de la lista ordenada", "El kappa de la pareja, los errores del modelo y una lista ordenada",
        "🧊 Las etiquetas del modelo están **congeladas**: no hace falta clave ni pago, y un modelo no responde igual dos veces. No están validadas: por eso las auditas.",
