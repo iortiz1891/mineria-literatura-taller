@@ -19,9 +19,9 @@
 #
 # **Qué tiene este cuaderno**
 #
-# - **3a.** Dos personas criban y comparan.
-# - **3b.** Cómo se criba con un modelo de lenguaje (de ahí salen las etiquetas del curso).
-# - **3c.** Cómo se mide el error de ese modelo.
+# - **Parte A.** Dos personas criban y comparan.
+# - **Parte B.** Cómo se criba con un modelo de lenguaje (de ahí salen las etiquetas del curso).
+# - **Parte C.** Cómo se mide el error de ese modelo.
 #
 # **Qué necesitas:** Colab con entorno R y una pareja de trabajo.
 #
@@ -53,7 +53,7 @@ SAL <- "salidas_r"; dir.create(SAL, showWarnings = FALSE)
 leer <- function(f) read.csv(file.path(DATOS, f), encoding = "UTF-8", fileEncoding = "UTF-8-BOM")
 corpus <- leer("corpus_limpio.csv"); modelo <- leer("cribado_modelo.csv")
 # %% [md]
-# ## 3a. Cribado doble humano
+# ## Parte A. Cribado doble humano
 #
 # **Por qué dos personas.** Cualquiera se equivoca o interpreta distinto. Si dos deciden por separado, los desacuerdos muestran errores y criterios poco claros.
 #
@@ -125,7 +125,7 @@ if (listo) {
 # - Donde no, se **incluye** por omisión: ante la duda, incluir.
 # - Si acuerdan otra cosa, anótenla en `ACUERDO` con el número del registro: `c("3" = 0, "17" = 1)`.
 #
-# **Qué deberías ver.** Cuántos de los 20 incluye el consenso. Se guarda en `salidas_r/consenso.csv`, y la parte 3c lo usa para auditar al modelo.
+# **Qué deberías ver.** Cuántos de los 20 incluye el consenso. Se guarda en `salidas_r/consenso.csv`, y la parte C lo usa para auditar al modelo.
 # %%
 ACUERDO <- c()   # por ejemplo c("3" = 0): el registro 3 se excluye
 consenso <- NULL
@@ -135,9 +135,9 @@ if (listo) {
   consenso <- data.frame(id = muestra$id, decision = dec)
   write.csv(merge(consenso, muestra[, c("id", "titulo")]), file.path(SAL, "consenso.csv"), row.names = FALSE, fileEncoding = "UTF-8")
   cat("El consenso incluye", sum(dec), "de 20. Guardado en", file.path(SAL, "consenso.csv"), "\n")
-} else cat("Sin consenso todavía: la parte 3c solo mostrará el total del modelo.\n")
+} else cat("Sin consenso todavía: la parte C solo mostrará el total del modelo.\n")
 # %% [md]
-# ## 3b. Cribar con un modelo de lenguaje
+# ## Parte B. Cribar con un modelo de lenguaje
 #
 # Un **modelo de lenguaje** es un programa que genera texto; se le puede pedir que decida si incluir un registro. Se le manda un **prompt** (la instrucción): los criterios y el título y resumen del registro. Responde en una línea con tres partes: la decisión (1 o 0), si dudó (1 o 0) y el motivo.
 #
@@ -191,9 +191,9 @@ if (USAR_API) {
   cat("kappa:", round(kappa(p$decision_modelo[ok], p$api[ok]), 2), "\n")
 } else cat("USAR_API es FALSE: no se envió nada a la API.\n")
 # %% [md]
-# ## 3c. Auditar al modelo
+# ## Parte C. Auditar al modelo
 #
-# Ya sabemos de dónde salen las etiquetas del modelo (`cribado_modelo.csv`, parte 3b). Para saber si decidió bien se compara con una **referencia**. Aquí la referencia es el consenso de tu pareja (parte 3a).
+# Ya sabemos de dónde salen las etiquetas del modelo (`cribado_modelo.csv`, parte B). Para saber si decidió bien se compara con una **referencia**. Aquí la referencia es el consenso de tu pareja (parte A).
 #
 # Hay cuatro resultados posibles:
 #
@@ -226,7 +226,7 @@ desempeno <- function(ref, pred) {
   round(c(n = length(ref), sensibilidad = vp / max(vp + fn, 1), especificidad = vn / max(vn + fp, 1),
           precision = vp / max(vp + fp, 1), relevantes_perdidos = fn, kappa = kappa(ref, pred)), 2)
 }
-# Solo se evalúa si ya hay consenso (práctica 3a). La última línea se muestra siempre.
+# Solo se evalúa si ya hay consenso (parte A). La última línea se muestra siempre.
 if (!is.null(consenso)) {
   m <- merge(consenso, modelo); print(desempeno(m$decision, m$decision_modelo))
   perdidos <- merge(m[m$decision == 1 & m$decision_modelo == 0, ], corpus[, c("id", "titulo")])
@@ -258,7 +258,7 @@ print(table(criterio = ifelse(grepl("^C[1-3]", mot), substr(mot, 1, 2), "sin inf
 # | Sigue diciendo "Llevan … de 20 decisiones" | Cada lista debe tener exactamente 20 números, separados por comas, solo 1 y 0. |
 # | La tabla o el kappa salen raros | Usa solo 1 y 0. No escribas "sí" o "no". |
 # | kappa sale `NaN` | Ocurre cuando todas las decisiones son iguales. Revisa las dos listas. |
-# | `object 'consenso' not found` | Ejecuta la celda del consenso (3a) antes de la parte 3c. |
+# | `object 'consenso' not found` | Ejecuta la celda del consenso (parte A) antes de la parte C. |
 # | `object 'base' not found` o similar al usar la API | Ejecuta antes todas las celdas anteriores. |
 #
-# **Sigue:** cuaderno 4, bibliometría.
+# **Sigue:** práctica 3b, extraer datos de los incluidos.

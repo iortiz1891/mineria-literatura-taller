@@ -9,7 +9,7 @@ BLOQUES = [
     ("bloque1_corpus", "Bloque 1 · Buscar en dos bases", [("1", "1_buscar", "Buscar en dos bases y comparar", 23)]),
     # Las fuentes anteriores (api/1a_api, 1_construir, 1b, 1c, 2_depurar, 2b) siguen en fuentes/ pero ya no se usan.
     ("bloque2_depurar", "Bloque 2 · Depurar", [("2", "2_unir_depurar", "Depurar la base completa", 25)]),
-    ("bloque3_cribar", "Bloque 3 · Cribar con ayuda de la máquina", [("3", "3_cribar", "Cribar en pareja y auditar a la máquina", 35)]),
+    ("bloque3_cribar", "Bloque 3 · Cribar y extraer con ayuda de la máquina", [("3", "3_cribar", "Cribar en pareja y auditar a la máquina", 35), ("3b", "3b_extraer", "Extraer datos de los estudios incluidos", 15)]),
     ("bloque4_bibliometria", "Bloque 4 · Bibliometría y redes", [("4", "4_bibliometria", "Contar y relacionar palabras", 10), ("5", "5_redes", "Autoría, documentos y citas", 12)]),
     ("bloque5_temas_mapa", "Bloque 5 · Temas y mapa de evidencia", [("6", "6_temas", "Descubrir temas", 8), ("7", "7_mapa", "Mapa de evidencia", 10)]),
 ]
@@ -21,15 +21,19 @@ TARJETAS = {
        "«Dos idiomas, dos búsquedas, 424 registros», «La misma búsqueda en OpenAlex y en Scopus», «Primera mirada: qué tipo de documentos llegaron» y «Ampliamos las cadenas»",
        "Práctica 2: depurar la base completa."),
  "2": ("La base completa de la práctica 1: 797 registros de OpenAlex y 375 de Scopus (búsqueda ampliada)",
-       "Qué pares casi iguales son el mismo documento", "869 registros sin duplicados, los excluidos con su motivo, los números del diagrama de flujo y la base completada: 853 (754 de OpenAlex + 100 de Scopus completados con OpenAlex)",
+       "Qué pares casi iguales son el mismo documento", "869 registros sin duplicados, los excluidos con su motivo, los números del diagrama de flujo y la base completada: 853 (753 de OpenAlex + 100 de Scopus completados con OpenAlex)",
        "🧊 **Congelado.** OpenAlex está en el repositorio; Scopus no se puede publicar, por eso el archivo se comparte aparte, solo en el curso. Los 100 de Scopus que se completaron con OpenAlex sí están en el repositorio.",
-       "«De 1172 registros a 872 para cribar» y «El diagrama de flujo se llena desde el primer día»",
+       "«De 1172 registros a 869 para cribar» y «El diagrama de flujo se llena desde el primer día»",
        "Bloque 3: cribar los 853."),
  "3": ("Los 853 de la práctica 2 (copia congelada, para que el bloque arranque solo) y el cribado de los 853 por un modelo de lenguaje",
        "20 decisiones de inclusión en pareja", "El kappa de la pareja, los errores del modelo y una ficha de uso de IA",
        "🧊 Las etiquetas del modelo están **congeladas** (`cribado_modelo.csv`, 7 y 8 de diciembre): no hace falta clave ni pago, y un modelo no responde igual dos veces. No están validadas: por eso las auditas.",
        "«El modelo cribó los 853 registros»",
-       "El bloque 4 usa los 478 que incluyó el modelo."),
+       "Práctica 3b: extraer datos de los 478 que incluyó el modelo."),
+ "3b": ("Los 478 incluidos por el modelo y su ficha de extracción", "La categoría principal de 4 campos en 5 estudios", "Tu ficha piloto, cuánto coincide con la del modelo y los conteos de la ficha completa",
+       "🧊 La ficha del modelo está **congelada** (`extraccion_modelo.csv`): la llenó Claude con título y resumen, sin validación humana. Por eso haces un piloto a mano.",
+       "«Extraer: la ficha de cada estudio», «Cómo extraer sin inventar» y «Un prompt para extraer, parte por parte»",
+       "El bloque 4 usa los 478 que incluyó el modelo; la práctica 7 usa esta ficha para el mapa."),
  "4": ("Los 853 y los 478 incluidos por el modelo", "El nombre de cada comunidad de palabras", "Una figura y los nombres de sus grupos",
        "🧊 Los 478 son el cribado **congelado** del modelo (`cribado_modelo.csv`), sin validación humana: un cribado humano completo toma días, no minutos.",
        "«Primero, contar: la literatura está muy dispersa», «Lo más citado no es lo más pertinente», «La red de palabras de los 478 incluidos: siete comunidades», «Las comunidades se leen y se nombran a mano» y «Las referencias compartidas señalan los pilares»",
@@ -47,8 +51,8 @@ TARJETAS = {
 # De dónde viene y qué entrega cada bloque
 RELEVO = {
  "bloque1_corpus": ("la pregunta y el protocolo (PCC)", "la base completa de la búsqueda ampliada: 1172 registros de OpenAlex y Scopus, todavía con duplicados"),
- "bloque2_depurar": ("la base completa del bloque 1: 797 registros de OpenAlex y 375 de Scopus", "869 registros sin duplicados y la base completada: 853 (754 de OpenAlex y 100 de Scopus completados con OpenAlex)"),
- "bloque3_cribar": ("los 853 del bloque 2", "decisiones de inclusión (478 incluidos provisionales, cribados por un modelo)"),
+ "bloque2_depurar": ("la base completa del bloque 1: 797 registros de OpenAlex y 375 de Scopus", "869 registros sin duplicados y la base completada: 853 (753 de OpenAlex y 100 de Scopus completados con OpenAlex)"),
+ "bloque3_cribar": ("los 853 del bloque 2", "decisiones de inclusión (478 incluidos provisionales, cribados por un modelo) y su ficha de extracción"),
  "bloque4_bibliometria": ("los 853 y los 478 incluidos provisionales", "redes de palabras, autores y citas"),
  "bloque5_temas_mapa": ("los 853, los 478 incluidos provisionales y su ficha de extracción", "temas y dos mapas de evidencia"),
 }
