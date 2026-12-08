@@ -72,7 +72,7 @@ mi_descarga |> select(id, title, publication_year, type, language) |> head()
 #
 # **B · Por programa**, con el paquete **rscopus**: es lo que hace la celda de abajo, con la cadena del taller en inglés. Al ejecutarla aparece un recuadro: pega ahí tu clave de Scopus y presiona Enter. Si no tienes clave, salta esta celda.
 #
-# **Qué deberías ver.** El total que tiene Scopus hoy (el 7 de diciembre de 2026 eran 184) y las primeras filas: identificador (`eid`), título, fecha y tipo de documento, y una tabla de tipos de documento con una columna por base (OpenAlex y Scopus). Los nombres de tipo no son idénticos en las dos bases (por ejemplo, `book-chapter` y `chapter`). El **idioma** no viene en la vista básica de Scopus: solo en la vista completa (`view = "COMPLETE"`), que en general pide estar en la red de tu institución. En la exportación de la página sí puedes marcarlo. Tarda unos segundos: Scopus entrega de 25 en 25.
+# **Qué deberías ver.** El total que tiene Scopus hoy (el 7 de diciembre de 2026 eran 184) y las primeras filas: identificador (`eid`), título, fecha y tipo de documento, y una tabla de tipos de documento con una columna por base (OpenAlex y Scopus). Algunos tipos existen solo en una base (por ejemplo, `dissertation` en OpenAlex o `note` en Scopus). El **idioma** no viene en la vista básica de Scopus: solo en la vista completa (`view = "COMPLETE"`), que en general pide estar en la red de tu institución. En la exportación de la página sí puedes marcarlo. Tarda unos segundos: Scopus entrega de 25 en 25.
 #
 # Para seguir, todos usamos `scopus.csv`: es lo que dio esta misma descarga el 7 de diciembre.
 # %%
@@ -88,10 +88,10 @@ cat("Total recuperado de Scopus:", mi_scopus$total_results, "registros | Fecha d
 tabla_scopus <- gen_entries_to_df(mi_scopus$entries)$df
 tabla_scopus |> select(any_of(c("eid", "dc:title", "prism:coverDate", "subtypeDescription"))) |> head()
 # Tipo de documento en tus dos descargas: transmute() deja las mismas columnas en las dos bases;
-#   str_to_lower() pasa "Article" a "article" para que se parezca a OpenAlex.
+#   str_replace_all() y str_to_lower() pasan "Book Chapter" a "book-chapter", como en OpenAlex.
 #   table(filas, columnas): cuenta cruzando dos columnas, una columna por base.
 tipos <- bind_rows(transmute(mi_descarga, base = "OpenAlex", tipo = type),
-                   transmute(tabla_scopus, base = "Scopus", tipo = str_to_lower(subtypeDescription)))
+                   transmute(tabla_scopus, base = "Scopus", tipo = str_to_lower(str_replace_all(subtypeDescription, " ", "-"))))
 table(tipos$tipo, tipos$base)
 # %% [md]
 # **Opcional: idioma, con la vista completa.** `view = "COMPLETE"` trae todos los campos que Scopus tiene de cada registro, también el resumen. Scopus suele darla solo desde la red de tu institución: si responde `Unauthorized (HTTP 401)`, tu clave no tiene ese permiso desde aquí.
@@ -127,10 +127,12 @@ scopus <- read.csv("scopus.csv", check.names = FALSE)
 # transmute(): crea las columnas indicadas y deja solo esas; nuevo = viejo cambia el nombre.
 # str_remove(): quita el inicio "https://doi.org/" para que el DOI se escriba igual en las dos bases.
 # filter(): deja las filas que cumplen la condición (aquí, la búsqueda "taller" o "ampliada").
+# str_replace_all(Tipo, " ", "-") y str_to_lower(): "Book Chapter" pasa a "book-chapter", como en OpenAlex.
 de_openalex <- function(archivo) read.csv(paste0(BASE, archivo)) |>
   transmute(base = "OpenAlex", cadena = busqueda, id, doi = str_remove(doi, "https://doi.org/"), titulo, anio, tipo, idioma)
 de_scopus <- function(busqueda) scopus |> filter(Busqueda == busqueda) |>
-  transmute(base = "Scopus", cadena = Cadena, id = EID, doi = DOI, titulo = Title, anio = Year)
+  transmute(base = "Scopus", cadena = Cadena, id = EID, doi = DOI, titulo = Title, anio = Year,
+            tipo = str_to_lower(str_replace_all(Tipo, " ", "-")))
 oa_taller <- de_openalex("corpus_crudo.csv")
 sc_taller <- de_scopus("taller")
 cat("OpenAlex congelado:", nrow(oa_taller), "| Scopus:", nrow(sc_taller), "\n")
@@ -176,13 +178,14 @@ cat("IDs repetidos dentro de OpenAlex:", sum(duplicated(oa_taller$id)), "\n")
 # %% [md]
 # ## 6. Idiomas y tipos de documento
 #
-# `count()` cuenta cuántos registros hay de cada valor. Solo OpenAlex trae idioma y tipo; el archivo de Scopus no.
+# `count()` cuenta cuántos registros hay de cada valor. El idioma solo lo trae OpenAlex (Scopus no lo da por API sin acceso institucional); el tipo de documento lo traen las dos bases.
 #
-# **Qué deberías ver.** 349 en inglés y 72 en español (el idioma del documento no es lo mismo que el idioma de la cadena). Por tipo, la mayoría son artículos (266), pero también hay capítulos, tesis (`dissertation`), libros, informes y editoriales.
+# **Qué deberías ver.** 349 en inglés y 72 en español (el idioma del documento no es lo mismo que el idioma de la cadena). En la tabla de tipos, una columna por base: en las dos dominan los artículos (266 en OpenAlex, 154 en Scopus), pero OpenAlex trae además tesis (`dissertation`), informes y editoriales que Scopus casi no indexa.
 # %%
 # sort = TRUE: ordena de mayor a menor.
 count(oa_taller, idioma, sort = TRUE)
-count(oa_taller, tipo, sort = TRUE)
+# table(filas, columnas): cuenta cruzando dos columnas; aquí, una columna por base.
+table(taller$tipo, taller$base)
 # %% [md]
 # ## 7. ¿Falta algo?
 #
@@ -229,6 +232,7 @@ ampliada |> filter(str_detect(str_to_lower(titulo), "soconusco")) |> select(base
 # .id = "busqueda": nueva columna con el nombre de cada tabla (taller, ampliada).
 bind_rows(taller = comparar(taller), ampliada = comparar(ampliada), .id = "busqueda")
 count(oa_ampliada, idioma, sort = TRUE)
+table(ampliada$tipo, ampliada$base)
 # %% [md]
 # ## En resumen
 #
