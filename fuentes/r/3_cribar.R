@@ -29,9 +29,11 @@
 #
 # **Cómo ejecutar:** botón de play o **Shift+Enter**, en orden.
 #
-# **Advertencia importante.** Las etiquetas de `etiquetas_modelo_demo.csv` las produjo un modelo de lenguaje (Claude) a partir del título y el inicio del resumen. **No están validadas por personas.** Sirven para practicar, no son la verdad.
+# **Advertencia importante.** Las etiquetas de `cribado_modelo.csv` las produjo un modelo de lenguaje (Claude) para los 754 registros, con el título y el resumen (hasta unos 2200 caracteres) y los tres criterios de arriba, el 7 de diciembre de 2026. **No están validadas por personas.** Sirven para practicar, no son la verdad.
 # %% [md]
 # **Qué vamos a hacer.** Bajar los datos y abrir el corpus depurado y las etiquetas del modelo. Una **etiqueta** es la decisión sobre un registro: 1 = incluir, 0 = excluir.
+#
+# Además de la decisión, el archivo trae `dudoso` (1 si el modelo dudó e incluyó por la regla "ante la duda, incluir") y `motivo` (para los excluidos, qué criterio falla: C1, C2 o C3).
 #
 # **Qué deberías ver.** Nada, si todo sale bien.
 # %%
@@ -40,7 +42,7 @@
 if (!dir.exists("../datos")) {
   BASE <- "https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/datos/"
   dir.create("datos", showWarnings = FALSE)
-  for (archivo in c("bitacora_busqueda.csv", "corpus_crudo.csv", "corpus_mejorado_crudo.csv", "bitacora_busqueda_mejorada.csv", "corpus_limpio.csv", "etiquetas_modelo_demo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv", "ranking_demo.csv", "referencias_cocitadas.csv"))
+  for (archivo in c("bitacora_busqueda.csv", "corpus_crudo.csv", "corpus_mejorado_crudo.csv", "bitacora_busqueda_mejorada.csv", "corpus_limpio.csv", "etiquetas_modelo_demo.csv", "cribado_modelo.csv", "extraccion_modelo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv", "ranking_demo.csv", "referencias_cocitadas.csv"))
     if (!file.exists(file.path("datos", archivo)))   # solo baja lo que falta
       download.file(paste0(BASE, archivo), file.path("datos", archivo), mode = "wb", quiet = TRUE)
 }
@@ -49,7 +51,7 @@ if (!dir.exists("../datos")) {
 DATOS <- if (dir.exists("datos")) "datos" else "../datos"
 SAL <- "salidas_r"; dir.create(SAL, showWarnings = FALSE)
 leer <- function(f) read.csv(file.path(DATOS, f), encoding = "UTF-8", fileEncoding = "UTF-8-BOM")
-corpus <- leer("corpus_limpio.csv"); modelo <- leer("etiquetas_modelo_demo.csv")
+corpus <- leer("corpus_limpio.csv"); modelo <- leer("cribado_modelo.csv")
 # %% [md]
 # ## 3a. Cribado doble humano
 #
@@ -151,7 +153,10 @@ if (listo) {
 #
 # En cribado, un falso negativo suele ser el error más grave: ese estudio ya no se vuelve a ver.
 #
-# **Qué deberías ver.** Si aún no hay consenso, solo `Incluidos por el modelo: 49 de 120`. Si existe, además las medidas y los títulos que el modelo perdió.
+# **Qué deberías ver.**
+#
+# - Siempre: `Incluidos por el modelo: 416 de 754 (149 con duda)` y una tabla de por qué excluyó los otros 338. Al preparar el curso: 144 por C3 (no es sobre México), 108 por C1 (no es agricultura, pesca ni alimentación), 81 por C2 (no es adaptación) y 5 sin información suficiente.
+# - Si hay consenso: además, las medidas y los títulos que el modelo perdió.
 #
 # **Ojo:** con 20 registros, un solo error cambia mucho los porcentajes. No generalices.
 # %%
@@ -170,7 +175,12 @@ if (!is.null(consenso)) {
   perdidos <- merge(m[m$decision == 1 & m$decision_modelo == 0, ], corpus[, c("id", "titulo")])
   cat("Estudios que el modelo perdió:", nrow(perdidos), "\n"); print(perdidos$titulo)
 }
-cat("Incluidos por el modelo:", sum(modelo$decision_modelo), "de", nrow(modelo), "\n")
+cat("Incluidos por el modelo:", sum(modelo$decision_modelo), "de", nrow(modelo),
+    "(", sum(modelo$dudoso[modelo$decision_modelo == 1]), "con duda )\n")
+# Por qué excluyó: el motivo empieza con el criterio que falla (C1, C2 o C3).
+mot <- modelo$motivo[modelo$decision_modelo == 0]
+cat("\nExcluidos por criterio:\n")
+print(table(criterio = ifelse(grepl("^C[1-3]", mot), substr(mot, 1, 2), "sin información")))
 # %% [md]
 # ## 3c. Aprendizaje activo (simulación)
 #
@@ -178,7 +188,7 @@ cat("Incluidos por el modelo:", sum(modelo$decision_modelo), "de", nrow(modelo),
 #
 # **El clasificador.** Un **clasificador** asigna una clase o un puntaje a cada documento. El **bayesiano ingenuo** mira palabras. Ejemplo: si "farmers" aparece en 8 de cada 10 incluidos y en 2 de cada 10 excluidos, un documento con "farmers" sube de puntaje. Se llama ingenuo porque trata cada palabra por separado.
 #
-# **La simulación.** La computadora hace como si cribara los 120 registros, empezando con 3 incluidos y 3 excluidos. Compara dos estrategias, 20 veces cada una:
+# **La simulación.** La computadora hace como si cribara 120 registros (la muestra de `muestra_ids.csv`), empezando con 3 incluidos y 3 excluidos. Compara dos estrategias, 20 veces cada una:
 #
 # - aprendizaje activo: sigue el de mayor puntaje;
 # - al azar: sigue cualquiera.
@@ -189,8 +199,8 @@ cat("Incluidos por el modelo:", sum(modelo$decision_modelo), "de", nrow(modelo),
 #
 # **Qué deberías ver.** Puede tardar. Una gráfica: en horizontal, registros revisados; en vertical, la parte de los relevantes ya encontrados. La línea punteada marca 95 %. Debajo:
 #
-# - activo: mediana de 90 registros para llegar al 95 % (peor caso, 93);
-# - al azar: mediana de 114.5 (peor caso, 118).
+# - activo: mediana de 92 registros para llegar al 95 % (peor caso, 96);
+# - al azar: mediana de 115 (peor caso, 117).
 #
 # La **mediana** es el valor del centro de las 20 repeticiones.
 #
@@ -208,7 +218,9 @@ puntuar <- function(X, y, ent) {
   p0 <- (colSums(X[ent[y[ent] == 0], , drop = FALSE]) + 1) / (sum(y[ent] == 0) + 2)
   drop(X %*% log((p1 / (1 - p1)) / (p0 / (1 - p0)))) + sum(log((1 - p1) / (1 - p0)))   # log-razón (previas iguales)
 }
-base <- merge(modelo[, c("id", "decision_modelo")], corpus[, c("id", "titulo", "resumen")])
+# La simulación usa una muestra de 120 registros, para que no tarde demasiado.
+muestra_ids <- leer("muestra_ids.csv")$id
+base <- merge(modelo[modelo$id %in% muestra_ids, c("id", "decision_modelo")], corpus[, c("id", "titulo", "resumen")])
 X <- matriz(palabras(paste(base$titulo, base$resumen))); y <- base$decision_modelo
 # Simula una revisión. Empieza con 3 incluidos y 3 excluidos y revisa uno por uno.
 # Con aprendizaje activo sigue el de mayor puntaje (se reentrena cada vez); si no, uno al azar.
@@ -234,24 +246,34 @@ for (n in c("act", "azar")) { k <- apply(get(n), 2, function(c) which(c >= .95)[
 #
 # ## Priorizar el resto del corpus
 #
-# **Qué vamos a hacer.** Aprender de los registros ya etiquetados y ordenar los que no lo están. Si hiciste consenso, tus decisiones sustituyen a las del modelo.
+# **Qué vamos a hacer.** Hacer como si solo hubieras cribado la muestra de 120: aprender de esas decisiones y ordenar los otros 634. Si hiciste consenso, tus decisiones sustituyen a las del modelo.
 #
 # **Priorizar** es decidir qué leer primero. El puntaje **no** es una decisión ni una probabilidad. Nada queda excluido.
 #
-# **Qué deberías ver.** Los 10 títulos con mayor puntaje. La lista completa queda en `ranking_cribado.csv`, en `salidas_r`. Si cambiaste etiquetas con tu consenso, tu orden puede ser distinto.
+# Como el modelo cribó los 754, se puede revisar si el orden sirve: ¿cuántos de sus incluidos quedan arriba de la lista?
+#
+# **Qué deberías ver.** Los 10 títulos con mayor puntaje y cuántos incluidos del modelo caen entre los primeros 100, 200 y 300 de los 634. La lista completa queda en `ranking_cribado.csv`, en `salidas_r`. Si cambiaste etiquetas con tu consenso, tu orden puede ser distinto.
+#
+# Al preparar el curso: de los 348 incluidos del modelo entre los 634, el orden puso 77 en los primeros 100, 143 en los primeros 200 y 220 en los primeros 300. Leyendo al azar se esperarían unos 55, 110 y 165.
 #
 # **Piensa:** al preparar el curso, los 10 primeros títulos están en español. ¿Puede el clasificador estar aprendiendo el idioma además del tema? Aquí no se quitan palabras comunes como "de" o "la". Es una hipótesis: revísala leyendo los resúmenes.
 # %%
-# Aprende de los registros ya etiquetados (el consenso humano manda sobre el modelo) y ordena los
-# que no tienen etiqueta. Verás los 10 títulos con mayor puntaje; la lista completa queda en
-# ranking_cribado.csv. El puntaje sirve para ordenar: no es una decisión ni una probabilidad.
-etiq <- modelo$decision_modelo[match(corpus$id, modelo$id)]
+# Aprende solo de la muestra de 120 (el consenso humano manda sobre el modelo) y ordena los otros
+# 634. Verás los 10 títulos con mayor puntaje; la lista completa queda en ranking_cribado.csv.
+# El puntaje sirve para ordenar: no es una decisión ni una probabilidad.
+decision_modelo <- modelo$decision_modelo[match(corpus$id, modelo$id)]
+etiq <- ifelse(corpus$id %in% muestra_ids, decision_modelo, NA)   # lo "ya cribado"
 if (!is.null(consenso)) { k <- match(consenso$id, corpus$id); etiq[k] <- consenso$decision }
 M <- matriz(palabras(paste(corpus$titulo, corpus$resumen)))
 corpus$puntaje <- puntuar(M, etiq, which(!is.na(etiq)))
 r <- corpus[is.na(etiq), ]; r <- r[order(-r$puntaje), ]
 print(head(substr(r$titulo, 1, 90), 10))
 write.csv(r[, c("id", "titulo", "puntaje")], file.path(SAL, "ranking_cribado.csv"), row.names = FALSE)
+# ¿Sirve el orden? Cuenta cuántos incluidos del modelo caen arriba de la lista.
+inc_r <- decision_modelo[match(r$id, corpus$id)] == 1
+cat("\nIncluidos del modelo entre los", nrow(r), "por ordenar:", sum(inc_r), "\n")
+for (n in c(100, 200, 300))
+  cat(sprintf("  en los primeros %d: %d (%.0f %% de los incluidos)\n", n, sum(inc_r[1:n]), 100 * sum(inc_r[1:n]) / sum(inc_r)))
 # %% [md]
 # ## Opciones
 #

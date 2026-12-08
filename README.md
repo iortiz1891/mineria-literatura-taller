@@ -53,4 +53,5 @@ La [guía de participantes](guia_participante.md) tiene el programa, los criteri
 - El corpus mejorado trae más material útil y también más ruido (por ejemplo, estudios de *New Mexico*): se quita en el cribado.
 - Los dos archivos `*_cadena_ampliada.csv` (cuaderno 1c) se consultaron el 7 de diciembre de 2026 y sirven solo para ese cuaderno.
 - Se omitieron las direcciones de correo que aparecían dentro de algunos resúmenes.
-- `etiquetas_modelo_demo.csv` son decisiones de un modelo de lenguaje (Claude), **sin validación humana**; `ranking_demo.csv` se deriva de ellas. Son solo para practicar.
+- `cribado_modelo.csv` (decisión de inclusión de los 754 registros) y `extraccion_modelo.csv` (ficha corta de los 416 incluidos: sistema, respuesta, región, tipo de estudio y escala) los produjo un modelo de lenguaje (Claude) con título y resumen el 7 de diciembre de 2026, **sin validación humana**. Los usan los cuadernos de R. Son solo para practicar.
+- `etiquetas_modelo_demo.csv` (120 registros) y `ranking_demo.csv` son la versión anterior, también sin validación humana; los usan los cuadernos de Python.

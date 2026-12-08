@@ -14,37 +14,42 @@
 #
 # Se hace **al final**, porque necesita decisiones de inclusión y una **codificación**: asignar categorías a cada estudio.
 #
+# **Dos maneras de codificar, dos mapas**
+#
+# - **Mapa A, contando palabras:** rápido y burdo. Un estudio cae en una celda si su resumen menciona ciertas palabras.
+# - **Mapa B, con una ficha de extracción:** alguien lee cada estudio y llena una ficha corta (sistema, respuesta, región, tipo de estudio, escala). Aquí la llenó un modelo de lenguaje (Claude) con título y resumen, para los 416 incluidos: `extraccion_modelo.csv`. **Sin validación humana.**
+#
 # **Qué necesitas:** Colab con entorno R. No hay que subir archivos.
 #
-# **Qué tendrás al final:** una tabla, un mapa de calor y una frase prudente sobre lo que muestra.
+# **Qué tendrás al final:** dos mapas de calor, unas tablas de la ficha y una frase prudente sobre lo que muestran.
 #
 # **Cómo ejecutar:** botón de play o **Shift+Enter**, en orden.
 # %% [md]
-# **Qué vamos a hacer.** Abrir el corpus y quedarnos con los registros que el ranking de ejemplo marca con `prob` de 0.5 o más.
+# **Qué vamos a hacer.** Abrir el corpus y quedarnos con los registros que el modelo incluyó en la práctica 3 (`cribado_modelo.csv`).
 #
-# **Advertencia:** ese ranking se deriva de las etiquetas de un modelo de lenguaje, **sin validación humana**. El mapa es un ejercicio, no un resultado de la revisión.
+# **Advertencia:** ese cribado lo hizo un modelo de lenguaje, **sin validación humana**. El mapa es un ejercicio, no un resultado de la revisión.
 #
-# **Qué deberías ver.** `256 registros incluidos de forma PROVISIONAL`.
+# **Qué deberías ver.** `416 registros incluidos de forma PROVISIONAL`.
 # %%
 # Los datos del curso se bajan solos desde GitHub (sirve en Colab y en tu computadora)
 # Si no existe la carpeta "datos", se crea y se bajan los archivos CSV (tablas de texto) del curso.
 if (!dir.exists("../datos")) {
   BASE <- "https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/datos/"
   dir.create("datos", showWarnings = FALSE)
-  for (archivo in c("bitacora_busqueda.csv", "corpus_crudo.csv", "corpus_mejorado_crudo.csv", "bitacora_busqueda_mejorada.csv", "corpus_limpio.csv", "etiquetas_modelo_demo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv", "ranking_demo.csv", "referencias_cocitadas.csv"))
+  for (archivo in c("bitacora_busqueda.csv", "corpus_crudo.csv", "corpus_mejorado_crudo.csv", "bitacora_busqueda_mejorada.csv", "corpus_limpio.csv", "etiquetas_modelo_demo.csv", "cribado_modelo.csv", "extraccion_modelo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv", "ranking_demo.csv", "referencias_cocitadas.csv"))
     if (!file.exists(file.path("datos", archivo)))   # solo baja lo que falta
       download.file(paste0(BASE, archivo), file.path("datos", archivo), mode = "wb", quiet = TRUE)
 }
-# Se abren el corpus depurado y un ranking de ejemplo con una probabilidad de inclusión por registro.
-# "inc" son los que tienen 0.5 o más. Puedes cambiar ese umbral.
+# Se abren el corpus depurado y el cribado del modelo (práctica 3): 1 = incluir, 0 = excluir.
+# "inc" son los registros que el modelo incluyó.
 DATOS <- if (dir.exists("datos")) "datos" else "../datos"
 SAL <- "salidas_r"; dir.create(SAL, showWarnings = FALSE)
 corpus <- read.csv(file.path(DATOS, "corpus_limpio.csv"), encoding = "UTF-8")
-rank <- read.csv(file.path(DATOS, "ranking_demo.csv"), encoding = "UTF-8")
-inc <- corpus[corpus$id %in% rank$id[rank$prob >= 0.5], ]
-cat(nrow(inc), "registros incluidos de forma PROVISIONAL (falta revisión humana)\n")
+cribado <- read.csv(file.path(DATOS, "cribado_modelo.csv"), encoding = "UTF-8")
+inc <- corpus[corpus$id %in% cribado$id[cribado$decision_modelo == 1], ]
+cat(nrow(inc), "registros incluidos de forma PROVISIONAL (cribado por un modelo, falta revisión humana)\n")
 # %% [md]
-# ## Mapa: sistema productivo × respuesta
+# ## Mapa A: sistema productivo × respuesta, contando palabras
 #
 # La codificación es **burda**: se hace buscando palabras. Verifica a mano.
 #
@@ -57,7 +62,7 @@ cat(nrow(inc), "registros incluidos de forma PROVISIONAL (falta revisión humana
 #
 # **Qué deberías ver.** Una tabla de 5 × 5, el mapa de calor y el archivo `mapa_evidencia.csv`. Más oscuro significa más registros. En el dibujo, la primera fila de la tabla (maíz) queda **abajo**.
 #
-# Al preparar el curso, la celda más alta es riego / agua × política y gobernanza (28). Las celdas de ganadería son las más vacías: de 3 a 5.
+# Al preparar el curso, la celda más alta es riego / agua × manejo y tecnología (59). La más vacía es ganadería × conocimiento local (3).
 #
 # **Antes de interpretar, conoce las trampas del método**
 #
@@ -80,11 +85,56 @@ mapa <- t(sapply(sistemas, function(s) sapply(respuestas, function(r) sum(grepl(
 print(mapa)
 # Dibuja la tabla como mapa de calor (más oscuro = más registros), escribe el número en cada celda
 # y guarda la tabla en mapa_evidencia.csv.
-par(mar = c(13, 12, 3, 1))   # márgenes anchos para que quepan los nombres
-image(1:ncol(mapa), 1:nrow(mapa), t(mapa), col = hcl.colors(20, "Blues", rev = TRUE), axes = FALSE, xlab = "", ylab = "", main = "Registros por celda")
-axis(1, 1:ncol(mapa), colnames(mapa), las = 2, tick = FALSE); axis(2, 1:nrow(mapa), rownames(mapa), las = 2, tick = FALSE)
-text(c(row(t(mapa))), c(col(t(mapa))), c(t(mapa)), col = ifelse(c(t(mapa)) > max(mapa) / 2, "white", "black"))
+# dibujar() pinta una tabla como mapa de calor: image() colorea las celdas, axis() pone los nombres
+# y text() escribe el número de cada celda (en blanco si la celda es oscura).
+dibujar <- function(m, titulo) {
+  par(mar = c(14, 12, 3, 1))   # márgenes anchos para que quepan los nombres
+  image(1:ncol(m), 1:nrow(m), t(m), col = hcl.colors(20, "Blues", rev = TRUE), axes = FALSE, xlab = "", ylab = "", main = titulo)
+  axis(1, 1:ncol(m), substr(colnames(m), 1, 26), las = 2, tick = FALSE, cex.axis = 0.8)
+  axis(2, 1:nrow(m), rownames(m), las = 2, tick = FALSE, cex.axis = 0.8)
+  text(c(row(t(m))), c(col(t(m))), c(t(m)), col = ifelse(c(t(m)) > max(m) / 2, "white", "black"))
+}
+dibujar(mapa, "Mapa A: registros por celda (palabras)")
 write.csv(mapa, file.path(SAL, "mapa_evidencia.csv"))
+# %% [md]
+# ## Mapa B: sistema productivo × respuesta, con la ficha de extracción
+#
+# **Qué vamos a hacer.** Abrir la ficha que llenó el modelo para los 416 incluidos y cruzar las mismas dos dimensiones, ahora con categorías leídas y no con palabras.
+#
+# Cada estudio tiene uno o más sistemas y una o más respuestas, separados por `; `. Un estudio con dos sistemas y una respuesta cuenta en dos celdas.
+#
+# Hay una respuesta nueva: **vulnerabilidad/percepción (sin respuesta concreta)**. Son estudios que describen el riesgo o lo que perciben los productores, pero no una medida de adaptación. El mapa A no la podía ver.
+#
+# **Qué deberías ver.** Una tabla de 8 sistemas × 7 respuestas, su mapa de calor y el archivo `mapa_ficha.csv`.
+#
+# Al preparar el curso: la celda más llena es agricultura en general × vulnerabilidad/percepción (47), es decir, estudios sin una respuesta concreta. Entre las respuestas concretas destacan maíz × variedades/diversidad (39) y agricultura en general × política (37). Finanzas/seguros casi no aparece (8 estudios), y hay celdas en cero, como agua/riego × conocimiento local.
+#
+# **Piensa:** compara con el mapa A. ¿Las celdas más llenas son las mismas? ¿Cuál de los dos mapas te creerías más, y por qué?
+# %%
+ficha <- read.csv(file.path(DATOS, "extraccion_modelo.csv"), encoding = "UTF-8")
+# Un estudio puede tener varios sistemas o respuestas. expand.grid() arma todas las combinaciones
+# sistema × respuesta de un estudio; do.call(rbind, ...) junta las de todos en una sola tabla.
+pares <- do.call(rbind, lapply(seq_len(nrow(ficha)), function(i)
+  expand.grid(id = ficha$id[i], sistema = strsplit(ficha$sistema[i], "; ")[[1]],
+              respuesta = strsplit(ficha$respuesta[i], "; ")[[1]], stringsAsFactors = FALSE)))
+mapa_b <- table(pares$sistema, pares$respuesta)
+print(mapa_b)
+dibujar(mapa_b, "Mapa B: estudios por celda (ficha)")
+write.csv(as.data.frame.matrix(mapa_b), file.path(SAL, "mapa_ficha.csv"))
+# %% [md]
+# ## Lo demás que trae la ficha
+#
+# **Qué vamos a hacer.** Contar los otros tres campos: región (estado de México, "nacional" o "no indicado"), tipo de estudio y escala.
+#
+# **Qué deberías ver.** Las 10 regiones más frecuentes y dos tablas cortas. Al preparar el curso: 142 estudios sin región indicada, 96 de alcance nacional y, entre los estados, Chiapas al frente (37).
+#
+# **Piensa:** ¿qué estados casi no aparecen? ¿Es porque no hay estudios o porque los resúmenes no dicen dónde se hizo el trabajo ("no indicado")?
+# %%
+# contar() separa los valores múltiples ("Chiapas; Oaxaca") y cuenta cada uno.
+contar <- function(x) sort(table(trimws(unlist(strsplit(x, ";")))), decreasing = TRUE)
+print(head(contar(ficha$region), 10))
+print(contar(ficha$tipo_estudio))
+print(contar(ficha$escala))
 # %% [md]
 # ## Tu entregable
 #
@@ -97,14 +147,14 @@ write.csv(mapa, file.path(SAL, "mapa_evidencia.csv"))
 #
 # **Mi frase sobre el mapa:**
 #
-# Un ejemplo prudente: "Entre 256 registros provisionales, pocos mencionan juntos ganadería y conocimiento local; falta revisar la búsqueda y la codificación".
+# Un ejemplo prudente: "Entre 416 registros incluidos por un modelo, sin revisión humana, pocos tratan ganadería con conocimiento local; falta revisar la búsqueda y la codificación".
 # %% [md]
 # ## En resumen
 #
 # 1. El mapa cuenta estudios por cruce de categorías. No dice si las medidas de adaptación funcionan.
 # 2. El resultado depende de cómo defines cada categoría.
 # 3. Una celda vacía es una pregunta por investigar, no una conclusión.
-# 4. Para un mapa real se necesitan inclusión y codificación revisadas por personas.
+# 4. Contar palabras es rápido; una ficha leída es más fiel. Para un mapa real, la inclusión y la ficha las revisan personas.
 #
 # **Errores comunes y cómo arreglarlos**
 #

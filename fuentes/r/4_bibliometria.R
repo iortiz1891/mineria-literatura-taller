@@ -15,13 +15,13 @@
 #
 # **Cómo ejecutar:** botón de play o **Shift+Enter**, en orden.
 # %% [md]
-# **Qué vamos a hacer.** Cargar `igraph` (un paquete para redes) y abrir dos tablas: el corpus depurado y un ranking de ejemplo con un valor `prob` para cada registro.
+# **Qué vamos a hacer.** Cargar `igraph` (un paquete para redes) y abrir dos tablas: el corpus depurado y el cribado de la práctica 3 (`cribado_modelo.csv`).
 #
-# Los registros con `prob` de 0.5 o más se guardan en `inc`, los "incluidos".
+# Los registros que el modelo incluyó se guardan en `inc`, los "incluidos".
 #
-# **Advertencia:** ese ranking se deriva de las etiquetas de un modelo de lenguaje, **sin validación humana**. Es solo para practicar.
+# **Advertencia:** ese cribado lo hizo un modelo de lenguaje (Claude) con título y resumen, **sin validación humana**. Es solo para practicar.
 #
-# **Qué deberías ver.** `256 registros incluidos de forma PROVISIONAL`. Los avisos sobre objetos `masked` al cargar `igraph` son normales.
+# **Qué deberías ver.** `416 registros incluidos de forma PROVISIONAL`. Los avisos sobre objetos `masked` al cargar `igraph` son normales.
 # %%
 # igraph es el paquete para trabajar con redes. Se instala solo si falta.
 if (!requireNamespace("igraph", quietly = TRUE)) install.packages("igraph")
@@ -31,18 +31,18 @@ library(igraph)
 if (!dir.exists("../datos")) {
   BASE <- "https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/datos/"
   dir.create("datos", showWarnings = FALSE)
-  for (archivo in c("bitacora_busqueda.csv", "corpus_crudo.csv", "corpus_mejorado_crudo.csv", "bitacora_busqueda_mejorada.csv", "corpus_limpio.csv", "etiquetas_modelo_demo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv", "ranking_demo.csv", "referencias_cocitadas.csv"))
+  for (archivo in c("bitacora_busqueda.csv", "corpus_crudo.csv", "corpus_mejorado_crudo.csv", "bitacora_busqueda_mejorada.csv", "corpus_limpio.csv", "etiquetas_modelo_demo.csv", "cribado_modelo.csv", "extraccion_modelo.csv", "muestra_cribado.csv", "muestra_ids.csv", "para_asreview.csv", "ranking_demo.csv", "referencias_cocitadas.csv"))
     if (!file.exists(file.path("datos", archivo)))   # solo baja lo que falta
       download.file(paste0(BASE, archivo), file.path("datos", archivo), mode = "wb", quiet = TRUE)
 }
-# Se abren el corpus depurado y un ranking de ejemplo con una probabilidad de inclusión por registro.
-# "inc" son los que tienen 0.5 o más. Puedes cambiar ese umbral.
+# Se abren el corpus depurado y el cribado del modelo (práctica 3): 1 = incluir, 0 = excluir.
+# "inc" son los registros que el modelo incluyó.
 DATOS <- if (dir.exists("datos")) "datos" else "../datos"
 SAL <- "salidas_r"; dir.create(SAL, showWarnings = FALSE)
 corpus <- read.csv(file.path(DATOS, "corpus_limpio.csv"), encoding = "UTF-8")
-rank <- read.csv(file.path(DATOS, "ranking_demo.csv"), encoding = "UTF-8")
-inc <- corpus[corpus$id %in% rank$id[rank$prob >= 0.5], ]
-cat(nrow(inc), "registros incluidos de forma PROVISIONAL (falta revisión humana)\n")
+cribado <- read.csv(file.path(DATOS, "cribado_modelo.csv"), encoding = "UTF-8")
+inc <- corpus[corpus$id %in% cribado$id[cribado$decision_modelo == 1], ]
+cat(nrow(inc), "registros incluidos de forma PROVISIONAL (cribado por un modelo, falta revisión humana)\n")
 # %% [md]
 # ## Primero, describir
 #
@@ -112,9 +112,9 @@ print(table(factor(nombres), dnn = "registros por nombre"))
 #
 # Con esos conteos se arma una **red**: cada palabra es un **nodo** (punto) y cada coincidencia, un **enlace** (línea). Una **comunidad** es un grupo de nodos más unidos entre sí que con el resto. El método que las busca se llama **Louvain**.
 #
-# **Qué vamos a hacer.** Con los 256 incluidos provisionales: quitar palabras demasiado generales, usar las que están en 4 documentos o más y conservar los pares que coinciden al menos 2 veces.
+# **Qué vamos a hacer.** Con los 416 incluidos provisionales: quitar palabras demasiado generales, usar las que están en 4 documentos o más y conservar los pares que coinciden al menos 2 veces.
 #
-# **Qué deberías ver.** Un dibujo de la red, con un color por comunidad, y cinco listas de palabras. También se guarda `red_palabras.png`. Por ejemplo, una comunidad junta "drought" (sequía), "rainfall variability" y "milpa".
+# **Qué deberías ver.** Un dibujo de la red, con un color por comunidad, y seis listas de palabras. También se guarda `red_palabras.png`. Por ejemplo, una comunidad junta "drought" (sequía), "climate variability" y "water scarcity" (escasez de agua); otra, "milpa", "agroecology" y "food sovereignty".
 #
 # **Cómo leer el dibujo.** El tamaño del punto depende de la frecuencia de la palabra. La posición solo ayuda a ver; las distancias no son una medida exacta.
 #
@@ -144,7 +144,7 @@ for (g in communities(com)) cat("-", paste(head(g[order(-frec[g])], 6), collapse
 # %% [md]
 # ## La misma red en VOSviewer
 #
-# **Mapa del curso ya preparado** (calculado con Python): [abrir la red de palabras](https://app.vosviewer.com/?json=https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/vosviewer/palabras.json). No requiere instalar nada.
+# **Mapa del curso ya preparado** (calculado con Python con los 256 incluidos de una versión anterior del cribado; tu red usa los 416 y saldrá algo distinta): [abrir la red de palabras](https://app.vosviewer.com/?json=https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/vosviewer/palabras.json). No requiere instalar nada.
 #
 # **Qué vamos a hacer.** Guardar tu red en un archivo que VOSviewer Online puede abrir.
 #
@@ -174,7 +174,7 @@ set.seed(3); a_vosviewer(G, layout_with_fr(G), V(G)$name, com, frec[V(G)$name], 
 #
 # Esta celda **todavía no arma esa red**. Solo cuenta las obras más citadas por los registros incluidos. La red de co-citación está en el cuaderno 5.
 #
-# **Qué deberías ver.** Una tabla con 10 enlaces de OpenAlex y las veces que se cita cada obra (la primera, 18). Abre algunos enlaces para saber qué son.
+# **Qué deberías ver.** Una tabla con 10 enlaces de OpenAlex y las veces que se cita cada obra (la primera, 26). Abre algunos enlaces para saber qué son.
 # %%
 # Aquí se cuentan las obras más citadas por los registros incluidos: las 10 primeras, con su enlace.
 # (Co-citación es cuando dos obras aparecen juntas en una lista de referencias; esa red se hace en el cuaderno 5.)
@@ -197,7 +197,7 @@ for (g in communities(com)) cat("(ponle nombre) ->", paste(head(g[order(-frec[g]
 # 1. Describir (contar) va antes de relacionar (redes).
 # 2. Citas y número de publicaciones no miden calidad ni importancia en el terreno.
 # 3. Las comunidades dependen de tus umbrales y del método. Nombrarlas es interpretar.
-# 4. Di siempre sobre qué conjunto calculaste: los 754 sin cribar o los 256 provisionales.
+# 4. Di siempre sobre qué conjunto calculaste: los 754 sin cribar o los 416 provisionales.
 #
 # **Errores comunes y cómo arreglarlos**
 #
