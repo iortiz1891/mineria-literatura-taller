@@ -37,8 +37,11 @@ oa_query(entity = "works", title_and_abstract.search = BUSQUEDA,
 # oa_fetch() hace la petición. count_only = TRUE: solo cuenta, no descarga.
 # tryCatch() atrapa el error si no hay internet o la API no responde: en vez de detener
 # el cuaderno, muestra un aviso y deja NULL ("nada").
+# Si hay un error o un aviso (por ejemplo, demasiadas consultas desde la misma red), sin_respuesta()
+# lo explica en una línea y deja NULL.
+sin_respuesta <- function(e) { cat("La API no respondió (sin internet o demasiadas consultas). Sigue con el corpus congelado.\n"); NULL }
 conteo <- tryCatch(oa_fetch(entity = "works", title_and_abstract.search = BUSQUEDA, count_only = TRUE, verbose = FALSE),
-                   error = function(e) { cat("La API no respondió. Sigue con el corpus congelado.\n"); NULL })
+                   error = sin_respuesta, warning = sin_respuesta)
 if (!is.null(conteo)) cat("Registros que cumplen la búsqueda hoy:", conteo$count, "\n")
 # %% [md]
 # ## Traer los resultados en tandas
@@ -51,7 +54,7 @@ hallados <- NULL
 if (!is.null(conteo)) hallados <- tryCatch(suppressMessages(
   oa_fetch(entity = "works", title_and_abstract.search = BUSQUEDA, verbose = FALSE,
            options = oa_options(select = COLUMNAS, per_page = 25, pages = 1:2))),
-  error = function(e) NULL)
+  error = sin_respuesta, warning = sin_respuesta)
 if (!is.null(hallados)) { cat(nrow(hallados), "registros traídos\n"); print(data.frame(anio = head(hallados$publication_year, 8), titulo = substr(head(hallados$title, 8), 1, 65)), row.names = FALSE, right = FALSE) }
 # %% [md]
 # ## La misma búsqueda en Scopus
@@ -77,6 +80,7 @@ if (USAR_SCOPUS) {
                      error = function(e) { cat("Scopus no respondió. Revisa la clave; algunas solo funcionan desde la red de tu institución.\n"); NULL })
   rm(clave)
 }
+if (!USAR_SCOPUS) cat("Scopus no se consultó: USAR_SCOPUS está en FALSE.\n")
 if (!is.null(scopus)) {
   cat("Registros en Scopus hoy:", scopus$total_results, "\n")
   tabla <- rscopus::gen_entries_to_df(scopus$entries)$df   # convierte la respuesta en una tabla

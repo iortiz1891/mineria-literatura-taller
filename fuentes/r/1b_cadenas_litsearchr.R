@@ -51,7 +51,7 @@ packageVersion("litsearchr")
 #
 # **Por qué.** Un documento repetido haría que sus palabras contaran dos veces.
 #
-# **Qué deberías ver.** Una línea con cuántos registros había y cuántos quedan sin títulos duplicados.
+# **Qué deberías ver.** Una línea con cuántos registros había y cuántos quedan sin títulos duplicados, y algunos de los pares que se consideraron el mismo documento.
 # %%
 # Se abre el corpus (conjunto de documentos) y se dejan los de la búsqueda en inglés.
 # Se arma una tabla con título, resumen y palabras clave, y se quitan títulos repetidos o casi iguales.
@@ -62,11 +62,15 @@ inicial <- data.frame(title = ingles$titulo, abstract = ingles$resumen, keywords
 # remove_duplicates() quita títulos repetidos. "string_osa" mide cuántas letras hay que cambiar
 # para pasar de un título a otro: así también detecta títulos casi iguales.
 inicial <- litsearchr::remove_duplicates(inicial, field = "title", method = "string_osa")
-cat(nrow(ingles), "registros;", nrow(inicial), "sin títulos duplicados\n")
+cat(nrow(ingles), "registros;", nrow(inicial), "sin títulos duplicados\n\n")
+# Para ver qué se quitó: find_duplicates() da el mismo número de grupo a los títulos que considera iguales.
+# Se muestran los grupos que tienen más de un título.
+ingles |> mutate(grupo = synthesisr::find_duplicates(titulo, method = "string_osa", to_lower = TRUE, rm_punctuation = TRUE)) |>
+  group_by(grupo) |> filter(n() > 1) |> ungroup() |> arrange(grupo) |> select(grupo, anio, titulo) |> head(8)
 # %% [md]
 # **¿Tienes tus propias exportaciones** (Scopus o Web of Science en `.ris` o `.bib`)? Súbelas a una carpeta `mis_busquedas` y cambia `USAR_MIS_ARCHIVOS` a `TRUE`. Si no, deja `FALSE`.
 #
-# Esta celda también crea `texto`: el título y el resumen de cada documento, pegados. No imprime nada con la opción en `FALSE`.
+# Esta celda también crea `texto`: el título y el resumen de cada documento, pegados. Verás cuántos documentos hay y el inicio del primero.
 # %%
 # Déjalo en FALSE para usar los datos del curso. "texto" junta título y resumen de cada documento.
 USAR_MIS_ARCHIVOS <- FALSE
@@ -76,6 +80,7 @@ if (USAR_MIS_ARCHIVOS) {
   inicial <- litsearchr::remove_duplicates(inicial, field = "title", method = "string_osa")
 }
 texto <- paste(inicial$title, inicial$abstract)
+cat(length(texto), "documentos. Así empieza el primero:\n", str_trunc(texto[1], 300), "\n")
 # %% [md]
 # ## 2. Extraer términos candidatos
 #
@@ -91,7 +96,7 @@ texto <- paste(inicial$title, inicial$abstract)
 # - `min_freq = 5`: la frase debe aparecer al menos 5 veces.
 # - `min_n = 2`: la frase debe tener al menos 2 palabras.
 #
-# **Qué deberías ver.** El número de frases candidatas. Muchas no servirán. Es normal.
+# **Qué deberías ver.** El número de frases candidatas y algunos ejemplos de cada fuente. Muchas no servirán. Es normal.
 #
 # **Prueba tú:** sube `min_freq` a 10 en las dos llamadas. Debes obtener menos frases o las mismas. Anota el valor que uses al final.
 # %%
@@ -104,7 +109,9 @@ de_texto <- litsearchr::extract_terms(text = texto, method = "fakerake",
 de_claves <- litsearchr::extract_terms(keywords = inicial$keywords, method = "tagged",
                                        min_freq = 5, ngrams = TRUE, min_n = 2, language = "English")
 terminos <- unique(c(de_claves, de_texto))   # unique() junta las dos listas sin repetir
-cat(length(terminos), "frases candidatas\n")
+cat(length(terminos), "frases candidatas:", length(de_claves), "de palabras clave y", length(de_texto), "de títulos y resúmenes\n\n")
+cat("Ejemplos de palabras clave:", paste(head(de_claves, 8), collapse = " · "), "\n")
+cat("Ejemplos de títulos y resúmenes:", paste(head(de_texto, 8), collapse = " · "), "\n")
 # %% [md]
 # ## 3. Red de coocurrencia
 #
@@ -122,7 +129,7 @@ cat(length(terminos), "frases candidatas\n")
 #
 # **Qué vamos a hacer.** Armar esa red y quedarnos con los términos más conectados. La **fuerza** de un término es cuánto se conecta con los demás.
 #
-# **Qué deberías ver.** El número de términos propuestos y la lista en orden alfabético.
+# **Qué deberías ver.** El tamaño de la red, los 10 términos más conectados, una gráfica con la fuerza de cada término y la línea de corte, y la lista de términos propuestos en orden alfabético.
 #
 # **Prueba tú:** en `percent = 0.80`, usa `0.60` para una lista más corta o `0.90` para una más larga.
 #
@@ -133,12 +140,21 @@ cat(length(terminos), "frases candidatas\n")
 matriz <- litsearchr::create_dfm(elements = texto, features = terminos)
 # min_studies y min_occ piden un mínimo de 3 documentos y 3 apariciones para que un término entre.
 red <- litsearchr::create_network(search_dfm = matriz, min_studies = 3, min_occ = 3)
+# La red es un objeto de igraph: vcount() cuenta nodos (términos) y ecount() enlaces.
+cat("Red:", igraph::vcount(red), "términos y", igraph::ecount(red), "enlaces\n\n")
+# strength() da la fuerza de cada término. Los 10 más conectados:
+fuerza <- sort(igraph::strength(red), decreasing = TRUE)
+head(fuerza, 10)
 # Fuerza de un término: cuánto se conecta con los demás. percent = 0.80 conserva los términos más
 # fuertes que juntos suman cerca del 80 % de la fuerza total. Súbelo para obtener más términos o bájalo para menos.
 # find_cutoff() calcula el valor de fuerza que separa los términos que se quedan;
 # reduce_graph() quita los que quedan por debajo; get_keywords() lista los que sobreviven.
 corte <- litsearchr::find_cutoff(red, method = "cumulative", percent = 0.80, imp_method = "strength")
 red_reducida <- litsearchr::reduce_graph(red, cutoff_strength = corte[1])
+# Cada punto es un término, ordenados de menor a mayor fuerza. Se quedan los que están arriba de la línea roja.
+# log = "y" usa escala logarítmica: así "climate change", que es mucho más fuerte, no aplasta a los demás.
+plot(sort(fuerza), log = "y", xlab = "términos (de menor a mayor fuerza)", ylab = "fuerza (escala logarítmica)", main = "¿Dónde se corta?")
+abline(h = corte[1], col = "red")
 propuestos <- sort(litsearchr::get_keywords(red_reducida))
 cat(length(propuestos), "términos propuestos\n")
 print(propuestos)
@@ -154,7 +170,7 @@ print(propuestos)
 # **Cómo editar sin romper nada.** Cada término va entre comillas y se separa con comas:
 # `c("adaptation", "resilience")`
 #
-# **Qué deberías ver.** Nada en pantalla. En el panel de archivos de Colab (icono de carpeta) aparece `terminos_para_agrupar.csv`. Es solo para tu revisión: el programa no lo vuelve a leer.
+# **Qué deberías ver.** Tus tres listas. En el panel de archivos de Colab (icono de carpeta) aparece `terminos_para_agrupar.csv`. Es solo para tu revisión: el programa no lo vuelve a leer.
 #
 # **Piensa:** ¿qué términos en inglés usaría alguien que estudia pesca? ¿Están en la lista de población?
 # %%
@@ -166,6 +182,8 @@ poblacion <- c("agriculture", "agricultural", "farmers", "food security", "food 
 concepto  <- c("adaptation", "adaptive capacity", "resilience", "coping strategies")
 contexto  <- c("Mexico", "Mexican")
 grupos <- list(poblacion, concepto, contexto)
+cat("Población:", paste(poblacion, collapse = ", "), "\nConcepto: ", paste(concepto, collapse = ", "),
+    "\nContexto: ", paste(contexto, collapse = ", "), "\n")
 # %% [md]
 # ## 5. Escribir la cadena
 #
@@ -248,7 +266,7 @@ litsearchr::check_recall(true_hits = conocidos, retrieved = inicial$title[recupe
 # count_only = TRUE: solo cuenta, no descarga.
 una_linea <- gsub("[\r\n]+", " ", paste(cadena_limpia, collapse = " "))
 n <- tryCatch(openalexR::oa_fetch(entity = "works", title_and_abstract.search = una_linea, count_only = TRUE, verbose = FALSE),
-              error = function(e) { cat("La API no respondió.\n"); NULL })
+              error = sin_respuesta, warning = sin_respuesta)   # sin_respuesta() se definió en la práctica 1a
 if (!is.null(n)) cat("Registros en OpenAlex con tu cadena hoy:", n$count, "\n")
 # %% [md]
 # ## Tu entregable

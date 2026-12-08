@@ -37,7 +37,7 @@
 #
 # **Por qué.** Sin datos no hay nada que analizar. Un archivo **CSV** es una tabla guardada como texto: filas y columnas, como una hoja de cálculo.
 #
-# **Qué deberías ver.** Nada. Si la celda termina sin la palabra `Error`, salió bien.
+# **Qué deberías ver.** Una línea que dice `Listo` y de dónde se leen las tablas.
 # %%
 # dplyr (ordenar y contar tablas) y stringr (buscar en textos) ya vienen en Colab; se instalan si faltan.
 for (p in c("dplyr", "stringr")) if (!requireNamespace(p, quietly = TRUE)) install.packages(p)
@@ -46,6 +46,7 @@ suppressPackageStartupMessages({ library(dplyr); library(stringr) })
 # archivos (sirve en Colab y en tu computadora). encoding = "UTF-8" conserva acentos y eñes.
 BASE <- "https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/datos/"
 leer <- function(f) read.csv(paste0(BASE, f), encoding = "UTF-8", check.names = FALSE)
+cat("Listo: leer() abre las tablas desde", BASE, "\n")
 # %% [md]
 # ## La cadena de búsqueda
 #
@@ -84,7 +85,7 @@ leer <- function(f) read.csv(paste0(BASE, f), encoding = "UTF-8", check.names = 
 #
 # **Qué vamos a hacer.** Abrir la **bitácora de búsqueda**, que anota dónde, cuándo y cuánto se encontró, y contar los registros.
 #
-# **Qué deberías ver.** Dos búsquedas en OpenAlex del 2026-12-02: 372 registros en inglés y 52 en español. En total, 424 registros.
+# **Qué deberías ver.** Dos búsquedas en OpenAlex del 2026-12-02: 372 registros en inglés y 52 en español. En total, 424 registros. Debajo, cada columna del corpus con sus primeros valores: así se ve un registro por dentro.
 #
 # **Piensa:** ¿por qué importa anotar la fecha de una búsqueda?
 # %%
@@ -93,7 +94,9 @@ leer <- function(f) read.csv(paste0(BASE, f), encoding = "UTF-8", check.names = 
 bitacora <- leer("bitacora_busqueda.csv"); crudo <- leer("corpus_crudo.csv")
 # select() elige columnas. El símbolo |> pasa la tabla a la siguiente función: "toma bitacora y elige…".
 bitacora |> select(base, idioma, registros, fecha)
-cat(nrow(crudo), "registros\n")
+cat(nrow(crudo), "registros\n\n")
+# glimpse() muestra cada columna del corpus con sus primeros valores: así se ve un registro por dentro.
+glimpse(crudo)
 # %% [md]
 # ## Mirar antes de analizar
 #
