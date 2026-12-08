@@ -260,14 +260,13 @@ litsearchr::check_recall(true_hits = conocidos, retrieved = inicial$title[recupe
 #
 # **En OpenAlex, directo desde R.** La celda cuenta cuántos documentos encuentra OpenAlex con tu cadena, con el mismo paquete `openalexR` del inicio. No necesita clave.
 #
-# **Qué deberías ver.** Un número: los registros que trae tu cadena hoy. Si la API no responde, aparece un aviso y puedes seguir.
+# **Qué deberías ver.** Un número: los registros que trae tu cadena hoy.
 # %%
 # gsub() junta en una sola línea la cadena, que litsearchr escribió en varias.
 # count_only = TRUE: solo cuenta, no descarga.
 una_linea <- gsub("[\r\n]+", " ", paste(cadena_limpia, collapse = " "))
-n <- tryCatch(openalexR::oa_fetch(entity = "works", title_and_abstract.search = una_linea, count_only = TRUE, verbose = FALSE),
-              error = sin_respuesta, warning = sin_respuesta)   # sin_respuesta() se definió en la práctica 1a
-if (!is.null(n)) cat("Registros en OpenAlex con tu cadena hoy:", n$count, "\n")
+n <- oa_fetch(entity = "works", title_and_abstract.search = una_linea, count_only = TRUE, verbose = FALSE)
+cat("Registros en OpenAlex con tu cadena hoy:", n$count, "\n")
 # %% [md]
 # ## Tu entregable
 #

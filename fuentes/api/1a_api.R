@@ -32,30 +32,22 @@ oa_query(entity = "works", title_and_abstract.search = BUSQUEDA,
 # %% [md]
 # ## ¿Cuántos hay hoy?
 #
-# **Qué deberías ver:** un número de varios cientos. Si aparece un aviso de que no respondió (sin internet o límite de consultas), continúa con la siguiente práctica.
+# **Qué deberías ver:** un número de varios cientos.
 # %%
 # oa_fetch() hace la petición. count_only = TRUE: solo cuenta, no descarga.
-# tryCatch() atrapa el error si no hay internet o la API no responde: en vez de detener
-# el cuaderno, muestra un aviso y deja NULL ("nada").
-# Si hay un error o un aviso (por ejemplo, demasiadas consultas desde la misma red), sin_respuesta()
-# lo explica en una línea y deja NULL.
-sin_respuesta <- function(e) { cat("La API no respondió (sin internet o demasiadas consultas). Sigue con el corpus congelado.\n"); NULL }
-conteo <- tryCatch(oa_fetch(entity = "works", title_and_abstract.search = BUSQUEDA, count_only = TRUE, verbose = FALSE),
-                   error = sin_respuesta, warning = sin_respuesta)
-if (!is.null(conteo)) cat("Registros que cumplen la búsqueda hoy:", conteo$count, "\n")
+conteo <- oa_fetch(entity = "works", title_and_abstract.search = BUSQUEDA, count_only = TRUE, verbose = FALSE)
+cat("Registros que cumplen la búsqueda hoy:", conteo$count, "\n")
 # %% [md]
 # ## Traer los resultados en tandas
 #
 # Aquí se piden solo **2 páginas de 25** para no gastar el límite compartido. En una revisión se recorren todas.
 # %%
 # pages = 1:2 y per_page = 25: dos páginas de 25. openalexR recorre las páginas y pega las filas.
-hallados <- NULL
 # suppressMessages() calla los avisos técnicos del paquete.
-if (!is.null(conteo)) hallados <- tryCatch(suppressMessages(
-  oa_fetch(entity = "works", title_and_abstract.search = BUSQUEDA, verbose = FALSE,
-           options = oa_options(select = COLUMNAS, per_page = 25, pages = 1:2))),
-  error = sin_respuesta, warning = sin_respuesta)
-if (!is.null(hallados)) { cat(nrow(hallados), "registros traídos\n"); print(data.frame(anio = head(hallados$publication_year, 8), titulo = substr(head(hallados$title, 8), 1, 65)), row.names = FALSE, right = FALSE) }
+hallados <- suppressMessages(oa_fetch(entity = "works", title_and_abstract.search = BUSQUEDA, verbose = FALSE,
+                                      options = oa_options(select = COLUMNAS, per_page = 25, pages = 1:2)))
+cat(nrow(hallados), "registros traídos\n")
+print(data.frame(anio = head(hallados$publication_year, 8), titulo = substr(head(hallados$title, 8), 1, 65)), row.names = FALSE, right = FALSE)
 # %% [md]
 # ## La misma búsqueda en Scopus
 #
@@ -70,23 +62,17 @@ if (!is.null(hallados)) { cat(nrow(hallados), "registros traídos\n"); print(dat
 USAR_SCOPUS <- FALSE   # TRUE si tienes clave de la API de Scopus
 # rscopus hace con Scopus lo que openalexR hace con OpenAlex. La cadena va dentro de
 # TITLE-ABS-KEY( … ) (busca en título, resumen y palabras clave). max_count = 10: solo 10 registros.
-scopus <- NULL
 if (USAR_SCOPUS) {
   for (p in c("rscopus", "askpass")) if (!requireNamespace(p, quietly = TRUE)) install.packages(p)
-  clave <- Sys.getenv("SCOPUS_API_KEY")
-  if (!nzchar(clave)) clave <- askpass::askpass("Clave API de Scopus")   # no se muestra ni se guarda
-  scopus <- tryCatch(rscopus::scopus_search(paste0("TITLE-ABS-KEY(", BUSQUEDA, ")"), api_key = clave,
-                                            count = 10, max_count = 10, verbose = FALSE),
-                     error = function(e) { cat("Scopus no respondió. Revisa la clave; algunas solo funcionan desde la red de tu institución.\n"); NULL })
+  clave <- askpass::askpass("Clave API de Scopus")   # la clave se escribe en una ventana; no se muestra ni se guarda
+  scopus <- rscopus::scopus_search(paste0("TITLE-ABS-KEY(", BUSQUEDA, ")"), api_key = clave,
+                                   count = 10, max_count = 10, verbose = FALSE)
   rm(clave)
-}
-if (!USAR_SCOPUS) cat("Scopus no se consultó: USAR_SCOPUS está en FALSE.\n")
-if (!is.null(scopus)) {
   cat("Registros en Scopus hoy:", scopus$total_results, "\n")
   tabla <- rscopus::gen_entries_to_df(scopus$entries)$df   # convierte la respuesta en una tabla
   print(data.frame(anio = substr(tabla[["prism:coverDate"]], 1, 4), titulo = substr(tabla[["dc:title"]], 1, 65)),
         row.names = FALSE, right = FALSE)
-}
+} else cat("Scopus no se consultó: USAR_SCOPUS está en FALSE.\n")
 # %% [md]
 # ## La bitácora
 #
@@ -95,13 +81,10 @@ if (!is.null(scopus)) {
 # **Qué deberías ver.** Una tabla con OpenAlex y, si la usaste, Scopus, con la fecha de hoy.
 # %%
 # Sys.Date() da la fecha de hoy: sin fecha, el conteo no se puede comparar después.
-# rbind() junta las filas; las de una base que no se consultó quedan fuera (NULL).
 hoy <- as.character(Sys.Date())
-bitacora_api <- rbind(
-  if (!is.null(conteo)) data.frame(base = "OpenAlex", cadena = BUSQUEDA, fecha = hoy, registros = conteo$count),
-  if (!is.null(scopus)) data.frame(base = "Scopus", cadena = paste0("TITLE-ABS-KEY(", BUSQUEDA, ")"), fecha = hoy,
-                                   registros = as.integer(scopus$total_results)))
-if (!is.null(bitacora_api)) {
-  write.csv(bitacora_api, "bitacora_api.csv", row.names = FALSE)
-  print(bitacora_api[, c("base", "fecha", "registros")], row.names = FALSE)
-}
+bitacora_api <- data.frame(base = "OpenAlex", cadena = BUSQUEDA, fecha = hoy, registros = conteo$count)
+# Si consultaste Scopus, rbind() agrega su fila debajo.
+if (USAR_SCOPUS) bitacora_api <- rbind(bitacora_api,
+  data.frame(base = "Scopus", cadena = paste0("TITLE-ABS-KEY(", BUSQUEDA, ")"), fecha = hoy, registros = as.integer(scopus$total_results)))
+write.csv(bitacora_api, "bitacora_api.csv", row.names = FALSE)
+print(bitacora_api[, c("base", "fecha", "registros")], row.names = FALSE)
