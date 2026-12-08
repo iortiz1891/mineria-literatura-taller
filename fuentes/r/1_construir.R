@@ -39,6 +39,9 @@
 #
 # **Qué deberías ver.** Nada. Si la celda termina sin la palabra `Error`, salió bien.
 # %%
+# dplyr (ordenar y contar tablas) y stringr (buscar en textos) ya vienen en Colab; se instalan si faltan.
+for (p in c("dplyr", "stringr")) if (!requireNamespace(p, quietly = TRUE)) install.packages(p)
+suppressPackageStartupMessages({ library(dplyr); library(stringr) })
 # Las tablas del curso están en GitHub. leer() abre una directo desde ahí: no hay que bajar ni subir
 # archivos (sirve en Colab y en tu computadora). encoding = "UTF-8" conserva acentos y eñes.
 BASE <- "https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/datos/"
@@ -88,7 +91,8 @@ leer <- function(f) read.csv(paste0(BASE, f), encoding = "UTF-8", check.names = 
 # El corpus es el conjunto de documentos que se analiza. La bitácora anota dónde y cuándo se buscó.
 # Verás una tabla con esas búsquedas y el total de registros (un registro = una ficha de documento).
 bitacora <- leer("bitacora_busqueda.csv"); crudo <- leer("corpus_crudo.csv")
-print(bitacora[, c("base", "idioma", "registros", "fecha")])
+# select() elige columnas. El símbolo |> pasa la tabla a la siguiente función: "toma bitacora y elige…".
+bitacora |> select(base, idioma, registros, fecha)
 cat(nrow(crudo), "registros\n")
 # %% [md]
 # ## Mirar antes de analizar
@@ -108,15 +112,14 @@ cat(nrow(crudo), "registros\n")
 #
 # **Cuidado:** que haya más publicaciones en un año no demuestra que haya habido más adaptación ese año. Solo dice qué se publicó y quedó en la base.
 # %%
-# Exploración rápida: tipos de documento más comunes, idiomas, cuántos no tienen resumen
-# y una gráfica de barras de registros por año desde 2000 (puedes cambiar ese año).
-# table() cuenta cuántas veces aparece cada valor; sort(decreasing = TRUE) pone primero los más
-# frecuentes; head(…, 8) deja los 8 primeros. crudo$tipo es la columna "tipo" de la tabla.
-print(head(sort(table(crudo$tipo), decreasing = TRUE), 8))
-print(sort(table(crudo$idioma), decreasing = TRUE))
-cat("Sin resumen:", sum(crudo$resumen == ""), "\n")   # sum() de TRUE/FALSE cuenta los TRUE
-# barplot() dibuja barras; crudo$anio[crudo$anio >= 2000] se queda solo con los años desde 2000.
-barplot(table(crudo$anio[crudo$anio >= 2000]), las = 2, main = "Registros por año (2026 incompleto)", ylab = "registros")
+# count() cuenta cuántos registros hay de cada valor; sort = TRUE pone primero los más frecuentes.
+crudo |> count(tipo, sort = TRUE) |> head(8)   # los 8 tipos más comunes
+crudo |> count(idioma, sort = TRUE)
+# filter() deja solo las filas que cumplen la condición: aquí, las que no tienen resumen.
+cat("Sin resumen:", crudo |> filter(resumen == "") |> nrow(), "\n")
+# Registros por año desde 2000 (puedes cambiar ese año) y una gráfica de barras.
+por_anio <- crudo |> filter(anio >= 2000) |> count(anio)
+barplot(n ~ anio, data = por_anio, las = 2, main = "Registros por año (2026 incompleto)", ylab = "registros")
 # %% [md]
 # ## Prueba de sensibilidad
 #
@@ -124,16 +127,17 @@ barplot(table(crudo$anio[crudo$anio >= 2000]), las = 2, main = "Registros por a�
 #
 # **Qué vamos a hacer.** Una versión sencilla de esa idea: contar en cuántos **títulos** aparecen ciertas palabras.
 #
-# **Qué deberías ver.** `maize -> 22` y `coffee -> 18`.
+# **Qué deberías ver.** `maize 22` y `coffee 18`.
 #
 # **Prueba tú:** cambia `"maize"` y `"coffee"` por otras palabras, como `"bean"` o `"livestock"`.
 #
 # **Ojo:** esto cuenta palabras en títulos. No comprueba que un estudio concreto esté en el corpus. Además, los títulos en español dicen "maíz" o "café", y esas formas no se cuentan al buscar en inglés.
 # %%
-# Cuenta cuántos títulos contienen cada palabra, sin distinguir mayúsculas.
+# en_titulos() cuenta cuántos títulos contienen una palabra, sin distinguir mayúsculas.
+# str_detect() responde TRUE o FALSE para cada título; sum() cuenta los TRUE.
+en_titulos <- function(palabra) sum(str_detect(crudo$titulo, regex(palabra, ignore_case = TRUE)))
 # Cambia "maize" y "coffee" por palabras de tus estudios conocidos. Un 0 indica que no aparece en ningún título.
-# grepl() responde TRUE o FALSE para cada título: ¿contiene la palabra? sum() cuenta los TRUE.
-for (c in c("maize", "coffee")) cat(c, "->", sum(grepl(c, crudo$titulo, ignore.case = TRUE)), "\n")
+sapply(c("maize", "coffee"), en_titulos)
 # %% [md]
 # ## Tu entregable
 #
@@ -151,7 +155,7 @@ for (c in c("maize", "coffee")) cat(c, "->", sum(grepl(c, crudo$titulo, ignore.c
 # %%
 # Cambia "drought" por el sinónimo que quieras probar. Solo revisa títulos, no resúmenes.
 SINONIMO <- "drought"
-cat(sum(grepl(SINONIMO, crudo$titulo, ignore.case = TRUE)), "títulos contienen", SINONIMO, "\n")
+cat(en_titulos(SINONIMO), "títulos contienen", SINONIMO, "\n")
 # %% [md]
 # ## En resumen
 #

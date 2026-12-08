@@ -203,9 +203,9 @@ writeLines(cadena_limpia, "cadena.txt")
 # Busca desde el inicio de palabra: "farmers" no encuentra "farmer", pero "farm" encontraría ambos.
 tiene <- function(docs, lista) {
   # paste(collapse = "|") une los términos con |, que en una expresión regular significa "o".
-  # \\b marca el inicio de palabra. perl = TRUE usa ese tipo de expresión regular.
-  patron <- paste0("\\b(", paste(tolower(lista), collapse = "|"), ")")
-  grepl(patron, tolower(docs), perl = TRUE)
+  # \\b marca el inicio de palabra.
+  patron <- paste0("\\b(", paste(lista, collapse = "|"), ")")
+  str_detect(docs, regex(patron, ignore_case = TRUE))   # ignore_case = TRUE: sin distinguir mayúsculas
 }
 # Para cada documento revisa los tres conceptos. "Recuperado" significa que cumple los tres.
 # Verás cuántos documentos cumplen cada concepto y cuántos cumplen todos.

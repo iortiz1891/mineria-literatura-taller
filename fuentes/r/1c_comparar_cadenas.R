@@ -17,24 +17,21 @@
 #
 # La **bitácora** guarda qué se buscó, cuándo y cuántos registros salieron. Fíjate en las palabras que se agregaron en la vuelta 2: `resilience`, `coping`, `smallholders` y `maize`.
 # %%
-# El ciclo "for" imprime cada vuelta en líneas separadas para leerla mejor.
 bitacora <- leer("bitacora_cadena_ampliada.csv")   # leer() se preparó al inicio del cuaderno
-for (i in seq_len(nrow(bitacora))) {
-  cat("VUELTA", bitacora$vuelta[i], "·", bitacora$registros[i], "registros ·", bitacora$fecha[i], "\n")
-  # sub() quita el prefijo técnico del filtro de OpenAlex y deja solo la cadena.
-  cat(sub("title_and_abstract.search:", "", bitacora$filtro[i]), "\n\n")
-}
+bitacora |> select(vuelta, registros, fecha)
+# str_remove() quita el prefijo técnico del filtro de OpenAlex; writeLines() muestra cada cadena en su línea.
+writeLines(str_remove(bitacora$filtro, "title_and_abstract.search:"))
 # %% [md]
 # ## 2. Los registros nuevos
 #
 # La vuelta 2 trae 176 registros más que la vuelta 1. Aquí hay **175**: se quitó uno que el corpus ya tenía por la búsqueda en español.
 # %%
 # Cada fila es un documento que la cadena del taller no encontró.
-nuevos <- leer("nuevos_cadena_ampliada.csv")
-nuevos$texto <- tolower(paste(nuevos$titulo, nuevos$resumen))   # título y resumen juntos, en minúsculas
+# mutate() agrega una columna: título y resumen juntos, en minúsculas (str_to_lower).
+nuevos <- leer("nuevos_cadena_ampliada.csv") |> mutate(texto = str_to_lower(paste(titulo, resumen)))
 cat("Registros nuevos:", nrow(nuevos), "\n\n")
 cat("El estudio del Soconusco:\n")
-print(nuevos[grepl("soconusco", tolower(nuevos$titulo)), c("anio", "titulo", "doi")], row.names = FALSE)
+nuevos |> filter(str_detect(texto, "soconusco")) |> select(anio, titulo, doi)
 # %% [md]
 # ## 3. ¿Qué palabra nueva trae qué?
 #
@@ -44,13 +41,12 @@ print(nuevos[grepl("soconusco", tolower(nuevos$titulo)), c("anio", "titulo", "do
 #
 # La última fila cuenta cuántos mencionan *New Mexico* (Nuevo México, Estados Unidos): coinciden con la palabra `Mexico` aunque no sean de nuestro país.
 # %%
-# grepl() responde TRUE o FALSE: ¿aparece el patrón en el texto? sum() cuenta los TRUE.
+# str_detect() responde TRUE o FALSE: ¿aparece el patrón en el texto? sum() cuenta los TRUE.
 patrones <- c("resilience / resilient" = "resilien", "coping" = "\\bcoping\\b",
               "smallholder(s)" = "smallholder", "maize" = "\\bmaize\\b", "New Mexico (ruido posible)" = "new mexico")
 # Los patrones son expresiones regulares: \\b marca el borde de una palabra, así "coping" no
 # encuentra "escoping". sapply() aplica la cuenta a cada patrón y devuelve un número por patrón.
-data.frame(palabra = names(patrones),
-           registros = sapply(patrones, function(p) sum(grepl(p, nuevos$texto))), row.names = NULL)
+sapply(patrones, function(p) sum(str_detect(nuevos$texto, p)))
 # %% [md]
 # ## 4. Leer una muestra al azar
 #
@@ -64,19 +60,14 @@ data.frame(palabra = names(patrones),
 #
 # Para cada uno anota: **`s`** (sí), **`n`** (no) o **`d`** (duda). Lee sin ver las respuestas de tu compañera o compañero.
 # %%
-# sample() elige 20 filas al azar. Se muestra el título y el inicio del resumen.
-set.seed(2026)   # fija el azar: todos ven los mismos 20 registros
-muestra <- nuevos[sample(nrow(nuevos), 20), ]
-for (i in seq_len(nrow(muestra))) {
-  cat("-----", i, "-----\n")
-  cat(strwrap(muestra$titulo[i], 90), sep = "\n")   # strwrap() corta el texto en líneas de 90 caracteres
-  cat("\n")
-  res <- muestra$resumen[i]
-  if (is.na(res) || res == "") res <- "(sin resumen: decide con el título)"
-  if (nchar(res) > 700) res <- paste0(substr(res, 1, 700), " […]")
-  cat(strwrap(res, 90), sep = "\n")
-  cat("Enlace:", muestra$doi[i], "\n\n")
-}
+# slice_sample() elige 20 filas al azar. set.seed() fija el azar: todos ven los mismos 20.
+set.seed(2026)
+muestra <- nuevos |> slice_sample(n = 20) |>
+  # str_trunc() corta el resumen a 700 caracteres; si no hay resumen, se avisa.
+  mutate(resumen = if_else(is.na(resumen) | resumen == "", "(sin resumen: decide con el título)", str_trunc(resumen, 700)))
+# Se muestra cada documento: número, título, resumen y enlace. str_wrap() corta el texto en líneas de 90 caracteres.
+for (i in 1:20) cat("----- ", i, " -----\n", str_wrap(muestra$titulo[i], 90), "\n\n",
+                    str_wrap(muestra$resumen[i], 90), "\nEnlace: ", muestra$doi[i], "\n\n", sep = "")
 # %% [md]
 # ## 5. Anota tus decisiones
 #
