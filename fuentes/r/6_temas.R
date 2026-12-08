@@ -265,7 +265,7 @@ if (USAR_API) {
 # %% [md]
 # ### El mapa
 #
-# **Qué vamos a hacer.** Dibujar cada documento en el plano (UMAP a 2 dimensiones). Los documentos sin tema van en gris; los de cada tema, en su color, con el nombre que puso la IA y una línea hasta el centro del grupo. Se guarda `mapa_temas.png`.
+# **Qué vamos a hacer.** Dibujar cada documento en el plano (UMAP a 2 dimensiones). Los documentos sin tema van en gris; los de cada tema, en su color con un brillo suave, y el nombre que puso la IA alrededor, con una línea hasta el centro del grupo (las líneas no se cruzan). Se guarda `mapa_temas.png`.
 #
 # **Cómo leerlo.** Puntos cercanos tienen textos de significado parecido. Las distancias largas y la forma general no se interpretan: UMAP conserva sobre todo a los vecinos cercanos.
 #
@@ -277,28 +277,40 @@ if (USAR_API) {
 sin <- mapa$tema == -1
 centro <- aggregate(cbind(x, y) ~ tema, mapa[!sin, ], median)
 centro$nombre <- temas_bt$nombre_ia[match(centro$tema, temas_bt$tema)]
-# Las etiquetas van en un círculo por fuera de la nube, repartidas a distancias iguales
-# y en el mismo orden (ángulo) que los temas, para que no se encimen.
-cx <- mean(centro$x); cy <- mean(centro$y); radio <- 1.12 * max(sqrt((mapa$x - cx)^2 + (mapa$y - cy)^2))
-n <- nrow(centro); angulo <- atan2(centro$y - cy, centro$x - cx); orden <- order(angulo)
-paso <- 2 * pi * (seq_len(n) - 1) / n
-inicio <- atan2(mean(sin(angulo[orden] - paso)), mean(cos(angulo[orden] - paso)))   # giro que deja cada etiqueta cerca de su tema
-centro$a[orden] <- inicio + paso
-centro$ex <- cx + radio * cos(centro$a); centro$ey <- cy + radio * sin(centro$a)
-# Un color por tema; los vecinos en el círculo reciben colores distintos.
-paleta <- c("#1b9e77", "#d95f02", "#7570b3", "#e7298a", "#66a61e", "#e6ab02", "#a6761d", "#1f78b4", "#b2182b", "#6a3d9a",
-            "#33a02c", "#ff7f00", "#00a6d6", "#01665e", "#8c510a", "#2166ac", "#999933", "#5d6785", "#d6604d")
-color <- setNames(character(n), centro$tema); color[orden] <- paleta[(seq_len(n) * 7) %% length(paleta) + 1]
+# Las etiquetas van en un óvalo por fuera de la nube, repartidas a distancias iguales.
+cx <- mean(range(mapa$x)); cy <- mean(range(mapa$y)); radio <- 1.1 * max(sqrt((mapa$x - cx)^2 + (mapa$y - cy)^2))
+rx <- 1.3 * radio; ry <- radio   # más ancho que alto, como la diapositiva
+n <- nrow(centro); a <- 2 * pi * (seq_len(n) - 1) / n
+lugar <- order(atan2(centro$y - cy, centro$x - cx))   # primer reparto: por ángulo
+# Cada tema se queda con el lugar más cercano posible: se intercambian lugares
+# mientras eso acorte las líneas. Al final, ninguna línea cruza a otra.
+largo <- function(i, k) sqrt((centro$x[i] - cx - rx * cos(a[k]))^2 + (centro$y[i] - cy - ry * sin(a[k]))^2)
+repeat {
+  cambio <- FALSE
+  for (i in 1:(n - 1)) for (j in (i + 1):n)
+    if (largo(i, lugar[j]) + largo(j, lugar[i]) < largo(i, lugar[i]) + largo(j, lugar[j]) - 1e-9) {
+      lugar[c(i, j)] <- lugar[c(j, i)]; cambio <- TRUE }
+  if (!cambio) break
+}
+centro$a <- a[lugar]
+centro$ex <- cx + rx * cos(centro$a); centro$ey <- cy + ry * sin(centro$a)
+# Un color por tema (tonos repartidos; vecinos en el círculo con tonos distintos).
+tono <- (lugar * 7) %% n * 360 / n
+color <- setNames(hcl(tono, 70, 55), centro$tema)       # puntos
+color_txt <- setNames(hcl(tono, 60, 35), centro$tema)   # nombres, más oscuros
 dibujar_mapa <- function() {
   par(mar = c(0, 0, 0, 0), bg = "white")
-  plot(NA, xlim = cx + c(-1.6, 1.6) * radio, ylim = cy + c(-1.08, 1.08) * radio, asp = 1, axes = FALSE, xlab = "", ylab = "")
-  points(mapa$x[sin], mapa$y[sin], pch = 16, cex = 0.5, col = "grey80")
+  plot(NA, xlim = cx + c(-1.75, 1.75) * radio, ylim = cy + c(-1.22, 1.22) * radio, asp = 1, axes = FALSE, xlab = "", ylab = "")
+  points(mapa$x[sin], mapa$y[sin], pch = 16, cex = 0.45, col = "grey65")
   col <- color[as.character(mapa$tema[!sin])]
-  points(mapa$x[!sin], mapa$y[!sin], pch = 16, cex = 2.6, col = adjustcolor(col, 0.15))   # halo
-  points(mapa$x[!sin], mapa$y[!sin], pch = 16, cex = 0.8, col = col)
-  segments(centro$ex, centro$ey, centro$x, centro$y, col = "grey35", lwd = 0.7)
-  text(centro$ex, centro$ey, sapply(centro$nombre, function(s) paste(strwrap(s, 22), collapse = "\n")),
-       col = color[as.character(centro$tema)], cex = 0.85, font = 2, pos = ifelse(cos(centro$a) < 0, 2, 4), offset = 0.3)
+  for (k in c(3.5, 2.2)) points(mapa$x[!sin], mapa$y[!sin], pch = 16, cex = k, col = adjustcolor(col, 0.06))   # brillo suave
+  points(mapa$x[!sin], mapa$y[!sin], pch = 16, cex = 0.5, col = col)
+  segments(centro$ex, centro$ey, centro$x, centro$y, col = "grey30", lwd = 0.7)
+  nombre <- sapply(centro$nombre, function(s) paste(strwrap(s, 18), collapse = "\n"))
+  for (i in seq_len(n))   # el borde de la etiqueta toca el final de su línea
+    text(centro$ex[i], centro$ey[i], nombre[i], col = color_txt[i], cex = 1.05,
+         adj = c(0.5 - 0.6 * cos(centro$a[i]), 0.5 - 0.75 * sin(centro$a[i])))
+  box(col = "grey75")
 }
 options(repr.plot.width = 12, repr.plot.height = 9)
 dibujar_mapa()
