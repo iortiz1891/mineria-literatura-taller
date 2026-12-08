@@ -52,11 +52,11 @@ cat(nrow(inc), "registros incluidos de forma PROVISIONAL (cribado por un modelo,
 # | 4. Describir (c-TF-IDF) | Busca las palabras más propias de cada grupo. |
 # | 5. Nombrar (IA) | Un modelo de lenguaje (Claude) lee las palabras y cuatro títulos de cada tema y propone un nombre. |
 #
-# **¿Por qué reducir de 384 a 5?** Con 384 dimensiones, todas las distancias se parecen: cada texto queda casi igual de lejos de todos los demás, y HDBSCAN no encuentra dónde hay "muchos textos juntos". Con 5 dimensiones, los grupos densos vuelven a notarse. Se usan 5 porque es el valor por defecto de BERTopic: bastan para no perder la estructura y son pocas para que el agrupamiento funcione. El mapa de la sección 6 usa otra reducción, a **2**, solo para poder dibujarlo.
+# **¿Por qué reducir de 384 a 5?** Con 384 dimensiones, todas las distancias se parecen: cada texto queda casi igual de lejos de todos los demás, y HDBSCAN no encuentra dónde hay "muchos textos juntos". Con 5 dimensiones, los grupos densos vuelven a notarse. Se usan 5 porque es el valor por defecto de BERTopic: bastan para no perder la estructura y son pocas para que el agrupamiento funcione. El mapa de la sección 7 usa otra reducción, a **2**, solo para poder dibujarlo.
 #
 # Cada paso tiene ajustes, y cada ajuste es una decisión que se reporta.
 #
-# **Los datos están congelados.** BERTopic solo existe en Python y tarda en instalarse en Colab. Se calculó al preparar el curso y aquí se abre el resultado: el tema de cada documento, su posición en el mapa y el nombre que le puso la IA. Ajustes usados: UMAP con 15 vecinos y semilla 42; HDBSCAN con grupos de 6 documentos o más, método `leaf`.
+# **Los datos están congelados.** BERTopic solo existe en Python y tarda en instalarse en Colab. Se calculó al preparar el curso con el código de la sección 3, y aquí se abre el resultado: el tema de cada documento, su posición en el mapa y el nombre que le puso la IA. Ajustes usados: UMAP con 15 vecinos y semilla 42; HDBSCAN con grupos de 6 documentos o más, método `leaf`.
 # %% [md]
 # ### 2. Abrir los temas
 #
@@ -71,7 +71,62 @@ mapa$idioma <- corpus$idioma[match(mapa$id, corpus$id)]
 cat(nrow(temas_bt), "temas ·", sum(mapa$tema == -1), "documentos sin tema de", nrow(mapa), "\n")
 print(temas_bt[, c("tema", "documentos", "nombre_ia", "terminos")], row.names = FALSE, right = FALSE)
 # %% [md]
-# ### 3. Leer títulos antes de creer un nombre
+# ### 3. Cómo se calculó: el código de BERTopic
+#
+# El resultado congelado sale de un programa corto en Python: [`scripts/bertopic_temas.py`](https://github.com/iortiz1891/mineria-literatura-taller/blob/main/scripts/bertopic_temas.py). Con los mismos datos y la misma semilla da exactamente los mismos temas. Estas son sus partes, en el orden de la tabla de la sección 1.
+#
+# **0. Los textos.** Los 478 incluidos; cada texto es el título más el resumen.
+#
+# ```python
+# inc = corpus[corpus.id.isin(cribado.id[cribado.decision_modelo == 1])]
+# textos = (inc.titulo + ". " + inc.resumen.fillna("")).tolist()
+# ```
+#
+# **1. Representar.** Cada texto se vuelve un vector de 384 números.
+#
+# ```python
+# modelo = SentenceTransformer("sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
+# E = modelo.encode(textos, normalize_embeddings=True)      # 478 x 384
+# ```
+#
+# **2 a 4. Reducir, agrupar y describir.** Cada pieza se elige y se ajusta por separado; BERTopic las encadena.
+#
+# ```python
+# reducir   = UMAP(n_neighbors=15, n_components=5, min_dist=0.0, metric="cosine", random_state=42)
+# agrupar   = HDBSCAN(min_cluster_size=6, cluster_selection_method="leaf")
+# describir = CountVectorizer(stop_words=vacias, min_df=2, ngram_range=(1, 2))
+# bt = BERTopic(language="multilingual", umap_model=reducir, hdbscan_model=agrupar, vectorizer_model=describir)
+# tema, _ = bt.fit_transform(textos, E)                      # un tema por texto; -1 = sin tema
+# ```
+#
+# **Para el mapa.** Otra reducción, a 2 dimensiones, solo para dibujar.
+#
+# ```python
+# xy = UMAP(n_neighbors=15, n_components=2, min_dist=0.1, metric="cosine", random_state=42).fit_transform(E)
+# ```
+#
+# **Para nombrar.** De cada tema se guardan sus 8 palabras y los 4 títulos más cercanos al centro del grupo. Eso es lo que lee la IA (sección 5).
+#
+# **Cada número de arriba es una decisión:** 15 vecinos, 5 dimensiones, grupos de 6, método `leaf`, semilla 42. Con otros valores salen otros temas.
+#
+# **Correrlo tú (opcional).** La celda de abajo instala BERTopic en Colab, baja el programa, lo ejecuta y compara con el resultado congelado. Tarda unos **5 minutos** (instalación y descarga del modelo). Hoy déjala en `FALSE`.
+#
+# **Qué deberías ver** con `TRUE`: `19 temas · 204 sin tema` y el porcentaje de documentos con el mismo tema que el congelado. Con otra versión de las librerías puede no ser 100 %.
+# %%
+# Déjalo en FALSE para usar el resultado congelado. Con TRUE se instala BERTopic y se recalculan los temas (unos 5 minutos).
+CORRER_BERTOPIC <- FALSE
+if (CORRER_BERTOPIC) {
+  invisible(system("pip install -q bertopic umap-learn hdbscan sentence-transformers 2>&1", intern = TRUE))
+  download.file("https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/scripts/bertopic_temas.py", "bertopic_temas.py", quiet = TRUE)
+  salida <- system("python3 bertopic_temas.py 2>&1", intern = TRUE)
+  cat(grep("temas|textos|vectores", salida, value = TRUE), sep = "\n")
+  nuevo <- read.csv("salidas_py/temas_mapa.csv")
+  # Compara, documento por documento, el tema recalculado con el congelado
+  igual <- mean(nuevo$tema[match(mapa$id, nuevo$id)] == mapa$tema)
+  cat("Documentos con el mismo tema que el resultado congelado:", round(100 * igual), "%\n")
+} else cat("CORRER_BERTOPIC es FALSE: se usa el resultado congelado.\n")
+# %% [md]
+# ### 4. Leer títulos antes de creer un nombre
 #
 # **Por qué.** Un nombre corto se presta a contar una historia. Los títulos muestran de qué tratan de verdad.
 #
@@ -85,7 +140,7 @@ for (k in seq_len(nrow(temas_bt))) {
   cat(paste(" -", substr(strsplit(temas_bt$titulos[k], " | ", fixed = TRUE)[[1]], 1, 90)), sep = "\n")
 }
 # %% [md]
-# ### 4. El prompt que puso los nombres
+# ### 5. El prompt que puso los nombres
 #
 # Para cada tema se armó un texto con sus palabras principales y sus cuatro títulos más cercanos al centro del grupo, y se le dio a Claude con la instrucción de abajo.
 #
@@ -125,13 +180,13 @@ if (USAR_API) {
   print(data.frame(tema = temas_bt$tema, del_curso = temas_bt$nombre_ia, tu_corrida = tu_nombre), row.names = FALSE, right = FALSE)
 } else cat("USAR_API es FALSE: no se envió nada a la API.\n")
 # %% [md]
-# ### 5. ¿Tema o idioma?
+# ### 6. ¿Tema o idioma?
 #
 # **Por qué.** El modelo es multilingüe, pero los textos en español pueden juntarse solo por estar en español. Si el idioma no influyera, cada tema tendría una proporción de español parecida a la del conjunto.
 #
 # **Qué deberías ver.** Los 6 temas con más español, junto al conjunto (22 %). Arriba están los dos que la IA llamó "(textos en español)", con 82 % y 71 %: agrupan por **idioma**, no por asunto. "Milpa y semillas nativas" tiene 77 %.
 #
-# **Piensa:** ¿la milpa es un tema o un idioma? Lee sus títulos en la sección 3.
+# **Piensa:** ¿la milpa es un tema o un idioma? Lee sus títulos en la sección 4.
 # %%
 # Porcentaje de documentos en español en cada tema y en el conjunto de los 478.
 con_tema <- mapa[mapa$tema != -1, ]
@@ -141,13 +196,13 @@ tabla$nombre_ia <- temas_bt$nombre_ia[match(tabla$tema, temas_bt$tema)]
 print(head(tabla[order(-tabla$pct_espanol), ], 6), row.names = FALSE, right = FALSE)
 cat("En el conjunto de los 478:", round(100 * mean(mapa$idioma == "es")), "% en español\n")
 # %% [md]
-# ### 6. El mapa de temas
+# ### 7. El mapa de temas
 #
 # **Qué vamos a hacer.** Dibujar cada documento en el plano (UMAP a 2 dimensiones). Los documentos sin tema van en gris; los de cada tema, en su color con un brillo suave, y el nombre que puso la IA alrededor, con una línea hasta el centro del grupo (las líneas no se cruzan). Se guarda `mapa_temas.png`.
 #
 # **Cómo leerlo.** Puntos cercanos tienen textos de significado parecido. Las distancias largas y la forma general no se interpretan: UMAP conserva sobre todo a los vecinos cercanos.
 #
-# **Qué deberías ver.** Los grupos grandes: pesca de pequeña escala (45) y agua y riego (36). Dos temas se llaman "(textos en español)": juntan documentos por su **idioma**, no por su asunto. Es lo que viste en la sección 5.
+# **Qué deberías ver.** Los grupos grandes: pesca de pequeña escala (45) y agua y riego (36). Dos temas se llaman "(textos en español)": juntan documentos por su **idioma**, no por su asunto. Es lo que viste en la sección 6.
 #
 # **Piensa:** ¿qué temas quedan cerca entre sí? ¿Y cuáles quedan aislados, como el café?
 # %%
