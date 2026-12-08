@@ -139,7 +139,12 @@ taller |> filter(str_detect(str_to_lower(titulo), "soconusco")) |> select(base, 
 # %% [md]
 # ## 8. Lo mismo con la búsqueda ampliada
 #
-# Las cadenas ampliadas agregan sinónimos de clima (*climate variability*), de adaptación (*adaptive capacity*, *resilience*, *coping*) y de sistemas (*maize*, *coffee*, *milpa*, *fisheries*, *livestock*), en inglés y en español. Se buscaron el 7 de diciembre de 2026 en las dos bases.
+# Las cadenas ampliadas agregan sinónimos de clima, de adaptación y de sistemas productivos (en **negritas**, lo nuevo):
+#
+# - Inglés: `("climate change" OR` **`"climate variability"`**`) AND (adaptation OR` **`"adaptive capacity" OR resilience OR coping`**`) AND (agriculture OR "food security" OR farmers OR` **`smallholders OR maize OR coffee OR milpa OR fisheries OR livestock`**`) AND Mexico`
+# - Español: `("cambio climático" OR` **`"variabilidad climática"`**`) AND (adaptación OR` **`"capacidad adaptativa" OR resiliencia OR afrontamiento`**`) AND (agricultura OR "seguridad alimentaria" OR campesinos OR agricultores OR` **`maíz OR café OR milpa OR pesca OR ganadería`**`) AND México`
+#
+# Se buscaron el 7 de diciembre de 2026 en OpenAlex (título y resumen) y en Scopus (`TITLE-ABS-KEY`: título, resumen y palabras clave). Anótalas en tu bitácora como una vuelta nueva de la búsqueda.
 #
 # Se repiten los pasos 3 a 7 con los mismos atajos.
 #
