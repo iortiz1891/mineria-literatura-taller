@@ -259,7 +259,7 @@ write.csv(r[, c("id", "titulo", "puntaje")], file.path(SAL, "ranking_cribado.csv
 # Puedes cambiar MODELO y CRITERIOS.
 USAR_API <- FALSE
 MODELO <- "claude-haiku-5-5"
-CRITERIOS <- "Criterios: incluir solo si trata (1) agricultura, pesca o sistemas alimentarios, (2) adaptación al cambio o variabilidad climática y (3) México. Ante la duda, incluir. Responde únicamente 1 o 0."
+CRITERIOS <- "Cribas registros para una revisión de literatura. Criterios: incluir solo si trata (1) agricultura, pesca o sistemas alimentarios, (2) adaptación al cambio o variabilidad climática y (3) México. Ante la duda, incluir. Responde únicamente 1 o 0."
 if (USAR_API) {
   for (p in c("httr2", "askpass")) if (!requireNamespace(p, quietly = TRUE)) install.packages(p)
   clave <- askpass::askpass("Clave API de Anthropic")

@@ -310,7 +310,7 @@ if USAR_MODELO_ABIERTO:
 USAR_API = False
 PROVEEDOR, MODELO = "anthropic", "claude-haiku-5-5"   # o "openai" (o compatible) y el nombre de su modelo
 URL_OPENAI = "https://api.openai.com/v1/chat/completions"
-CRITERIOS = ("Criterios: incluir solo si trata (1) agricultura, pesca o sistemas alimentarios, (2) adaptación al cambio o "
+CRITERIOS = ("Cribas registros para una revisión de literatura. Criterios: incluir solo si trata (1) agricultura, pesca o sistemas alimentarios, (2) adaptación al cambio o "
              "variabilidad climática y (3) México. Ante la duda, incluir. Responde únicamente 1 o 0.")
 # preguntar envía el texto (máximo 3000 caracteres) a la API (la puerta de entrada de un programa
 # a un servicio en internet) y devuelve 1, 0 o None.
