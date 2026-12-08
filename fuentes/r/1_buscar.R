@@ -3,49 +3,79 @@
 #
 # **Qué vas a hacer, en orden** (el mismo de las diapositivas):
 #
-# 1. Pedir la cadena a OpenAlex por API y contar cuántos registros hay hoy.
-# 2. Abrir lo que trajeron las dos bases con la cadena del taller: OpenAlex y Scopus.
-# 3. Juntarlas en una sola tabla.
-# 4. Contar qué tiene cada una y qué comparten.
-# 5. Ver idiomas y tipos de documento.
-# 6. Probar si falta un estudio que conocemos.
-# 7. Repetir todo con la búsqueda ampliada.
-# 8. Comparar las dos búsquedas.
+# 1. Descargar de OpenAlex, por API, lo que trae la cadena del taller.
+# 2. Ver cómo se descarga de Scopus.
+# 3. Abrir las copias congeladas de las dos bases y compararlas con tu descarga.
+# 4. Juntar las dos bases en una sola tabla.
+# 5. Contar qué tiene cada una y qué comparten.
+# 6. Ver idiomas y tipos de documento.
+# 7. Probar si falta un estudio que conocemos.
+# 8. Repetir todo con la búsqueda ampliada.
+# 9. Comparar las dos búsquedas.
 #
-# La base que sale del paso 7 (OpenAlex + Scopus, búsqueda ampliada) es la que se depura en la práctica 2.
+# La base que sale del paso 8 (OpenAlex + Scopus, búsqueda ampliada) es la que se depura en la práctica 2.
 #
 # **Antes de empezar: sube `scopus.csv`.** Son los registros reales que dio Scopus el 7 de diciembre de 2026 con las dos cadenas (la del taller y la ampliada). Descárgalo del enlace que te dio el instructor y arrástralo al panel de archivos de Colab (ícono de carpeta, a la izquierda). Debe llamarse exactamente `scopus.csv`. **No lo subas a un repositorio público ni lo compartas fuera del curso:** los registros de Scopus tienen condiciones de uso.
 #
 # **Cómo usar Colab.** Ejecuta las celdas en orden con el botón de play o con **Shift+Enter**. Las líneas que empiezan con `#` dentro del código son notas para ti.
 # %% [md]
-# ## 1. Pedir la cadena a OpenAlex por API
+# ## 1. Descargar de OpenAlex por API
 #
-# La cadena del taller, en inglés, tiene tres bloques unidos con `AND`; dentro de cada bloque, los sinónimos van con `OR`:
+# La cadena del taller tiene tres bloques unidos con `AND`; dentro de cada bloque, los sinónimos van con `OR`. Se busca en inglés y en español:
 #
-# `("climate change" AND adaptation) AND (agriculture OR "food security" OR farmers) AND Mexico`
+# - `("climate change" AND adaptation) AND (agriculture OR "food security" OR farmers) AND Mexico`
+# - `("cambio climático" AND adaptación) AND (agricultura OR "seguridad alimentaria" OR campesinos OR agricultores) AND México`
 #
-# El paquete **openalexR** arma la dirección de la API por ti. `oa_query()` la muestra; `oa_fetch(..., count_only = TRUE)` cuenta cuántos registros hay hoy, sin descargarlos.
+# El paquete **openalexR** arma la dirección de la API por ti. `oa_query()` la muestra, para que veas qué se le pide a OpenAlex. `oa_fetch()` **descarga** los registros: una línea por cadena. `title_and_abstract.search` dice que se busca en título y resumen.
 #
-# **Qué deberías ver.** La dirección y un número de varios cientos (el 2 de diciembre de 2026 eran 372). Tu número puede ser otro: la base cambia cada día. Anótalo en tu **bitácora** con la base, la cadena, los campos (título y resumen) y la fecha.
+# **Qué deberías ver.** La dirección, y después cuántos registros bajaste con cada cadena (el 2 de diciembre de 2026 eran 372 en inglés y 52 en español). Tu número puede ser otro: la base cambia cada día. Anótalo en tu **bitácora** con la base, la cadena, los campos y la fecha. Tarda unos segundos.
 # %%
 # Un paquete es un conjunto de funciones extra. Se instala solo si falta.
 for (p in c("openalexR", "dplyr", "stringr")) if (!requireNamespace(p, quietly = TRUE)) install.packages(p)
 suppressPackageStartupMessages({ library(openalexR); library(dplyr); library(stringr) })
-CADENA <- '("climate change" AND adaptation) AND (agriculture OR "food security" OR farmers) AND Mexico'
-oa_query(entity = "works", title_and_abstract.search = CADENA)
-oa_fetch(entity = "works", title_and_abstract.search = CADENA, count_only = TRUE, verbose = FALSE)$count
+CADENA_EN <- '("climate change" AND adaptation) AND (agriculture OR "food security" OR farmers) AND Mexico'
+CADENA_ES <- '("cambio climático" AND adaptación) AND (agricultura OR "seguridad alimentaria" OR campesinos OR agricultores) AND México'
+oa_query(entity = "works", title_and_abstract.search = CADENA_EN)
+mi_descarga <- bind_rows(
+  en = oa_fetch(entity = "works", title_and_abstract.search = CADENA_EN, verbose = FALSE),
+  es = oa_fetch(entity = "works", title_and_abstract.search = CADENA_ES, verbose = FALSE),
+  .id = "cadena")
+count(mi_descarga, cadena)
 cat("Fecha de hoy:", format(Sys.Date()), "\n")
 # %% [md]
-# ## 2. Abrir las dos bases: búsqueda del taller
+# Así se ve lo que bajaste: cada fila es un documento, con su identificador, título, año, tipo e idioma.
+# %%
+mi_descarga |> select(id, title, publication_year, type, language) |> head()
+# %% [md]
+# ## 2. Cómo se descarga de Scopus
 #
-# Desde aquí se usan descargas **congeladas** (hechas en una fecha fija), para que todo el grupo vea los mismos números:
+# Scopus pide permiso: una cuenta de tu institución o una clave personal. Hay dos caminos.
 #
-# - **OpenAlex**, 2 de diciembre de 2026: la cadena en inglés y la misma en español. Está en el repositorio del curso.
+# **A · En la página** (scopus.com, desde la red de tu institución):
+#
+# 1. *Advanced document search* y pega: `TITLE-ABS-KEY(("climate change" AND adaptation) AND (agriculture OR "food security" OR farmers) AND Mexico)`. `TITLE-ABS-KEY` busca en título, resumen y palabras clave.
+# 2. Selecciona todos los resultados y elige *Export* → *CSV*.
+# 3. Marca los campos que quieras (título, DOI, año, revista, tipo de documento, idioma, resumen) y descarga.
+#
+# **B · Por programa**, con el paquete **rscopus** y tu clave. La clave **nunca** se escribe en el cuaderno: `getPass()` la pide en un recuadro oculto. Si tienes clave, quita los `#` de la celda de abajo y ejecútala; si no, sáltala.
+#
+# Para seguir, todos usamos `scopus.csv`: es lo que dio Scopus el 7 de diciembre con el camino B.
+# %%
+# install.packages(c("rscopus", "getPass")); library(rscopus)
+# set_api_key(getPass::getPass("Clave de Scopus: "))
+# mi_scopus <- scopus_search(paste0("TITLE-ABS-KEY(", CADENA_EN, ")"), view = "STANDARD")
+# mi_scopus$total_results
+# %% [md]
+# ## 3. Abrir las copias congeladas y comparar
+#
+# Para que todo el grupo vea los mismos números, desde aquí se usan descargas **congeladas** (hechas en una fecha fija):
+#
+# - **OpenAlex**, 2 de diciembre de 2026: lo mismo que acabas de bajar, pero ese día. Está en el repositorio del curso.
 # - **Scopus**, 7 de diciembre de 2026: la cadena en inglés. Está en tu `scopus.csv`.
 #
 # Cada base nombra distinto sus columnas. `transmute()` deja las dos con **los mismos nombres**. Como lo haremos dos veces (aquí y con la búsqueda ampliada), se guarda en dos atajos: `de_openalex()` y `de_scopus()`.
 #
-# **Qué deberías ver.** `424` registros de OpenAlex y `184` de Scopus.
+# **Qué deberías ver.** Tu descarga de hoy junto a la congelada (`424`), y `184` registros de Scopus. Si tu número es distinto de 424, es porque OpenAlex cambió desde el 2 de diciembre: por eso se anota la fecha.
 # %%
 BASE <- "https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/datos/"
 scopus <- read.csv("scopus.csv", check.names = FALSE)
@@ -56,9 +86,9 @@ de_scopus <- function(busqueda) scopus |> filter(Busqueda == busqueda) |>
   transmute(base = "Scopus", cadena = Cadena, id = EID, doi = DOI, titulo = Title, anio = Year)
 oa_taller <- de_openalex("corpus_crudo.csv")
 sc_taller <- de_scopus("taller")
-cat("OpenAlex:", nrow(oa_taller), "| Scopus:", nrow(sc_taller), "\n")
+cat("OpenAlex hoy:", nrow(mi_descarga), "| OpenAlex congelado:", nrow(oa_taller), "| Scopus:", nrow(sc_taller), "\n")
 # %% [md]
-# ## 3. Juntarlas en una sola tabla
+# ## 4. Juntarlas en una sola tabla
 #
 # `bind_rows()` pone una tabla debajo de la otra. La columna `base` dice de dónde viene cada registro.
 #
@@ -71,7 +101,7 @@ juntar <- function(oa, sc) bind_rows(oa, sc) |> mutate(clave = coalesce(na_if(st
 taller <- juntar(oa_taller, sc_taller)
 count(taller, base, cadena)
 # %% [md]
-# ## 4. ¿Qué tiene cada una y qué comparten?
+# ## 5. ¿Qué tiene cada una y qué comparten?
 #
 # Con las claves se cuenta en una línea cada cosa:
 #
@@ -90,7 +120,7 @@ comparar <- function(j) {
 comparar(taller)
 cat("IDs repetidos dentro de OpenAlex:", sum(duplicated(oa_taller$id)), "\n")
 # %% [md]
-# ## 5. Idiomas y tipos de documento
+# ## 6. Idiomas y tipos de documento
 #
 # `count()` cuenta cuántos registros hay de cada valor. Solo OpenAlex trae idioma y tipo; el archivo de Scopus no.
 #
@@ -99,7 +129,7 @@ cat("IDs repetidos dentro de OpenAlex:", sum(duplicated(oa_taller$id)), "\n")
 count(oa_taller, idioma, sort = TRUE)
 count(oa_taller, tipo, sort = TRUE)
 # %% [md]
-# ## 6. ¿Falta algo?
+# ## 7. ¿Falta algo?
 #
 # Una cadena se prueba con estudios que ya sabes relevantes. Uno: el de los **caficultores del Soconusco**, Chiapas (2014).
 #
@@ -107,11 +137,11 @@ count(oa_taller, tipo, sort = TRUE)
 # %%
 taller |> filter(str_detect(str_to_lower(titulo), "soconusco")) |> select(base, anio, titulo)
 # %% [md]
-# ## 7. Lo mismo con la búsqueda ampliada
+# ## 8. Lo mismo con la búsqueda ampliada
 #
 # Las cadenas ampliadas agregan sinónimos de clima (*climate variability*), de adaptación (*adaptive capacity*, *resilience*, *coping*) y de sistemas (*maize*, *coffee*, *milpa*, *fisheries*, *livestock*), en inglés y en español. Se buscaron el 7 de diciembre de 2026 en las dos bases.
 #
-# Se repiten los pasos 2 a 6 con los mismos atajos.
+# Se repiten los pasos 3 a 7 con los mismos atajos.
 #
 # **Qué deberías ver.** OpenAlex 687 + 110 = **797**; Scopus 372 + 3 = **375**; juntas, **1172 registros**. Y ahora el Soconusco sí aparece, en las dos bases.
 # %%
@@ -122,7 +152,7 @@ count(ampliada, base, cadena)
 cat("Total:", nrow(ampliada), "registros\n")
 ampliada |> filter(str_detect(str_to_lower(titulo), "soconusco")) |> select(base, anio, titulo)
 # %% [md]
-# ## 8. Comparar las dos búsquedas
+# ## 9. Comparar las dos búsquedas
 #
 # **Qué deberías ver.**
 #
@@ -140,7 +170,7 @@ count(oa_ampliada, idioma, sort = TRUE)
 # %% [md]
 # ## En resumen
 #
-# 1. La misma cadena se busca en dos bases y cada búsqueda se anota en la bitácora con su fecha.
+# 1. Una cadena se descarga por API en una línea; la misma cadena se busca en dos bases y cada búsqueda se anota en la bitácora con su fecha.
 # 2. Juntas, las bases tienen registros repetidos: el mismo documento en las dos, o dos veces en una.
 # 3. Ninguna base tiene todo: cada una trae documentos que la otra no.
 # 4. La cadena se prueba con estudios conocidos y se amplía; ganar sensibilidad cuesta lectura.
@@ -150,6 +180,7 @@ count(oa_ampliada, idioma, sort = TRUE)
 #
 # | Lo que pasa | Qué hacer |
 # |---|---|
+# | La descarga de OpenAlex falla o tarda (error 429) | Mucha gente consulta a la vez: espera un minuto y vuelve a ejecutar la celda. |
 # | `cannot open file 'scopus.csv'` | Sube el archivo al panel de archivos de Colab, con ese nombre exacto. |
 # | `could not find function` u `object not found` | No ejecutaste una celda anterior. Ejecuta desde arriba. |
 # | La celda habla de Python | Cambia el entorno de ejecución a R. |

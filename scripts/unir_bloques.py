@@ -17,7 +17,7 @@ BLOQUES = [
 TARJETAS = {
  "1": ("La cadena del taller y la ampliada, buscadas en OpenAlex (repositorio del curso) y en Scopus (`scopus.csv`, que comparte el instructor)",
        "Si la cadena ampliada vale lo que cuesta leer", "Cuánto trae cada base, qué comparten, idiomas y tipos, y la base completa de la búsqueda ampliada: 1172 registros",
-       "🔴 **En vivo** solo el paso 1 (tu número puede no coincidir con el del curso). 🧊 **Congelado** desde el paso 2: OpenAlex del 2 y 7 de diciembre, Scopus del 7 de diciembre.",
+       "🔴 **En vivo** el paso 1: descargas de OpenAlex por API (tu número puede no coincidir con el del curso). 🧊 **Congelado** desde el paso 3: OpenAlex del 2 y 7 de diciembre, Scopus del 7 de diciembre.",
        "«Dos idiomas, dos búsquedas, 424 registros», «La misma búsqueda en OpenAlex y en Scopus», «Primera mirada: qué tipo de documentos llegaron» y «Ampliamos las cadenas»",
        "Práctica 2: depurar la base completa."),
  "2": ("La base completa de la práctica 1: 797 registros de OpenAlex y 375 de Scopus (búsqueda ampliada)",
