@@ -31,7 +31,7 @@
 #
 # - **Componente mayor:** el grupo conectado más grande. Dentro de él se puede llegar de cualquier nodo a otro siguiendo líneas.
 # - **Comunidad:** grupo de nodos más unidos entre sí que con el resto (método de **Louvain**).
-# - **Modularidad:** qué tan separadas quedan las comunidades. Más alta, más separadas.
+# - **Modularidad (Q):** qué tan separadas quedan las comunidades. Compara los enlaces dentro de cada grupo con los que habría si las líneas se repartieran al azar. 0 = como al azar; arriba de 0.3 ya hay grupos claros. Louvain busca justo la Q más alta: una Q alta dice que los grupos existen en la red, no que sean temas reales.
 # - **ARI** (índice de Rand ajustado): compara dos formas de agrupar. 1 = iguales; cerca de 0 = parecido como al azar. Aquí se repite el agrupamiento con 20 semillas distintas y se reporta el ARI mediano. La **semilla** fija el azar.
 #
 # **Qué deberías ver.** `478 registros incluidos de forma PROVISIONAL`. Los avisos sobre objetos `masked` al cargar `igraph` son normales.
