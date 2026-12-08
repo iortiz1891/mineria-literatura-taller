@@ -7,7 +7,7 @@
 #
 # **Dónde estamos en la revisión**
 #
-# 1. Buscar → 2. Depurar → 3. Cribar → **4. Describir y relacionar (este cuaderno)** → 7. Mapa de evidencia
+# 1. Buscar → 2. Depurar → 3. Cribar → 3b. Extraer → **4. Describir y relacionar (este cuaderno)** → 7. Mapa de evidencia
 #
 # **Qué necesitas:** Colab con entorno R. No hay que subir archivos.
 #
