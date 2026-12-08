@@ -17,7 +17,7 @@
 # **Dos maneras de codificar, dos mapas**
 #
 # - **Mapa A, contando palabras:** rápido y burdo. Un estudio cae en una celda si su resumen menciona ciertas palabras.
-# - **Mapa B, con una ficha de extracción:** alguien lee cada estudio y llena una ficha corta (sistema, respuesta, región, tipo de estudio, escala). Aquí la llenó un modelo de lenguaje (Claude) con título y resumen, para los 416 incluidos: `extraccion_modelo.csv`. **Sin validación humana.**
+# - **Mapa B, con una ficha de extracción:** alguien lee cada estudio y llena una ficha corta (sistema, respuesta, región, tipo de estudio, escala). Aquí la llenó un modelo de lenguaje (Claude) con título y resumen, para los 479 incluidos: `extraccion_modelo.csv`. **Sin validación humana.**
 #
 # **Qué necesitas:** Colab con entorno R. No hay que subir archivos.
 #
@@ -29,7 +29,7 @@
 #
 # **Advertencia:** ese cribado lo hizo un modelo de lenguaje, **sin validación humana**. El mapa es un ejercicio, no un resultado de la revisión.
 #
-# **Qué deberías ver.** `416 registros incluidos de forma PROVISIONAL`.
+# **Qué deberías ver.** `479 registros incluidos de forma PROVISIONAL`.
 # %%
 # Los datos del curso se bajan solos desde GitHub (sirve en Colab y en tu computadora)
 # Si no existe la carpeta "datos", se crea y se bajan solo los archivos CSV (tablas de texto) que usa esta práctica.
@@ -62,7 +62,7 @@ cat(nrow(inc), "registros incluidos de forma PROVISIONAL (cribado por un modelo,
 #
 # **Qué deberías ver.** Una tabla de 5 × 5, el mapa de calor y el archivo `mapa_evidencia.csv`. Más oscuro significa más registros. En el dibujo, la primera fila de la tabla (maíz) queda **abajo**.
 #
-# Al preparar el curso, la celda más alta es riego / agua × manejo y tecnología (59). La más vacía es ganadería × conocimiento local (3).
+# Al preparar el curso, la celda más alta es riego / agua × manejo y tecnología (67). La más vacía es ganadería × conocimiento local (3).
 #
 # **Antes de interpretar, conoce las trampas del método**
 #
@@ -99,7 +99,7 @@ write.csv(mapa, file.path(SAL, "mapa_evidencia.csv"))
 # %% [md]
 # ## Mapa B: sistema productivo × respuesta, con la ficha de extracción
 #
-# **Qué vamos a hacer.** Abrir la ficha que llenó el modelo para los 416 incluidos y cruzar las mismas dos dimensiones, ahora con categorías leídas y no con palabras.
+# **Qué vamos a hacer.** Abrir la ficha que llenó el modelo para los 479 incluidos y cruzar las mismas dos dimensiones, ahora con categorías leídas y no con palabras.
 #
 # Cada estudio tiene uno o más sistemas y una o más respuestas, separados por `; `. Un estudio con dos sistemas y una respuesta cuenta en dos celdas.
 #
@@ -107,7 +107,7 @@ write.csv(mapa, file.path(SAL, "mapa_evidencia.csv"))
 #
 # **Qué deberías ver.** Una tabla de 8 sistemas × 7 respuestas, su mapa de calor y el archivo `mapa_ficha.csv`.
 #
-# Al preparar el curso: la celda más llena es agricultura en general × vulnerabilidad/percepción (47), es decir, estudios sin una respuesta concreta. Entre las respuestas concretas destacan maíz × variedades/diversidad (39) y agricultura en general × política (37). Finanzas/seguros casi no aparece (8 estudios), y hay celdas en cero, como agua/riego × conocimiento local.
+# Al preparar el curso: la celda más llena es agricultura en general × vulnerabilidad/percepción (54), es decir, estudios sin una respuesta concreta. Entre las respuestas concretas destacan maíz × variedades/diversidad (43) y agricultura en general × política (40). Finanzas/seguros casi no aparece (10 estudios), y hay celdas en cero, como pesca × variedades/diversidad o ganadería × finanzas/seguros.
 #
 # **Piensa:** compara con el mapa A. ¿Las celdas más llenas son las mismas? ¿Cuál de los dos mapas te creerías más, y por qué?
 # %%
@@ -126,7 +126,7 @@ write.csv(as.data.frame.matrix(mapa_b), file.path(SAL, "mapa_ficha.csv"))
 #
 # **Qué vamos a hacer.** Contar los otros tres campos: región (estado de México, "nacional" o "no indicado"), tipo de estudio y escala.
 #
-# **Qué deberías ver.** Las 10 regiones más frecuentes y dos tablas cortas. Al preparar el curso: 142 estudios sin región indicada, 96 de alcance nacional y, entre los estados, Chiapas al frente (37).
+# **Qué deberías ver.** Las 10 regiones más frecuentes y dos tablas cortas. Al preparar el curso: 162 estudios sin región indicada, 110 de alcance nacional y, entre los estados, Chiapas al frente (41).
 #
 # **Piensa:** ¿qué estados casi no aparecen? ¿Es porque no hay estudios o porque los resúmenes no dicen dónde se hizo el trabajo ("no indicado")?
 # %%
@@ -147,7 +147,7 @@ print(contar(ficha$escala))
 #
 # **Mi frase sobre el mapa:**
 #
-# Un ejemplo prudente: "Entre 416 registros incluidos por un modelo, sin revisión humana, pocos tratan ganadería con conocimiento local; falta revisar la búsqueda y la codificación".
+# Un ejemplo prudente: "Entre 479 registros incluidos por un modelo, sin revisión humana, pocos tratan ganadería con conocimiento local; falta revisar la búsqueda y la codificación".
 # %% [md]
 # ## En resumen
 #
