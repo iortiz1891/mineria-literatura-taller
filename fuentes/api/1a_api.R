@@ -20,6 +20,8 @@
 # %%
 # openalexR es un paquete para consultar OpenAlex desde R. Se instala solo si falta.
 if (!requireNamespace("openalexR", quietly = TRUE)) install.packages("openalexR")
+# getPass sirve para escribir claves sin que se vean. Se instala aquí para que esté listo en la celda de Scopus.
+if (!requireNamespace("getPass", quietly = TRUE)) install.packages("getPass")
 library(openalexR)
 BUSQUEDA <- '("climate change" AND adaptation) AND (agriculture OR "food security" OR farmers) AND Mexico'
 # Clave opcional: si la guardaste como variable de entorno, openalexR la usa. No la escribas en el cuaderno.
@@ -63,10 +65,10 @@ USAR_SCOPUS <- FALSE   # TRUE si tienes clave de la API de Scopus
 # rscopus hace con Scopus lo que openalexR hace con OpenAlex. La cadena va dentro de
 # TITLE-ABS-KEY( … ) (busca en título, resumen y palabras clave). max_count = 10: solo 10 registros.
 if (USAR_SCOPUS) {
-  for (p in c("rscopus", "askpass")) if (!requireNamespace(p, quietly = TRUE)) install.packages(p)
-  # askpass() abre una ventana para escribir la clave: no se muestra ni se guarda en el cuaderno.
+  if (!requireNamespace("rscopus", quietly = TRUE)) install.packages("rscopus")
+  # getPass() abre un campo para escribir la clave: no se muestra ni se guarda en el cuaderno.
   # gsub() le quita espacios, saltos de línea y comillas que se cuelan al pegarla.
-  clave <- gsub("[[:space:]\"']", "", askpass::askpass("Clave API de Scopus"))
+  clave <- gsub("[[:space:]\"']", "", getPass::getPass("Clave API de Scopus"))
   scopus <- rscopus::scopus_search(paste0("TITLE-ABS-KEY(", BUSQUEDA, ")"), api_key = clave,
                                    count = 10, max_count = 10, verbose = FALSE)
   rm(clave)
