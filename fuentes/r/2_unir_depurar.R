@@ -50,6 +50,7 @@ normalizar <- function(x) x |>
   stringi::stri_trans_general("Latin-ASCII") |>      # 2. quita acentos: "í" pasa a "i"
   str_replace_all("[^a-z0-9]+", " ") |>              # 3. lo que no es letra o número pasa a espacio
   str_trim()                                         # 4. quita espacios de las orillas
+# c(): junta valores en un vector. stri_trans_general("Latin-ASCII"): pasa letras con acento a su forma simple.
 normalizar(c("Maíz y sequía en México.", "MAIZ Y SEQUIA EN MEXICO"))
 # %% [md]
 # ## 3. Duplicados en cascada
@@ -76,9 +77,10 @@ normalizar(c("Maíz y sequía en México.", "MAIZ Y SEQUIA EN MEXICO"))
 #
 # Casi todo lo de Scopus ya estaba en OpenAlex (256 de 375): sale por DOI o por título. Quedan **118 que solo trae Scopus**.
 # %%
-# arrange() ordena: primero OpenAlex, luego con resumen, con DOI y más citas (en empate, por ID).
+# arrange() ordena: primero OpenAlex, luego con resumen, con DOI y más citas (en empate, por ID). desc(): de mayor a menor.
 # mutate() agrega dos columnas: t (título normalizado) y motivo.
-# case_when() revisa las condiciones en orden y anota el primer motivo que se cumple.
+# case_when() revisa las condiciones en orden y anota el primer motivo que se cumple; .default: lo que queda si ninguna se cumple.
+# nchar(): cuántos caracteres tiene el texto.
 # duplicated() es TRUE cuando el valor ya apareció más arriba en la tabla.
 d <- juntos |>
   arrange(base != "OpenAlex", desc(resumen != ""), desc(doi != ""), desc(citas), id) |>
@@ -100,7 +102,7 @@ count(d, base, motivo)
 # %%
 # Puedes agregar o quitar tipos de esta lista según tus criterios de elegibilidad.
 NO_ELEGIBLES <- c("peer-review", "book-review", "dataset", "study-registration")
-# if_else(): si el registro aún no tiene motivo y su tipo está en la lista, se anota el motivo.
+# if_else(condición, si sí, si no). x %in% lista: TRUE si x está en la lista.
 d <- d |> mutate(motivo = if_else(motivo == "" & tipo %in% NO_ELEGIBLES, "tipo de documento no elegible", motivo))
 count(d, motivo)
 # %% [md]
@@ -129,9 +131,10 @@ UMBRAL <- 0.8
 candidatos <- d |> filter(motivo == "", nchar(t) > 20)
 # stringsimmatrix() calcula la similitud de cada título con todos los demás: una tabla de títulos × títulos.
 S <- stringsimmatrix(candidatos$t, method = "lv")   # "lv" = Levenshtein
-S[lower.tri(S, diag = TRUE)] <- 0                   # cada par una sola vez (y no contra sí mismo)
+S[lower.tri(S, diag = TRUE)] <- 0                   # lower.tri(): mitad inferior; diag = TRUE incluye la diagonal. Así cada par sale una vez
 # which(..., arr.ind = TRUE) da la fila y la columna de cada par que pasa el umbral.
 pos <- which(S > UMBRAL, arr.ind = TRUE)
+# round(x, 3): redondea a 3 decimales. abs(): valor absoluto. str_trunc(x, 60): corta el texto a 60 caracteres.
 pares <- tibble(conserva          = candidatos$id[pos[, 1]],   # el primero es el más completo
                 posible_duplicado = candidatos$id[pos[, 2]],
                 similitud         = round(S[pos], 3),
@@ -176,8 +179,9 @@ count(d, motivo)
 limpio    <- d |> filter(motivo == "") |> select(-t, -motivo)
 excluidos <- d |> filter(motivo != "") |> select(base, id, titulo, motivo)
 cat("A cribado:", nrow(limpio), "| excluidos:", nrow(excluidos), "| total:", nrow(limpio) + nrow(excluidos), "\n")
-stopifnot(nrow(limpio) + nrow(excluidos) == nrow(juntos))   # nada se perdió
+stopifnot(nrow(limpio) + nrow(excluidos) == nrow(juntos))   # stopifnot(): da error si no se cumple; aquí, que nada se perdió
 count(limpio, base)
+# write.csv(): guarda la tabla en un archivo; row.names = FALSE no agrega una columna con el número de fila.
 write.csv(limpio, "corpus_limpio.csv", row.names = FALSE)
 write.csv(excluidos, "excluidos.csv", row.names = FALSE)
 # %% [md]

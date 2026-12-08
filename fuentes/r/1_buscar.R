@@ -35,16 +35,21 @@ for (p in c("openalexR", "dplyr", "stringr")) if (!requireNamespace(p, quietly =
 suppressPackageStartupMessages({ library(openalexR); library(dplyr); library(stringr) })
 CADENA_EN <- '("climate change" AND adaptation) AND (agriculture OR "food security" OR farmers) AND Mexico'
 CADENA_ES <- '("cambio climático" AND adaptación) AND (agricultura OR "seguridad alimentaria" OR campesinos OR agricultores) AND México'
+# oa_query(): arma la dirección de la API sin descargar. entity = "works": documentos; title_and_abstract.search: busca la cadena en título y resumen.
 oa_query(entity = "works", title_and_abstract.search = CADENA_EN)
+# oa_fetch(): descarga los registros (mismos parámetros que oa_query; verbose = FALSE no imprime el avance).
+# bind_rows(): pone una tabla debajo de otra; .id = "cadena" guarda de qué cadena (en/es) viene cada fila.
 mi_descarga <- bind_rows(
   en = oa_fetch(entity = "works", title_and_abstract.search = CADENA_EN, verbose = FALSE),
   es = oa_fetch(entity = "works", title_and_abstract.search = CADENA_ES, verbose = FALSE),
   .id = "cadena")
+# count(): cuántas filas hay por cada valor de la columna indicada.
 count(mi_descarga, cadena)
 cat("Fecha de hoy:", format(Sys.Date()), "\n")
 # %% [md]
 # Así se ve lo que bajaste: cada fila es un documento, con su identificador, título, año, tipo e idioma.
 # %%
+# select(): elige columnas. head(): muestra las primeras 6 filas. |> pasa el resultado a la siguiente función.
 mi_descarga |> select(id, title, publication_year, type, language) |> head()
 # %% [md]
 # ## 2. Cómo se descarga de Scopus
@@ -62,7 +67,9 @@ mi_descarga |> select(id, title, publication_year, type, language) |> head()
 # Para seguir, todos usamos `scopus.csv`: es lo que dio Scopus el 7 de diciembre con el camino B.
 # %%
 # install.packages(c("rscopus", "getPass")); library(rscopus)
+# set_api_key(): guarda tu clave para esta sesión. getPass(): la pide en un recuadro oculto.
 # set_api_key(getPass::getPass("Clave de Scopus: "))
+# scopus_search(): busca en Scopus. TITLE-ABS-KEY(): título, resumen y palabras clave; view = "STANDARD": campos básicos.
 # mi_scopus <- scopus_search(paste0("TITLE-ABS-KEY(", CADENA_EN, ")"), view = "STANDARD")
 # mi_scopus$total_results
 # %% [md]
@@ -78,8 +85,12 @@ mi_descarga |> select(id, title, publication_year, type, language) |> head()
 # **Qué deberías ver.** Tu descarga de hoy junto a la congelada (`424`), y `184` registros de Scopus. Si tu número es distinto de 424, es porque OpenAlex cambió desde el 2 de diciembre: por eso se anota la fecha.
 # %%
 BASE <- "https://raw.githubusercontent.com/iortiz1891/mineria-literatura-taller/main/datos/"
+# read.csv(): abre un archivo CSV. check.names = FALSE respeta los nombres de columna con espacios ("Source title").
 scopus <- read.csv("scopus.csv", check.names = FALSE)
-# str_remove() quita el inicio "https://doi.org/" para que el DOI se escriba igual en las dos bases.
+# paste0(): pega textos (la dirección BASE + el nombre del archivo).
+# transmute(): crea las columnas indicadas y deja solo esas; nuevo = viejo cambia el nombre.
+# str_remove(): quita el inicio "https://doi.org/" para que el DOI se escriba igual en las dos bases.
+# filter(): deja las filas que cumplen la condición (aquí, la búsqueda "taller" o "ampliada").
 de_openalex <- function(archivo) read.csv(paste0(BASE, archivo)) |>
   transmute(base = "OpenAlex", cadena = busqueda, id, doi = str_remove(doi, "https://doi.org/"), titulo, anio, tipo, idioma)
 de_scopus <- function(busqueda) scopus |> filter(Busqueda == busqueda) |>
@@ -96,7 +107,8 @@ cat("OpenAlex hoy:", nrow(mi_descarga), "| OpenAlex congelado:", nrow(oa_taller)
 #
 # **Qué deberías ver.** Cuántos registros trae cada base con cada cadena: OpenAlex 372 en inglés y 52 en español; Scopus 184 en inglés.
 # %%
-# coalesce() toma el DOI y, si está vacío, el título. str_to_lower() pasa todo a minúsculas.
+# mutate(): agrega una columna. coalesce(): toma el DOI y, si falta, el título.
+# na_if(x, ""): trata el texto vacío como faltante. str_to_lower(): pasa todo a minúsculas.
 juntar <- function(oa, sc) bind_rows(oa, sc) |> mutate(clave = coalesce(na_if(str_to_lower(doi), ""), str_to_lower(titulo)))
 taller <- juntar(oa_taller, sc_taller)
 count(taller, base, cadena)
@@ -111,6 +123,8 @@ count(taller, base, cadena)
 #
 # **Qué deberías ver.** 608 registros, pero solo **489 documentos distintos**: 113 están en las dos bases, 307 solo en OpenAlex y **69 solo en Scopus**. Además, 3 registros de OpenAlex salieron dos veces (en la búsqueda en inglés y en la de español).
 # %%
+# intersect(a, b): lo que está en a y en b. setdiff(a, b): lo que está en a y no en b.
+# n_distinct(): cuántos valores distintos. length(): cuántos elementos. tibble(): arma una tabla.
 comparar <- function(j) {
   oa <- j$clave[j$base == "OpenAlex"]
   sc <- j$clave[j$base == "Scopus"]
@@ -118,6 +132,7 @@ comparar <- function(j) {
          en_las_dos = length(intersect(oa, sc)), solo_openalex = length(setdiff(oa, sc)), solo_scopus = length(setdiff(sc, oa)))
 }
 comparar(taller)
+# duplicated(): marca TRUE cada valor que ya apareció antes; sum() cuenta los TRUE.
 cat("IDs repetidos dentro de OpenAlex:", sum(duplicated(oa_taller$id)), "\n")
 # %% [md]
 # ## 6. Idiomas y tipos de documento
@@ -126,6 +141,7 @@ cat("IDs repetidos dentro de OpenAlex:", sum(duplicated(oa_taller$id)), "\n")
 #
 # **Qué deberías ver.** 349 en inglés y 72 en español (el idioma del documento no es lo mismo que el idioma de la cadena). Por tipo, la mayoría son artículos (266), pero también hay capítulos, tesis (`dissertation`), libros, informes y editoriales.
 # %%
+# sort = TRUE: ordena de mayor a menor.
 count(oa_taller, idioma, sort = TRUE)
 count(oa_taller, tipo, sort = TRUE)
 # %% [md]
@@ -135,6 +151,7 @@ count(oa_taller, tipo, sort = TRUE)
 #
 # **Qué deberías ver.** Una tabla vacía: con la cadena del taller **no** aparece en ninguna de las dos bases. El estudio dice *adaptive capacity* (capacidad adaptativa) y *resilience*, no *adaptation*. Por eso se amplió la cadena.
 # %%
+# str_detect(texto, "soconusco"): TRUE si el texto contiene esa palabra.
 taller |> filter(str_detect(str_to_lower(titulo), "soconusco")) |> select(base, anio, titulo)
 # %% [md]
 # ## 8. Lo mismo con la búsqueda ampliada
@@ -170,6 +187,7 @@ ampliada |> filter(str_detect(str_to_lower(titulo), "soconusco")) |> select(base
 #
 # **Para discutir:** ¿vale la pena leer casi el doble? Si no pudieras buscar en Scopus, ¿cómo lo escribirías como limitación?
 # %%
+# .id = "busqueda": nueva columna con el nombre de cada tabla (taller, ampliada).
 bind_rows(taller = comparar(taller), ampliada = comparar(ampliada), .id = "busqueda")
 count(oa_ampliada, idioma, sort = TRUE)
 # %% [md]
